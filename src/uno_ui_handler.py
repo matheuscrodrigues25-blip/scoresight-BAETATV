@@ -1,7 +1,7 @@
 from functools import partial
 from PySide6.QtGui import QStandardItemModel, QStandardItem
 from PySide6.QtCore import QCoreApplication, Qt
-from PySide6.QtWidgets import QCheckBox
+from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QPushButton, QWidget
 
 from theme import button_text_color, media_icon
 
@@ -78,14 +78,35 @@ class UNOUIHandler:
             "Basquete: selecione a modalidade, calibre os campos e ajuste "
             "o tempo inicial no UNO antes de iniciar."
         )
-        layout = self.ui.checkBox_uno_send_same.parentWidget().layout()
+        layout = self.ui.widget_uno_props.layout()
         layout.addWidget(self.basketballCheck)
+        self.basketballControls = QWidget()
+        controls = QHBoxLayout(self.basketballControls)
+        controls.setContentsMargins(0, 0, 0, 0)
+        self.basketballDryRun = QCheckBox("Dry run / Teste")
+        self.basketballDryRun.setToolTip(
+            "Registra comandos no log sem consumir a API do UNO."
+        )
+        self.basketballDryRun.setChecked(True)
+        self.unoUpdater.set_basketball_dry_run(True)
+        self.basketballDryRun.toggled.connect(
+            self.unoUpdater.set_basketball_dry_run
+        )
+        self.basketballResync = QPushButton("Resync / Sincronizar")
+        self.basketballResync.setToolTip(
+            "Reenvia os dados atuais. Ajuste o tempo no UNO manualmente."
+        )
+        self.basketballResync.clicked.connect(self.unoUpdater.reset_basketball)
+        controls.addWidget(self.basketballDryRun)
+        controls.addWidget(self.basketballResync)
+        layout.addWidget(self.basketballControls)
         self.basketballCheck.setChecked(
             fetch_data("scoresight.json", "uno_basketball", False)
             and not self.unoUpdater.essentials
         )
         self.unoUpdater.set_basketball(self.basketballCheck.isChecked())
         self.basketballCheck.toggled.connect(self.set_basketball)
+        self.refresh_basketball_controls()
         # add standard item model to the tableView_unoMapping
         self.ui.tableView_unoMapping.setModel(QStandardItemModel())
         mapping = fetch_data("scoresight.json", "uno_mapping", {})
@@ -122,11 +143,18 @@ class UNOUIHandler:
             partial(self.globalSettingsChanged, "uno_essentials_id")
         )
 
+    def refresh_basketball_controls(self):
+        enabled = self.basketballCheck.isChecked()
+        self.basketballControls.setVisible(enabled)
+        self.ui.tableView_unoMapping.setEnabled(not enabled)
+        self.ui.checkBox_uno_send_same.setEnabled(not enabled)
+
     def set_basketball(self, value):
         if value:
             self.ui.checkBox_uno_essentials.setChecked(False)
         self.unoUpdater.set_basketball(value)
         self.globalSettingsChanged("uno_basketball", value)
+        self.refresh_basketball_controls()
 
     def set_uno_essentials(self, value):
         if value:
@@ -140,6 +168,7 @@ class UNOUIHandler:
         self.ui.lineEdit_unoUrl.setText(self.unoUpdater.endpoint)
         self.ui.toolButton_toggleUno.setChecked(self.unoUpdater.running)
         self._updateToggleText(self.unoUpdater.running)
+        self.refresh_basketball_controls()
 
     def _updateToggleText(self, running):
         button = self.ui.toolButton_toggleUno
