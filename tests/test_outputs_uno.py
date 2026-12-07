@@ -438,10 +438,14 @@ def uno_ui(qapp):
         QLineEdit,
         QTableView,
         QToolButton,
+        QVBoxLayout,
         QWidget,
     )
 
+    props = QWidget()
+    QVBoxLayout(props)
     ui = SimpleNamespace(
+        widget_uno_props=props,
         lineEdit_unoUrl=QLineEdit(),
         toolButton_toggleUno=QToolButton(),
         tableView_unoMapping=QTableView(),
@@ -546,3 +550,26 @@ def test_restore_ui_state(handler, uno_ui):
     assert handler.unoUpdater.running
     uno_ui.toolButton_toggleUno.setChecked(False)
     assert uno_ui.toolButton_toggleUno.text() == "Start sending"
+
+
+@pytest.mark.qt
+def test_basketball_mode_preserves_original_mapping(handler, uno_ui, make_target):
+    handler.updateUNOTable([make_target("Home Score"), make_target("Time")])
+    original = handler.unoUpdater.field_mapping.copy()
+    assert not handler.unoUpdater.basketball
+    assert uno_ui.tableView_unoMapping.isEnabled()
+    handler.basketballCheck.setChecked(True)
+    assert handler.unoUpdater.basketball
+    assert handler.unoUpdater.basketball_dry_run
+    assert not uno_ui.tableView_unoMapping.isEnabled()
+    assert not uno_ui.checkBox_uno_send_same.isEnabled()
+    assert fetch_data(SETTINGS, "uno_basketball") is True
+
+    handler.basketballDryRun.setChecked(False)
+    assert not handler.unoUpdater.basketball_dry_run
+    uno_ui.checkBox_uno_essentials.setChecked(True)
+    assert not handler.basketballCheck.isChecked()
+    assert not handler.unoUpdater.basketball
+    assert uno_ui.tableView_unoMapping.isEnabled()
+    assert handler.unoUpdater.field_mapping == original
+    assert fetch_data(SETTINGS, "uno_basketball") is False
