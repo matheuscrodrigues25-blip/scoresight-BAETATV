@@ -100,6 +100,16 @@ class UNOUIHandler:
         controls.addWidget(self.basketballDryRun)
         controls.addWidget(self.basketballResync)
         layout.addWidget(self.basketballControls)
+        self.basketballCorrection = QCheckBox("FIBA clock correction (experimental)")
+        self.basketballCorrection.setToolTip(
+            "Corrige o relógio parado usando a duração do período (10 min / 5 min "
+            "na prorrogação). Altera temporariamente essa duração no UNO. "
+            "Não use em transmissão até testar com seu overlay."
+        )
+        self.basketballCorrection.toggled.connect(
+            self.unoUpdater.set_basketball_clock_correction
+        )
+        layout.addWidget(self.basketballCorrection)
         self.basketballCheck.setChecked(
             fetch_data("scoresight.json", "uno_basketball", False)
             and not self.unoUpdater.essentials
@@ -146,6 +156,7 @@ class UNOUIHandler:
     def refresh_basketball_controls(self):
         enabled = self.basketballCheck.isChecked()
         self.basketballControls.setVisible(enabled)
+        self.basketballCorrection.setVisible(enabled)
         self.ui.tableView_unoMapping.setEnabled(not enabled)
         self.ui.checkBox_uno_send_same.setEnabled(not enabled)
 
