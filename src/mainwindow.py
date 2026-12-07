@@ -1820,6 +1820,8 @@ class MainWindow(QMainWindow):
             if lan_address != self.lanAddress:
                 self.lanAddress = lan_address
                 self.updateBrowserEndpoints()
+        if self.updateOCRResults:
+            self.unoUiHandler.unoUpdater.check_basketball_source(now)
         outputs = self.refreshDestinations(now)
         self.gameUiHandler.refresh()
         snapshot = self.statusSnapshot(now, outputs)
@@ -2025,7 +2027,12 @@ class MainWindow(QMainWindow):
             self.obsDestinationStatus(),
             self.vmixUiHandler.destinationStatus(),
             output_status.uno_status(
-                uno.running, uno.endpoint, uno.field_mapping, uno.status(), uno.quota()
+                uno.running,
+                uno.endpoint,
+                {"Basketball": "Smart Sync"} if uno.basketball else uno.field_mapping,
+                uno.status(),
+                uno.quota(),
+                dry_run=uno.basketball and uno.basketball_dry_run,
             ),
             output_status.api_status(
                 self.ui.checkBox_enableOutAPI.isChecked(),
@@ -2457,6 +2464,9 @@ class MainWindow(QMainWindow):
         """Pause outputs (checked) or resume them. The readings keep updating in
         the window; only the outputs freeze."""
         self.updateOCRResults = not value
+        uno = self.unoUiHandler.unoUpdater
+        if uno.basketball:
+            uno.reset_basketball()
         if value:
             self.outputsPausedAt = datetime.now()
             self.outputsPausedMonotonic = time.monotonic()
