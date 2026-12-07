@@ -15,6 +15,7 @@ each field is kept and sent once the limit resets, instead of being dropped.
 
 import datetime
 import json
+import math
 import threading
 import time
 from collections.abc import Container, Mapping
@@ -31,7 +32,13 @@ from output_worker import (
     SendSkipped,
     check_http_response,
 )
-from uno_basketball_sync import BasketballSync, CallBudget
+from uno_basketball_sync import (
+    BasketballSync,
+    CallBudget,
+    ClockEstimate,
+    period_clock_plan,
+    stopped_clock_plan,
+)
 from text_detection_target import TextDetectionTargetWithResult
 from sc_logging import logger
 from storage import subscribe_to_data, fetch_data, unsubscribe_from_data
@@ -160,11 +167,18 @@ class UNOAPI:
         self.running = False
         self.basketball = False
         self.basketball_dry_run = False
+        self.basketball_clock_correction = False
         self._basketball = BasketballSync()
         self._clock_revision = {}
         self._clock_recovery = threading.Event()
         self._budget = CallBudget()
         self._period_ack = None
+        self._estimate = ClockEstimate()
+        self._source_clock = None
+        self._source_running = None
+        self._source_seen = None
+        self._stopped_since = None
+        self._last_correction = None
         self.update_same = fetch_data("scoresight.json", "uno_send_same", False)
         subscribe_to_data("scoresight.json", "uno_send_same", self.set_update_same)
         self.essentials = fetch_data("scoresight.json", "uno_essentials", False)
@@ -187,11 +201,7 @@ class UNOAPI:
         enabled = bool(enabled)
         if enabled == self.basketball:
             return
-        self._worker.clear()
-        self._basketball.reset()
-        self._clock_revision.clear()
-        self._period_ack = None
-        self._clock_recovery.clear()
+        self.reset_basketball()
         self.basketball = enabled
         self._set_quota(self.quota())
 
@@ -201,6 +211,14 @@ class UNOAPI:
         self._clock_revision.clear()
         self._period_ack = None
         self._clock_recovery.clear()
+        self._estimate = ClockEstimate()
+        self._source_clock = self._source_running = self._source_seen = None
+        self._stopped_since = self._last_correction = None
+
+    def set_basketball_clock_correction(self, enabled):
+        self.basketball_clock_correction = bool(enabled)
+        self._clock_revision.pop("clock-correction", None)
+        self._last_correction = None
 
     def set_basketball_dry_run(self, enabled):
         if self.basketball_dry_run != bool(enabled):
@@ -233,14 +251,36 @@ class UNOAPI:
         fresh = {role for role, name in state.roles.items() if name in readings}
         shot = readings.get(state.roles.get("shot_clock"))
         shot_seconds = parse_clock(str(shot)) if shot is not None else None
+        now = time.monotonic()
+        main = readings.get(state.roles.get("clock"))
+        seconds = parse_clock(str(main)) if main is not None else None
+        if seconds is None or "clock" not in fresh:
+            self._source_running = None
+            self._stopped_since = None
+        else:
+            rounded = math.ceil(seconds)
+            if (
+                rounded != self._source_clock
+                or self._source_running is not False
+                or state.clock_running
+            ):
+                self._stopped_since = now
+            self._source_clock = rounded
+            self._source_running = bool(state.clock_running)
+            self._source_seen = now
+        previous_period = self._basketball.period
         for command in self._basketball.update(state, fresh, shot_seconds):
             if command.name == "SetPeriod":
                 self._worker.clear()
                 self._clock_revision.clear()
                 self._period_ack = None
+                self._estimate = ClockEstimate()
+                self._last_correction = None
             name = command.name
             if name in ("StartGameClock", "StopGameClock"):
                 self._clock_revision.pop("shot-clock", None)
+                if name == "StartGameClock":
+                    self._clock_revision.pop("clock-correction", None)
                 key = "game-clock"
             elif name in ("StartShotClock", "StopShotClock"):
                 key = "shot-clock"
@@ -255,7 +295,74 @@ class UNOAPI:
             self._clock_revision[key] = stamp
             payload["_revision"] = stamp
             payload["_period"] = self._basketball.period
+            if (
+                name == "SetPeriod"
+                and self.basketball_clock_correction
+                and previous_period is not None
+            ):
+                minutes = 10 if self._basketball.period <= 4 else 5
+                payload["_steps"] = (command,) + period_clock_plan(minutes)
+                payload["_target_seconds"] = minutes * 60
             self._worker.submit(key, payload)
+        self._maybe_correct_clock(now, shot_seconds)
+
+    def _maybe_correct_clock(self, now, shot_seconds):
+        period = self._basketball.period
+        if (
+            not self.basketball_clock_correction
+            or period is None
+            or self._period_ack != period
+            or self._source_running is not False
+            or self._stopped_since is None
+            or now - self._stopped_since < 1.8
+            or (
+                self._last_correction is not None
+                and now - self._last_correction < 8
+            )
+        ):
+            return
+        estimated = self._estimate.value(now)
+        seconds = self._source_clock
+        if estimated is not None and abs(estimated - seconds) <= 2:
+            return
+        steps = stopped_clock_plan(seconds, 10 if period <= 4 else 5, shot_seconds)
+        if not steps:
+            return
+        self._last_correction = now
+        self._clock_revision["clock-correction"] = now
+        self._worker.submit(
+            "clock-correction",
+            {
+                "command": "StopGameClock",
+                "_steps": steps,
+                "_revision": now,
+                "_period": period,
+                "_target_seconds": seconds,
+            },
+        )
+
+    def check_basketball_source(self, now):
+        """Called by the GUI status timer even if the video stops producing frames."""
+        if (
+            self.basketball
+            and self.running
+            and self._basketball.running is True
+            and self._source_seen is not None
+            and now - self._source_seen > 3
+        ):
+            self._source_running = None
+            self._basketball.running = self._basketball.shot_running = False
+            for key in ("shot-clock", "shot-reset", "clock-correction"):
+                self._clock_revision.pop(key, None)
+            self._clock_revision["game-clock"] = now
+            self._worker.submit(
+                "game-clock",
+                {
+                    "command": "StopGameClock",
+                    "_revision": now,
+                    "_period": self._basketball.period,
+                },
+            )
 
     def set_update_same(self, update_same):
         self.update_same = update_same
@@ -278,10 +385,7 @@ class UNOAPI:
         if endpoint == self.endpoint:
             return
         if self.basketball:
-            self._worker.clear()
-            self._basketball.reset()
-            self._clock_revision.clear()
-            self._period_ack = None
+            self.reset_basketball()
         self.endpoint = endpoint
         # the status (and the errors logged) are about the new URL, which may
         # be another account with other limits
@@ -335,10 +439,15 @@ class UNOAPI:
 
     def _send_payload(self, command, payload) -> None:
         # runs on the worker thread
+        if "_steps" in payload:
+            self._send_clock_plan(command, payload)
+            return
         endpoint = self.endpoint
         smart = "_revision" in payload
         revision = payload.get("_revision")
         period = payload.get("_period")
+        group = payload.get("_group", False)
+        target = payload.get("_target_seconds")
         if smart:
             if self._clock_revision.get(command) != revision:
                 raise SendSkipped()
@@ -358,9 +467,14 @@ class UNOAPI:
                 self._clock_recovery.set()
                 raise SendSkipped()
             if self.basketball_dry_run:
-                logger.info("UNO basketball dry run: %s", payload["command"])
-                if command == "SetPeriod":
-                    self._period_ack = period
+                logger.info(
+                    "UNO basketball dry run: %s %s",
+                    payload["command"],
+                    payload.get("value", ""),
+                )
+                self._ack_basketball(
+                    command, payload["command"], period, revision, group, target
+                )
                 return
             quota = self.quota()
             limit = min(quota.burst.limit or 45, 45) if quota.burst else 45
@@ -400,9 +514,6 @@ class UNOAPI:
             if delay is None:
                 delay = self._reset_delay()
             raise RetryLater(str(e), delay=delay) from None
-        if smart and command == "SetPeriod":
-            if self._clock_revision.get(command) == revision:
-                self._period_ack = period
         if smart and payload["command"] in ("StartGameClock", "StartShotClock"):
             try:
                 body = response.json()
@@ -410,7 +521,57 @@ class UNOAPI:
                 body = response.text
             if "expired" in str(body).lower():
                 raise OutputError("UNO clock expired; adjust its time manually")
+        if smart:
+            self._ack_basketball(
+                command, payload["command"], period, revision, group, target
+            )
         logger.debug("Successfully sent %s to UNO API", command)
+
+    def _ack_basketball(self, key, name, period, revision, group, target):
+        if self._clock_revision.get(key) != revision:
+            return
+        now = time.monotonic()
+        if name == "SetPeriod":
+            self._estimate = ClockEstimate()
+            if not group:
+                self._period_ack = period
+        elif name == "ResetGameClock" and target is not None:
+            self._estimate = ClockEstimate(target)
+        elif name in ("StartGameClock", "StartShotClock"):
+            self._estimate = self._estimate.start(now)
+        elif name == "StopGameClock":
+            self._estimate = self._estimate.stop(now)
+
+    def _send_clock_plan(self, key, payload):
+        """One worker owns the ordered plan; retries resume at the failed step."""
+        revision = payload["_revision"]
+        period = payload["_period"]
+        steps = payload["_steps"]
+        while payload.get("_cursor", 0) < len(steps):
+            if self._clock_revision.get(key) != revision:
+                raise SendSkipped()
+            if key == "clock-correction" and (
+                not self.basketball_clock_correction
+                or self._source_running is not False
+                or self._source_seen is None
+                or time.monotonic() - self._source_seen > 3
+                or self._source_clock != payload["_target_seconds"]
+            ):
+                raise SendSkipped()
+            step = steps[payload.get("_cursor", 0)]
+            item = {
+                "command": step.name,
+                "_revision": revision,
+                "_period": period,
+                "_group": True,
+                "_target_seconds": payload["_target_seconds"],
+            }
+            if step.value is not None:
+                item["value"] = step.value
+            self._send_payload(key, item)
+            payload["_cursor"] = payload.get("_cursor", 0) + 1
+        if key == "SetPeriod" and self._clock_revision.get(key) == revision:
+            self._period_ack = period
 
     def check_rate_limits(self, headers, endpoint=None):
         """Remember the limits the response reports, and space out the calls
@@ -467,18 +628,12 @@ class UNOAPI:
 
     def start(self):
         if self.basketball:
-            self._basketball.reset()
-            self._clock_revision.clear()
-            self._period_ack = None
+            self.reset_basketball()
         self.running = True
 
     def stop(self):
         self.running = False
-        self._basketball.reset()
-        self._clock_revision.clear()
-        self._period_ack = None
-        self._clock_recovery.clear()
-        self._worker.clear()
+        self.reset_basketball()
         self._worker.reset_status()
 
     def status(self):
