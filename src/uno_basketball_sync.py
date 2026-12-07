@@ -118,7 +118,8 @@ class BasketballSync:
                     if shot in (14, 24) and reset:
                         commands.append(
                             Command(
-                                "ResetShotClockFull" if shot == 24
+                                "ResetShotClockFull"
+                                if shot == 24
                                 else "ResetShotClockReduced"
                             )
                         )
@@ -131,8 +132,10 @@ class BasketballSync:
                         if not self.shot_running:
                             commands.append(Command("StartShotClock"))
                             self.shot_running = True
-                if self.running and self.shot_running and (
-                    shot == 0 or now - self.shot_changed > 1.8
+                if (
+                    self.running
+                    and self.shot_running
+                    and (shot == 0 or now - self.shot_changed > 1.8)
                 ):
                     commands.append(Command("StopShotClock"))
                     self.shot_running = False
@@ -160,9 +163,7 @@ class BasketballSync:
             # Keep ordinary baskets/fouls responsive, but require sustained
             # evidence for corrections or jumps (including OCR digit loss).
             jump = 3 if role.endswith("score") else 1
-            delay = (
-                3.0 if old is not None and not 0 <= value - old <= jump else 0.0
-            )
+            delay = 3.0 if old is not None and not 0 <= value - old <= jump else 0.0
             if self.stable(role, value, delay):
                 self.sent[role] = value
                 commands.append(Command(command, str(value)))
