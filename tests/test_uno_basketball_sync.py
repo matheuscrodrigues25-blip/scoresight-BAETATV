@@ -102,9 +102,7 @@ def test_natural_countdown_and_downward_reset():
         )
     pair(sync, state(clock_running=True), 24)
     clock.now += 0.4
-    assert Command("ResetShotClockReduced") in pair(
-        sync, state(clock_running=True), 14
-    )
+    assert Command("ResetShotClockReduced") in pair(sync, state(clock_running=True), 14)
 
 
 def test_score_digit_loss_and_manual_correction():
@@ -219,7 +217,10 @@ def test_four_quarters_simulated():
         clock.now += 1
         commands.extend(pair(sync, game, 24))
     assert [c.value for c in commands if c.name == "SetPeriod"] == [
-        "q1", "q2", "q3", "q4"
+        "q1",
+        "q2",
+        "q3",
+        "q4",
     ]
     assert sum(c.name == "StartGameClock" for c in commands) == 4
     assert sum(c.name == "StopGameClock" for c in commands) == 8
