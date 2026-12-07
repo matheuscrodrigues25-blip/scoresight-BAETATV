@@ -1,8 +1,8 @@
 """Opt-in UNO basketball event translator. No network or Qt dependencies."""
 
-from dataclasses import dataclass
 import math
 import time
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
@@ -14,8 +14,9 @@ class Command:
 class BasketballSync:
     """Translate validated snapshots into discrete commands, not clock ticks.
 
-    The initial/period clock must be synchronized manually in UNO: its API
-    changes the configured period duration when setting an arbitrary time.
+    Configure the regulation period lengths in UNO before starting. Arbitrary
+    main-clock corrections require a manual operation: the API's setters alter
+    the configured period duration, not just the live clock.
     """
 
     def __init__(self, clock=time.monotonic):
@@ -30,40 +31,56 @@ class BasketballSync:
         self.shot = None
         self.shot_changed = None
         self.shot_running = None
-        self.last_seen = None
+        self.last_clock_seen = None
+        self.last_shot_seen = None
 
-    def stable(self, key, value):
-        previous, count = self.candidates.get(key, (None, 0))
-        count = count + 1 if previous == value else 1
-        self.candidates[key] = (value, count)
-        return count >= 2
+    def recover(self):
+        """Reassert run/stop state from fresh OCR without rearming the period."""
+        self.running = None
+        self.shot = self.shot_changed = self.shot_running = None
+        self.candidates.pop("running", None)
+        self.candidates.pop("shot", None)
+
+    def stable(self, key, value, delay=0.0):
+        now = self.clock()
+        previous, count, since = self.candidates.get(key, (None, 0, now))
+        if previous != value:
+            count, since = 0, now
+        self.candidates[key] = (value, count + 1, since)
+        return count >= 1 and now - since >= delay
 
     def update(self, state, fresh, shot_seconds):
         now = self.clock()
         commands = []
-        if self.last_seen is not None and now - self.last_seen > 3:
-            self.shot = self.shot_changed = self.shot_running = None
-            self.candidates.clear()
-            self.running = None
-        if fresh:
-            self.last_seen = now
         for key in tuple(self.candidates):
             role = {"running": "clock", "shot": "shot_clock"}.get(key, key)
             if role not in fresh:
                 self.candidates.pop(key, None)
+
+        # Missing clock OCR is not equivalent to a stopped scoreboard. Freeze
+        # our inferred state until fresh readings return; stop the overlay on
+        # prolonged loss (if OCR cycles are still arriving).
+        if "clock" in fresh:
+            if self.last_clock_seen is not None and now - self.last_clock_seen > 3:
+                self.recover()
+            self.last_clock_seen = now
+        elif (
+            self.running is True
+            and self.last_clock_seen is not None
+            and now - self.last_clock_seen > 3
+        ):
+            commands.append(Command("StopGameClock"))
+            self.running = self.shot_running = False
 
         if "period" in fresh and state.period is not None:
             period = state.period
             if 1 <= period <= 14 and self.stable("period", period):
                 if period != self.period:
                     self.period = period
-                    self.running = None
-                    self.shot = self.shot_changed = self.shot_running = None
+                    self.recover()
                     self.sent.clear()
                     label = f"q{period}" if period <= 4 else f"ot{period - 4}"
                     commands.append(Command("SetPeriod", label))
-                    self.candidates.pop("running", None)
-                    self.candidates.pop("shot", None)
 
         if "clock" in fresh and self.period is not None:
             running = bool(state.clock_running)
@@ -81,20 +98,35 @@ class BasketballSync:
             and 0 <= shot_seconds <= 24
             and self.period is not None
         ):
+            if self.last_shot_seen is not None and now - self.last_shot_seen > 3:
+                self.shot = self.shot_changed = self.shot_running = None
+                self.candidates.pop("shot", None)
+            self.last_shot_seen = now
             shot = math.ceil(shot_seconds)
             if self.stable("shot", shot):
                 old = self.shot
                 if old is None or shot != old:
+                    elapsed = now - (
+                        self.shot_changed if self.shot_changed is not None else now
+                    )
                     self.shot = shot
                     self.shot_changed = now
-                    if shot in (14, 24) and (old is None or shot > old):
+                    # A reset to 14 may also be a downward jump, e.g. 22 -> 14.
+                    # Natural countdown through 14 must not trigger a reset.
+                    reset = old is None or shot > old or old - shot > elapsed + 2
+                    if shot in (14, 24) and reset:
                         commands.append(
                             Command(
                                 "ResetShotClockFull" if shot == 24
                                 else "ResetShotClockReduced"
                             )
                         )
-                    elif old is not None and 0 < old - shot <= 3 and self.running:
+                        self.shot_running = self.running
+                    elif (
+                        old is not None
+                        and 0 < old - shot <= elapsed + 2
+                        and self.running
+                    ):
                         if not self.shot_running:
                             commands.append(Command("StartShotClock"))
                             self.shot_running = True
@@ -103,16 +135,29 @@ class BasketballSync:
                 ):
                     commands.append(Command("StopShotClock"))
                     self.shot_running = False
+        else:
+            self.candidates.pop("shot", None)
 
         for role, value, command, maximum in (
             ("home_score", state.home, "SetScoreTeam1", 999),
             ("away_score", state.away, "SetScoreTeam2", 999),
-            ("home_fouls", state.home_fouls, "SetFoulsTeam1", 5),
-            ("away_fouls", state.away_fouls, "SetFoulsTeam2", 5),
+            ("home_fouls", state.home_fouls, "SetFoulsTeam1", 99),
+            ("away_fouls", state.away_fouls, "SetFoulsTeam2", 99),
         ):
             if role not in fresh or value is None or not 0 <= value <= maximum:
+                self.candidates.pop(role, None)
                 continue
-            if self.stable(role, value) and self.sent.get(role) != value:
+            old = self.sent.get(role)
+            if old == value:
+                self.candidates.pop(role, None)
+                continue
+            # Keep ordinary baskets/fouls responsive, but require sustained
+            # evidence for corrections or jumps (including OCR digit loss).
+            jump = 3 if role.endswith("score") else 1
+            delay = (
+                3.0 if old is not None and not 0 <= value - old <= jump else 0.0
+            )
+            if self.stable(role, value, delay):
                 self.sent[role] = value
                 commands.append(Command(command, str(value)))
         return commands
