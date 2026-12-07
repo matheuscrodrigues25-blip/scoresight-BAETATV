@@ -1,0 +1,219 @@
+"""No live UNO URL: exercise the sender using deterministic HTTP responses."""
+
+import time
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+import requests
+
+import uno_output
+from output_worker import OutputError, RetryLater, SendSkipped
+from uno_basketball_sync import Command, period_clock_plan, stopped_clock_plan
+
+
+@pytest.fixture
+def api(monkeypatch):
+    monkeypatch.setattr(uno_output, "fetch_data", lambda file, key, default: default)
+    monkeypatch.setattr(uno_output, "subscribe_to_data", lambda *args: None)
+    monkeypatch.setattr(uno_output, "unsubscribe_from_data", lambda *args: None)
+    uno = uno_output.UNOAPI("https://example.invalid/api", {})
+    uno.set_basketball(True)
+    uno.start()
+    uno._session = Mock()
+    uno._session.put.return_value = response()
+    yield uno
+    uno.close()
+
+
+def response(status=200, result="ok"):
+    result_mock = Mock()
+    result_mock.status_code = status
+    result_mock.headers = {}
+    result_mock.text = result
+    result_mock.json.return_value = {"result": result}
+    return result_mock
+
+
+def payload(api, key, name, period=1, value=None, age=0):
+    stamp = time.monotonic() - age
+    api._clock_revision[key] = stamp
+    item = {"command": name, "_revision": stamp, "_period": period}
+    if value is not None:
+        item["value"] = value
+    return item
+
+
+def names(api):
+    return [call.kwargs["json"]["command"] for call in api._session.put.call_args_list]
+
+
+def test_period_ack_barrier_and_wire_payload(api):
+    score = payload(api, "SetScoreTeam1", "SetScoreTeam1", value="25")
+    with pytest.raises(SendSkipped):
+        api._send_payload("SetScoreTeam1", score)
+    api._session.put.assert_not_called()
+    period = payload(api, "SetPeriod", "SetPeriod", value="q1")
+    api._send_payload("SetPeriod", period)
+    api._send_payload("SetScoreTeam1", score)
+    assert api._period_ack == 1
+    assert names(api) == ["SetPeriod", "SetScoreTeam1"]
+    assert api._session.put.call_args.kwargs["json"] == {
+        "command": "SetScoreTeam1",
+        "value": "25",
+    }
+
+
+def test_expired_and_superseded_clock_commands(api):
+    api._period_ack = 1
+    old = payload(api, "game-clock", "StartGameClock", age=4)
+    with pytest.raises(SendSkipped):
+        api._send_payload("game-clock", old)
+    assert api._clock_recovery.is_set()
+    stop = payload(api, "game-clock", "StopGameClock", age=8)
+    with pytest.raises(SendSkipped):
+        api._send_payload("game-clock", old)
+    api._send_payload("game-clock", stop)
+    assert names(api) == ["StopGameClock"]
+
+
+def correction(api):
+    api._period_ack = 1
+    api.basketball_clock_correction = True
+    api._source_running = False
+    api._source_seen = time.monotonic()
+    api._source_clock = 455
+    item = payload(api, "clock-correction", "StopGameClock")
+    item["_steps"] = stopped_clock_plan(455, 10, 17)
+    item["_target_seconds"] = 455
+    return item
+
+
+def test_correction_resumes_at_failed_http_step(api):
+    item = correction(api)
+    api._session.put.side_effect = [response(), response(429)]
+    with pytest.raises(RetryLater):
+        api._send_payload("clock-correction", item)
+    assert item["_cursor"] == 1
+    api._session.put.side_effect = None
+    api._send_payload("clock-correction", item)
+    assert names(api) == [
+        "StopGameClock",
+        "SetClockMinutes",
+        "SetClockMinutes",
+        "SetClockSeconds",
+        "ResetGameClock",
+        "SetShotClockSeconds",
+        "ResetShotClock",
+    ]
+    assert api._estimate.seconds == 455
+
+
+def test_abort_correction_if_play_resumes(api):
+    item = correction(api)
+
+    def resumed(*args, **kwargs):
+        api._source_running = True
+        return response()
+
+    api._session.put.side_effect = resumed
+    with pytest.raises(SendSkipped):
+        api._send_payload("clock-correction", item)
+    assert names(api) == ["StopGameClock"]
+
+
+def test_new_period_is_acknowledged_only_after_regulation_reset(api):
+    item = payload(api, "SetPeriod", "SetPeriod", period=2, value="q2")
+    item["_steps"] = (Command("SetPeriod", "q2"),) + period_clock_plan(10)
+    item["_target_seconds"] = 600
+    api._session.put.side_effect = [response(), response(429)]
+    with pytest.raises(RetryLater):
+        api._send_payload("SetPeriod", item)
+    assert api._period_ack is None
+    api._session.put.side_effect = None
+    api._send_payload("SetPeriod", item)
+    assert api._period_ack == 2
+    assert api._estimate.seconds == 600
+
+
+def test_budget_counts_actual_attempts(api):
+    api._period_ack = 1
+    for _ in range(45):
+        api._budget.record()
+    item = payload(api, "SetScoreTeam1", "SetScoreTeam1", value="25")
+    with pytest.raises(RetryLater):
+        api._send_payload("SetScoreTeam1", item)
+    api._session.put.assert_not_called()
+
+
+def test_dry_run_never_touches_network(api):
+    api.set_basketball_dry_run(True)
+    api._send_payload("SetPeriod", payload(api, "SetPeriod", "SetPeriod", value="q1"))
+    api._send_payload("clock-correction", correction(api))
+    assert api._estimate.seconds == 455
+    assert not api._budget.minute
+    api._session.put.assert_not_called()
+
+
+def test_expired_response_is_not_success(api):
+    api._period_ack = 1
+    api._session.put.return_value = response(result="expired")
+    item = payload(api, "game-clock", "StartGameClock")
+    with pytest.raises(OutputError, match="expired"):
+        api._send_payload("game-clock", item)
+    assert api._estimate.started is None
+
+
+def test_token_is_not_leaked_on_connection_failure(api):
+    api._period_ack = 1
+    api._session.put.side_effect = requests.ConnectionError("secret-token")
+    item = payload(api, "SetScoreTeam1", "SetScoreTeam1", value="25")
+    with pytest.raises(requests.ConnectionError) as exc:
+        api._send_payload("SetScoreTeam1", item)
+    assert "secret-token" not in str(exc.value)
+
+
+def test_original_mapping_is_preserved(api):
+    api.set_basketball(False)
+    item = api.payload_for("SetGoalsHome", "3")
+    api._send_payload("SetGoalsHome", item)
+    assert api._session.put.call_args.kwargs["json"] == item
+
+
+def test_watchdog_freezes_when_frames_disappear(api, monkeypatch):
+    submit = Mock()
+    monkeypatch.setattr(api._worker, "submit", submit)
+    api._basketball.running = True
+    api._basketball.period = 1
+    api._source_seen = time.monotonic() - 4
+    api.check_basketball_source(time.monotonic())
+    assert submit.call_args.args[0] == "game-clock"
+    assert submit.call_args.args[1]["command"] == "StopGameClock"
+    assert api._basketball.running is False
+
+
+def test_ocr_fanout_queues_period_before_fields(api, monkeypatch):
+    submit = Mock()
+    monkeypatch.setattr(api._worker, "submit", submit)
+    roles = {"period": "Period", "clock": "Time", "home_score": "Home Score"}
+    state = SimpleNamespace(
+        sport="basketball",
+        roles=roles,
+        period=1,
+        clock_running=False,
+        home=25,
+        away=None,
+        home_fouls=None,
+        away_fouls=None,
+    )
+    good = uno_output.TextDetectionTargetWithResult.ResultState.Success
+    readings = [
+        SimpleNamespace(name=name, result=value, result_state=good)
+        for name, value in (("Period", "1"), ("Time", "10:00"), ("Home Score", "25"))
+    ]
+    for _ in range(4):
+        api.update_basketball(state, readings, readings)
+    commands = [call.args[1]["command"] for call in submit.call_args_list]
+    assert commands[0] == "SetPeriod"
+    assert "SetScoreTeam1" in commands
+    assert "StopGameClock" in commands
