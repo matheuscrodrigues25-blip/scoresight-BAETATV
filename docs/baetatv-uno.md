@@ -1,0 +1,34 @@
+# BaetaTV — UNO Basketball Smart Sync
+
+Integração opcional nativa com overlays de basquete do UNO. O modo UNO padrão e o OCR original continuam disponíveis.
+
+## Configuração
+
+1. Abra o ScoreSight e configure as áreas OCR de pontuação, faltas, período, cronômetro principal e cronômetro de ataque.
+2. Selecione o modo UNO Basketball Smart Sync na aba UNO e configure o endpoint do seu overlay. Não compartilhe o token em logs, issues ou commits.
+3. Comece com Dry run / Teste ativado. Confira os comandos no log usando o simulador ou uma partida gravada. Nenhuma requisição de atualização será enviada nesse modo.
+4. Desative o teste somente em um overlay de ensaio. Verifique Q1–Q4, OT, pontuação, faltas, início/pausa e resets de 24/14 segundos.
+5. Use Resync / Sincronizar para reconstruir a sincronização a partir das leituras atuais.
+6. Mantenha aberto o painel de controle do UNO para o comportamento do cronômetro no zero.
+
+## Proteções
+
+- Duas leituras consecutivas para confirmar mudanças; mudanças suspeitas de pontuação exigem estabilidade adicional.
+- Confirmação do período antes de comandos dependentes.
+- Limite local móvel de 45 requisições por minuto e 10.000 por dia, respeitando também os limites retornados pelo UNO. Outros clientes podem consumir a mesma cota.
+- Repetição controlada de requisições após falhas transitórias; comandos de início/reset vencidos são descartados.
+- Se o OCR do relógio desaparecer por mais de três segundos, o sincronizador procura parar o relógio principal.
+
+## Correção FIBA experimental
+
+Desativada por padrão. Os comandos SetClockMinutes, SetClockSeconds e ResetGameClock ajustam o tempo, mas também a duração configurada do período. A correção é tentada somente com o cronômetro parado e leitura estável. O plano normaliza a duração para 10 minutos (períodos) ou 5 minutos (prorrogação) na próxima transição detectada. Uma interrupção no meio do plano pode deixar a duração modificada; nesse caso, restaure-a manualmente no UNO. Não use em transmissão antes de ensaiar.
+
+O tempo estimado é calculado localmente a partir dos comandos confirmados; não é uma leitura direta do relógio exibido pelo UNO.
+
+## Validação
+
+Testes focados: `python -m pytest tests/test_uno_basketball_sync.py tests/test_uno_basketball_transport.py -q`.
+
+Foram aprovados 28 testes locais com código dos novos módulos e worker real, HTTP simulado e dependências de interface/OCR substituídas por stubs. A suíte completa, os workflows CI e Build, o executável Windows e o comportamento com o endpoint UNO real precisam ser validados separadamente. Não há garantia de sincronização exata em produção até esses testes.
+
+O desenvolvimento está no PR #1, sem merge na main. Confira os workflows em Actions; em forks, pode ser necessário habilitá-los antes de executar CI e Build.
