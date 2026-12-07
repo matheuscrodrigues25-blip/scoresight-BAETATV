@@ -315,10 +315,7 @@ class UNOAPI:
             or self._source_running is not False
             or self._stopped_since is None
             or now - self._stopped_since < 1.8
-            or (
-                self._last_correction is not None
-                and now - self._last_correction < 8
-            )
+            or (self._last_correction is not None and now - self._last_correction < 8)
         ):
             return
         estimated = self._estimate.value(now)
@@ -456,7 +453,8 @@ class UNOAPI:
             ):
                 raise SendSkipped()
             if (
-                payload["command"] in (
+                payload["command"]
+                in (
                     "StartGameClock",
                     "StartShotClock",
                     "ResetShotClockFull",
@@ -479,9 +477,7 @@ class UNOAPI:
             quota = self.quota()
             limit = min(quota.burst.limit or 45, 45) if quota.burst else 45
             daily = min(quota.daily.limit or 10000, 10000) if quota.daily else 10000
-            delay = max(
-                self._budget.delay(limit, daily), self._reset_delay() or 0
-            )
+            delay = max(self._budget.delay(limit, daily), self._reset_delay() or 0)
             if delay > 0:
                 raise RetryLater("UNO local request budget", delay=delay)
             self._budget.record()
