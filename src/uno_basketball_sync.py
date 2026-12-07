@@ -195,3 +195,59 @@ class CallBudget:
         now = self.clock()
         self.minute.append(now)
         self.day.append(now)
+
+
+@dataclass(frozen=True)
+class ClockEstimate:
+    """Local estimate only, anchored on acknowledged commands, not API readback."""
+
+    seconds: float | None = None
+    started: float | None = None
+
+    def value(self, now):
+        if self.seconds is None:
+            return None
+        elapsed = 0 if self.started is None else max(0, now - self.started)
+        return max(0, self.seconds - elapsed)
+
+    def start(self, now):
+        return self if self.started is not None else ClockEstimate(self.seconds, now)
+
+    def stop(self, now):
+        return ClockEstimate(self.value(now))
+
+
+def stopped_clock_plan(seconds, period_minutes, shot_seconds=None):
+    """Documented setters + reset. Only execute while the physical clock stops.
+
+    This changes the period duration in the UNO control app. The caller must
+    restore the configured duration at the next genuine period transition.
+    Zero is excluded: UNO interprets a zero duration as the default length.
+    """
+    if not math.isfinite(seconds) or not 0 < seconds <= period_minutes * 60:
+        return ()
+    seconds = math.ceil(seconds)
+    minutes, remainder = divmod(seconds, 60)
+    steps = [
+        Command("StopGameClock"),
+        Command("SetClockMinutes", str(minutes)),
+        Command("SetClockSeconds", str(remainder)),
+        Command("ResetGameClock"),
+    ]
+    if shot_seconds is not None and math.isfinite(shot_seconds):
+        if 0 < shot_seconds <= 24:
+            steps.extend(
+                (
+                    Command("SetShotClockSeconds", str(math.ceil(shot_seconds))),
+                    Command("ResetShotClock"),
+                )
+            )
+    return tuple(steps)
+
+
+def period_clock_plan(minutes):
+    return (
+        Command("SetClockMinutes", str(minutes)),
+        Command("SetClockSeconds", "0"),
+        Command("ResetGameClock"),
+    )
