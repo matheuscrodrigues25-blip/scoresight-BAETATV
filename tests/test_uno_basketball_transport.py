@@ -217,3 +217,52 @@ def test_ocr_fanout_queues_period_before_fields(api, monkeypatch):
     assert commands[0] == "SetPeriod"
     assert "SetScoreTeam1" in commands
     assert "StopGameClock" in commands
+
+
+def test_real_worker_orders_period_and_score(api):
+    period = payload(api, "SetPeriod", "SetPeriod", value="q1")
+    score = payload(api, "SetScoreTeam1", "SetScoreTeam1", value="25")
+    api._worker.submit("SetPeriod", period)
+    api._worker.submit("SetScoreTeam1", score)
+    assert api._worker.wait_idle(timeout=3)
+    assert names(api) == ["SetPeriod", "SetScoreTeam1"]
+
+
+def test_real_worker_retries_only_failed_plan_step(api):
+    item = correction(api)
+    api._session.put.side_effect = [response(), response(429)] + [response()] * 5
+    api._worker.submit("clock-correction", item)
+    assert api._worker.wait_idle(timeout=3)
+    assert names(api) == [
+        "StopGameClock",
+        "SetClockMinutes",
+        "SetClockMinutes",
+        "SetClockSeconds",
+        "ResetGameClock",
+        "SetShotClockSeconds",
+        "ResetShotClock",
+    ]
+
+
+def test_real_worker_coalesces_clock_while_period_in_flight(api):
+    import threading
+
+    entered = threading.Event()
+    release = threading.Event()
+
+    def put(*args, **kwargs):
+        if kwargs["json"]["command"] == "SetPeriod":
+            entered.set()
+            assert release.wait(3)
+        return response()
+
+    api._session.put.side_effect = put
+    api._worker.submit("SetPeriod", payload(api, "SetPeriod", "SetPeriod", value="q1"))
+    try:
+        assert entered.wait(3)
+        api._worker.submit("game-clock", payload(api, "game-clock", "StartGameClock"))
+        api._worker.submit("game-clock", payload(api, "game-clock", "StopGameClock"))
+    finally:
+        release.set()
+    assert api._worker.wait_idle(timeout=3)
+    assert names(api) == ["SetPeriod", "StopGameClock"]
