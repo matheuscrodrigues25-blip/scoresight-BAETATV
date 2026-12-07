@@ -159,6 +159,7 @@ class UNOAPI:
         self.basketball = False
         self._basketball = BasketballSync()
         self._clock_revision = {}
+        self._clock_recovery = threading.Event()
         self.update_same = fetch_data("scoresight.json", "uno_send_same", False)
         subscribe_to_data("scoresight.json", "uno_send_same", self.set_update_same)
         self.essentials = fetch_data("scoresight.json", "uno_essentials", False)
@@ -193,6 +194,14 @@ class UNOAPI:
             return
         from game_state import parse_clock
 
+        if self._clock_recovery.is_set():
+            self._clock_recovery.clear()
+            self._basketball.running = None
+            self._basketball.shot_running = None
+            self._basketball.candidates.pop("running", None)
+            self._basketball.candidates.pop("shot", None)
+            self._clock_revision.clear()
+
         good = (
             TextDetectionTargetWithResult.ResultState.Success,
             TextDetectionTargetWithResult.ResultState.SameNoChange,
@@ -207,6 +216,8 @@ class UNOAPI:
         shot = readings.get(state.roles.get("shot_clock"))
         shot_seconds = parse_clock(str(shot)) if shot is not None else None
         for command in self._basketball.update(state, fresh, shot_seconds):
+            if command.name == "SetPeriod":
+                self._clock_revision.clear()
             name = command.name
             if name in ("StartGameClock", "StopGameClock"):
                 key = "game-clock"
@@ -307,16 +318,18 @@ class UNOAPI:
             from output_worker import SendSkipped
 
             revision = payload["_revision"]
-            if (
-                self._clock_revision.get(command) != revision
-                or time.monotonic() - revision > 3
-            ):
+            if self._clock_revision.get(command) != revision:
+                raise SendSkipped()
+            if time.monotonic() - revision > 3:
+                self._clock_recovery.set()
                 raise SendSkipped()
             payload = {k: v for k, v in payload.items() if k != "_revision"}
         try:
             response = self._session.put(endpoint, json=payload, timeout=HTTP_TIMEOUT)
         except (requests.ConnectionError, requests.Timeout):
             if self.basketball:
+                if command in ("game-clock", "shot-clock", "shot-reset"):
+                    self._clock_recovery.set()
                 raise requests.ConnectionError("UNO connection failed") from None
             raise
         headers = getattr(response, "headers", None) or {}
@@ -324,6 +337,8 @@ class UNOAPI:
         try:
             check_http_response(response, f"UNO {command}")
         except RetryLater as e:
+            if self.basketball and command in ("game-clock", "shot-clock", "shot-reset"):
+                self._clock_recovery.set()
             # keep the value (the worker does) and send it when the limit resets
             delay = e.delay
             if delay is None:
