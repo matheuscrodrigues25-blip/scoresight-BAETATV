@@ -44,7 +44,13 @@ class BasketballSync:
         if self.last_seen is not None and now - self.last_seen > 3:
             self.shot = self.shot_changed = self.shot_running = None
             self.candidates.clear()
-        self.last_seen = now
+            self.running = None
+        if fresh:
+            self.last_seen = now
+        for key in tuple(self.candidates):
+            role = {"running": "clock", "shot": "shot_clock"}.get(key, key)
+            if role not in fresh:
+                self.candidates.pop(key, None)
 
         if "period" in fresh and state.period is not None:
             period = state.period
@@ -56,13 +62,17 @@ class BasketballSync:
                     self.sent.clear()
                     label = f"q{period}" if period <= 4 else f"ot{period - 4}"
                     commands.append(Command("SetPeriod", label))
+                    self.candidates.pop("running", None)
+                    self.candidates.pop("shot", None)
 
         if "clock" in fresh and self.period is not None:
             running = bool(state.clock_running)
             if running != self.running and self.stable("running", running):
                 self.running = running
                 self.shot_running = running
-                commands.append(Command("StartGameClock" if running else "StopGameClock"))
+                commands.append(
+                    Command("StartGameClock" if running else "StopGameClock")
+                )
 
         if (
             "shot_clock" in fresh
