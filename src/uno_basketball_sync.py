@@ -145,7 +145,12 @@ class BasketballSync:
             ("home_fouls", state.home_fouls, "SetFoulsTeam1", 99),
             ("away_fouls", state.away_fouls, "SetFoulsTeam2", 99),
         ):
-            if role not in fresh or value is None or not 0 <= value <= maximum:
+            if (
+                self.period is None
+                or role not in fresh
+                or value is None
+                or not 0 <= value <= maximum
+            ):
                 self.candidates.pop(role, None)
                 continue
             old = self.sent.get(role)
