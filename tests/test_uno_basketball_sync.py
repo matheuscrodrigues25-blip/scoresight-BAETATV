@@ -1,6 +1,13 @@
 from types import SimpleNamespace
 
-from uno_basketball_sync import BasketballSync, Command
+from uno_basketball_sync import (
+    BasketballSync,
+    CallBudget,
+    ClockEstimate,
+    Command,
+    period_clock_plan,
+    stopped_clock_plan,
+)
 
 
 def state(**kwargs):
@@ -54,8 +61,8 @@ def test_initial_and_no_repeated_ticks():
     assert not sync.update(state(), FRESH, 24)
     commands = sync.update(state(), FRESH, 24)
     assert Command("SetPeriod", "q1") in commands
+    commands = sync.update(state(), FRESH, 24)
     assert Command("SetScoreTeam1", "25") in commands
-    sync.update(state(), FRESH, 24)
     assert not sync.update(state(), FRESH, 24)
 
 
@@ -130,3 +137,91 @@ def test_missing_clock_freezes_after_timeout():
     assert Command("StopGameClock") in commands
     assert Command("StartGameClock") not in commands
     assert Command("StartGameClock") in pair(sync, state(clock_running=True), 22)
+
+
+def test_budget_rolling_minute_and_day():
+    clock = Clock()
+    budget = CallBudget(clock)
+    for _ in range(45):
+        assert budget.delay() == 0
+        budget.record()
+    assert budget.delay() == 60
+    clock.now = 59.5
+    assert budget.delay() == 0.5
+    clock.now = 60
+    assert budget.delay() == 0
+    assert budget.delay(day_limit=45) == 86340
+    clock.now = 86400
+    assert budget.delay(day_limit=45) == 0
+
+
+def test_lower_server_quota():
+    clock = Clock()
+    budget = CallBudget(clock)
+    for _ in range(4):
+        budget.record()
+        clock.now += 1
+    assert budget.delay(minute_limit=2) == 58
+
+
+def test_correction_sequence_and_zero():
+    assert stopped_clock_plan(455, 10, 17) == (
+        Command("StopGameClock"),
+        Command("SetClockMinutes", "7"),
+        Command("SetClockSeconds", "35"),
+        Command("ResetGameClock"),
+        Command("SetShotClockSeconds", "17"),
+        Command("ResetShotClock"),
+    )
+    assert stopped_clock_plan(0, 10) == ()
+    assert stopped_clock_plan(601, 10) == ()
+    assert stopped_clock_plan(float("nan"), 10) == ()
+    assert stopped_clock_plan(299.5, 5)[1:3] == (
+        Command("SetClockMinutes", "5"),
+        Command("SetClockSeconds", "0"),
+    )
+    assert period_clock_plan(10) == (
+        Command("SetClockMinutes", "10"),
+        Command("SetClockSeconds", "0"),
+        Command("ResetGameClock"),
+    )
+
+
+def test_estimate_acknowledged_run_stop():
+    estimate = ClockEstimate(455).start(5)
+    assert estimate.value(10) == 450
+    assert estimate.start(9) == estimate
+    estimate = estimate.stop(12)
+    assert estimate.value(100) == 448
+    assert estimate.start(100).value(101) == 447
+    assert ClockEstimate().start(100).value(101) is None
+
+
+def test_four_quarters_simulated():
+    clock = Clock()
+    sync = BasketballSync(clock)
+    commands = []
+    for period in range(1, 5):
+        game = state(period=period, home=(period - 1) * 8, away=(period - 1) * 6)
+        commands.extend(pair(sync, game))
+        commands.extend(pair(sync, game))
+        clock.now += 1
+        game.clock_running = True
+        commands.extend(pair(sync, game, 23))
+        for shot in range(22, 0, -1):
+            clock.now += 1
+            if shot in (20, 10):
+                game.home += 3
+                game.away += 2
+            commands.extend(pair(sync, game, shot))
+        game.clock_running = False
+        commands.extend(pair(sync, game, 0))
+        clock.now += 1
+        commands.extend(pair(sync, game, 24))
+    assert [c.value for c in commands if c.name == "SetPeriod"] == [
+        "q1", "q2", "q3", "q4"
+    ]
+    assert sum(c.name == "StartGameClock" for c in commands) == 4
+    assert sum(c.name == "StopGameClock" for c in commands) == 8
+    assert all(c.name != "SetMatchTime" for c in commands)
+    assert len(commands) < 100
