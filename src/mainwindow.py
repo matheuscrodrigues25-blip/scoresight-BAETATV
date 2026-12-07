@@ -4822,7 +4822,11 @@ class MainWindow(QMainWindow):
         if self.vmixUiHandler.vmixUpdater is not None:
             self.vmixUiHandler.vmixUpdater.update_vmix(results, resend_unchanged=resend)
         if self.unoUiHandler.unoUpdater is not None:
-            self.unoUiHandler.unoUpdater.update_uno(results, resend_unchanged=resend)
+            uno = self.unoUiHandler.unoUpdater
+            if uno.basketball:
+                uno.update_basketball(self.gameEngine.state(), results, readings)
+            else:
+                uno.update_uno(results, resend_unchanged=resend)
         self.tcpUiHandler.output.update(results, resend_unchanged=resend)
 
         # OBS text sources don't depend on the output folder (#30)
