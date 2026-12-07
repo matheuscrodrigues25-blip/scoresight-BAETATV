@@ -159,6 +159,7 @@ class UNOAPI:
         self.field_mapping = field_mapping
         self.running = False
         self.basketball = False
+        self.basketball_dry_run = False
         self._basketball = BasketballSync()
         self._clock_revision = {}
         self._clock_recovery = threading.Event()
@@ -194,6 +195,19 @@ class UNOAPI:
         self.basketball = enabled
         self._set_quota(self.quota())
 
+    def reset_basketball(self):
+        self._worker.clear()
+        self._basketball.reset()
+        self._clock_revision.clear()
+        self._period_ack = None
+        self._clock_recovery.clear()
+
+    def set_basketball_dry_run(self, enabled):
+        if self.basketball_dry_run != bool(enabled):
+            self.reset_basketball()
+            self.basketball_dry_run = bool(enabled)
+            self._worker.reset_status()
+
     def update_basketball(self, state, detection, raw):
         """Use the game's validated values, only when the OCR is still fresh."""
         if not self.running or self.essentials or state.sport != "basketball":
@@ -226,6 +240,7 @@ class UNOAPI:
                 self._period_ack = None
             name = command.name
             if name in ("StartGameClock", "StopGameClock"):
+                self._clock_revision.pop("shot-clock", None)
                 key = "game-clock"
             elif name in ("StartShotClock", "StopShotClock"):
                 key = "shot-clock"
@@ -327,7 +342,9 @@ class UNOAPI:
         if smart:
             if self._clock_revision.get(command) != revision:
                 raise SendSkipped()
-            if command != "SetPeriod" and self._period_ack != period:
+            if command != "SetPeriod" and (
+                period is None or self._period_ack != period
+            ):
                 raise SendSkipped()
             if (
                 payload["command"] in (
@@ -340,10 +357,17 @@ class UNOAPI:
             ):
                 self._clock_recovery.set()
                 raise SendSkipped()
+            if self.basketball_dry_run:
+                logger.info("UNO basketball dry run: %s", payload["command"])
+                if command == "SetPeriod":
+                    self._period_ack = period
+                return
             quota = self.quota()
             limit = min(quota.burst.limit or 45, 45) if quota.burst else 45
             daily = min(quota.daily.limit or 10000, 10000) if quota.daily else 10000
-            delay = max(self._budget.delay(limit, daily), self._reset_delay() or 0)
+            delay = max(
+                self._budget.delay(limit, daily), self._reset_delay() or 0
+            )
             if delay > 0:
                 raise RetryLater("UNO local request budget", delay=delay)
             self._budget.record()
@@ -357,6 +381,18 @@ class UNOAPI:
         headers = getattr(response, "headers", None) or {}
         self.check_rate_limits(headers, endpoint)
         try:
+            if smart and not 200 <= response.status_code < 300:
+                if response.status_code == 429:
+                    from output_worker import retry_after_seconds
+
+                    raise RetryLater(
+                        "UNO HTTP 429",
+                        delay=retry_after_seconds(headers.get("Retry-After")),
+                    )
+                raise OutputError(
+                    f"UNO {command} returned HTTP {response.status_code}",
+                    status_code=response.status_code,
+                )
             check_http_response(response, f"UNO {command}")
         except RetryLater as e:
             # keep the value (the worker does) and send it when the limit resets
