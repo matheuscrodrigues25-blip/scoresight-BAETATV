@@ -2,6 +2,7 @@
 
 import math
 import time
+from collections import deque
 from dataclasses import dataclass
 
 
@@ -161,3 +162,31 @@ class BasketballSync:
                 self.sent[role] = value
                 commands.append(Command(command, str(value)))
         return commands
+
+
+class CallBudget:
+    """Rolling per-minute and per-day local budget; one sender thread owns it."""
+
+    def __init__(self, clock=time.monotonic):
+        self.clock = clock
+        self.minute = deque()
+        self.day = deque()
+
+    def delay(self, minute_limit=45, day_limit=10000):
+        now = self.clock()
+        for queue, window in ((self.minute, 60), (self.day, 86400)):
+            while queue and now - queue[0] >= window:
+                queue.popleft()
+        waits = [0.0]
+        for queue, window, limit in (
+            (self.minute, 60, minute_limit),
+            (self.day, 86400, day_limit),
+        ):
+            if len(queue) >= limit:
+                waits.append(queue[len(queue) - limit] + window - now)
+        return max(waits)
+
+    def record(self):
+        now = self.clock()
+        self.minute.append(now)
+        self.day.append(now)
