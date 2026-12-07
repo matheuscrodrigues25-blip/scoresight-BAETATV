@@ -103,6 +103,7 @@ SELF_TEST_MODULES = (
     "ui_update_available",
     "ui_url_source",
     "ui_video_settings",
+    "uno_basketball_sync",
     "uno_output",
     "uno_ui_handler",
     "update_check",
