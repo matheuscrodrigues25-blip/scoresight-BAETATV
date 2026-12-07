@@ -1,6 +1,7 @@
 from functools import partial
 from PySide6.QtGui import QStandardItemModel, QStandardItem
 from PySide6.QtCore import QCoreApplication, Qt
+from PySide6.QtWidgets import QCheckBox
 
 from theme import button_text_color, media_icon
 
@@ -72,6 +73,19 @@ class UNOUIHandler:
             self.ui.lineEdit_unoUrl.text().strip(),
             {},
         )
+        self.basketballCheck = QCheckBox("UNO Basketball Smart Sync")
+        self.basketballCheck.setToolTip(
+            "Basquete: selecione a modalidade, calibre os campos e ajuste "
+            "o tempo inicial no UNO antes de iniciar."
+        )
+        layout = self.ui.checkBox_uno_send_same.parentWidget().layout()
+        layout.addWidget(self.basketballCheck)
+        self.basketballCheck.setChecked(
+            fetch_data("scoresight.json", "uno_basketball", False)
+            and not self.unoUpdater.essentials
+        )
+        self.unoUpdater.set_basketball(self.basketballCheck.isChecked())
+        self.basketballCheck.toggled.connect(self.set_basketball)
         # add standard item model to the tableView_unoMapping
         self.ui.tableView_unoMapping.setModel(QStandardItemModel())
         mapping = fetch_data("scoresight.json", "uno_mapping", {})
@@ -108,7 +122,15 @@ class UNOUIHandler:
             partial(self.globalSettingsChanged, "uno_essentials_id")
         )
 
+    def set_basketball(self, value):
+        if value:
+            self.ui.checkBox_uno_essentials.setChecked(False)
+        self.unoUpdater.set_basketball(value)
+        self.globalSettingsChanged("uno_basketball", value)
+
     def set_uno_essentials(self, value):
+        if value:
+            self.basketballCheck.setChecked(False)
         self.globalSettingsChanged("uno_essentials", value)
         self.ui.widget_uno_essentials_details.setVisible(value)
 
