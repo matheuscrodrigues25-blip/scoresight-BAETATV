@@ -89,9 +89,7 @@ class UNOUIHandler:
         )
         self.basketballDryRun.setChecked(True)
         self.unoUpdater.set_basketball_dry_run(True)
-        self.basketballDryRun.toggled.connect(
-            self.unoUpdater.set_basketball_dry_run
-        )
+        self.basketballDryRun.toggled.connect(self.unoUpdater.set_basketball_dry_run)
         self.basketballResync = QPushButton("Resync / Sincronizar")
         self.basketballResync.setToolTip(
             "Reenvia os dados atuais. Ajuste o tempo no UNO manualmente."
