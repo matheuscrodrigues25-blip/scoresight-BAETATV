@@ -9,7 +9,12 @@ import requests
 
 import uno_output
 from output_worker import OutputError, RetryLater, SendSkipped
-from uno_basketball_sync import Command, period_clock_plan, stopped_clock_plan
+from uno_basketball_sync import (
+    ClockEstimate,
+    Command,
+    period_clock_plan,
+    stopped_clock_plan,
+)
 
 
 @pytest.fixture
@@ -83,9 +88,11 @@ def correction(api):
     api._source_running = False
     api._source_seen = time.monotonic()
     api._source_clock = 455
+    api._source_shot = 17
     item = payload(api, "clock-correction", "StopGameClock")
     item["_steps"] = stopped_clock_plan(455, 10, 17)
     item["_target_seconds"] = 455
+    item["_target_shot"] = 17
     return item
 
 
@@ -107,6 +114,7 @@ def test_correction_resumes_at_failed_http_step(api):
         "ResetShotClock",
     ]
     assert api._estimate.seconds == 455
+    assert api._shot_estimate.seconds == 17
 
 
 def test_abort_correction_if_play_resumes(api):
@@ -211,7 +219,10 @@ def test_ocr_fanout_queues_period_before_fields(api, monkeypatch):
         SimpleNamespace(name=name, result=value, result_state=good)
         for name, value in (("Period", "1"), ("Time", "10:00"), ("Home Score", "25"))
     ]
-    for _ in range(4):
+    times = [0.0]
+    api._basketball.clock = lambda: times[0]
+    for i in range(25):
+        times[0] = i / 10
         api.update_basketball(state, readings, readings)
     commands = [call.args[1]["command"] for call in submit.call_args_list]
     assert commands[0] == "SetPeriod"
@@ -266,3 +277,111 @@ def test_real_worker_coalesces_clock_while_period_in_flight(api):
         release.set()
     assert api._worker.wait_idle(timeout=3)
     assert names(api) == ["SetPeriod", "StopGameClock"]
+
+
+def test_raw_clock_motion_bypasses_stale_game_state_and_filtered_value(api, monkeypatch):
+    submit = Mock()
+    monkeypatch.setattr(api._worker, "submit", submit)
+    state = SimpleNamespace(
+        sport="basketball",
+        roles={"period": "Period", "clock": "Time"},
+        period=1,
+        clock_running=False,
+        home=None,
+        away=None,
+        home_fouls=None,
+        away_fouls=None,
+    )
+    good = uno_output.TextDetectionTargetWithResult.ResultState.Success
+
+    def readings(clock):
+        return [
+            SimpleNamespace(name="Period", result="1", result_state=good),
+            SimpleNamespace(name="Time", result=clock, result_state=good),
+        ]
+
+    times = [0.0]
+    api._basketball.clock = lambda: times[0]
+    filtered = readings("10:00")
+    for i in range(31):
+        times[0] = i / 10
+        api.update_basketball(state, filtered, filtered)
+    for i in range(1, 31):
+        times[0] = 3 + i / 10
+        raw = readings(f"09:{60 - i // 10:02d}") if i >= 10 else filtered
+        api.update_basketball(state, filtered, raw)
+    commands = [call.args[1]["command"] for call in submit.call_args_list]
+    assert commands.count("StartGameClock") == 1
+    assert commands.count("StopGameClock") == 1
+    assert api._source_running is True
+    assert api._source_clock == 597
+
+
+def test_real_worker_prioritizes_clock_over_pending_score(api):
+    import threading
+
+    entered = threading.Event()
+    release = threading.Event()
+
+    def put(*args, **kwargs):
+        if kwargs["json"]["command"] == "SetPeriod":
+            entered.set()
+            assert release.wait(3)
+        return response()
+
+    api._session.put.side_effect = put
+    api._worker.submit("SetPeriod", payload(api, "SetPeriod", "SetPeriod", value="q1"))
+    try:
+        assert entered.wait(3)
+        api._worker.submit(
+            "SetScoreTeam1", payload(api, "SetScoreTeam1", "SetScoreTeam1", value="25")
+        )
+        api._worker.submit("game-clock", payload(api, "game-clock", "StartGameClock"))
+        api._worker.submit(
+            "shot-reset", payload(api, "shot-reset", "ResetShotClockFull")
+        )
+    finally:
+        release.set()
+    assert api._worker.wait_idle(timeout=3)
+    assert names(api) == [
+        "SetPeriod",
+        "StartGameClock",
+        "ResetShotClockFull",
+        "SetScoreTeam1",
+    ]
+
+
+def test_independent_shot_correction_does_not_reset_game_clock(api, monkeypatch):
+    submit = Mock()
+    monkeypatch.setattr(api._worker, "submit", submit)
+    now = time.monotonic()
+    api._basketball.period = api._period_ack = 1
+    api.basketball_clock_correction = True
+    api._source_running = False
+    api._source_seen = now
+    api._stopped_since = now - 2
+    api._source_clock = 455
+    api._source_shot = 17
+    api._estimate = ClockEstimate(455)
+    api._shot_estimate = ClockEstimate(15)
+    api._maybe_correct_clock(now, 17)
+    key, plan = submit.call_args.args
+    assert key == "clock-correction"
+    assert plan["_steps"] == (
+        Command("SetShotClockSeconds", "17"),
+        Command("ResetShotClock"),
+    )
+    api._send_clock_plan(key, plan)
+    assert names(api) == ["SetShotClockSeconds", "ResetShotClock"]
+    assert api._estimate.seconds == 455
+    assert api._shot_estimate.seconds == 17
+
+
+def test_server_503_is_retryable(api):
+    api._period_ack = 1
+    api._session.put.return_value = response(503)
+    item = payload(api, "game-clock", "StartGameClock")
+    with pytest.raises(RetryLater) as exc:
+        api._send_payload("game-clock", item)
+    assert exc.value.status_code == 503
+    assert api._estimate.started is None
