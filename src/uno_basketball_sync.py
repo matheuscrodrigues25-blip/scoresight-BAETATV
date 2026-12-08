@@ -37,6 +37,7 @@ class CountdownMotion:
             return None
         if self.seen_at is not None and now - self.seen_at > self.LOSS_AFTER:
             self.reset()
+        interval = 0.0
         if self.seen_at is not None:
             interval = now - self.seen_at
             if interval > 0:
@@ -52,7 +53,7 @@ class CountdownMotion:
             return self.running
         elapsed = now - self.changed_at
         delta = self.value - seconds
-        if 0 < delta <= 1.1 + elapsed * 1.5:
+        if 0 < delta <= 1.1 + interval * 1.5:
             self.value, self.changed_at = seconds, now
             self.candidate = None
             self.running = seconds > 0
