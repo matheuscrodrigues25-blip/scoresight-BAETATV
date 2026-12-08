@@ -29,6 +29,8 @@ O tempo estimado é calculado localmente a partir dos comandos confirmados; não
 
 Testes focados: `python -m pytest tests/test_uno_basketball_sync.py tests/test_uno_basketball_transport.py -q`.
 
-Foram aprovados 28 testes locais com código dos novos módulos e worker real, HTTP simulado e dependências de interface/OCR substituídas por stubs. A suíte completa, os workflows CI e Build, o executável Windows e o comportamento com o endpoint UNO real precisam ser validados separadamente. Não há garantia de sincronização exata em produção até esses testes.
+A [CI completa](https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV/actions/runs/47945616557) do commit `026dbd9` foi aprovada nos quatro ambientes: Windows (2.225), Ubuntu/Python 3.13 (2.220), Ubuntu/Python 3.14 (2.220) e macOS (2.219), totalizando 8.884 aprovações e nenhuma falha inesperada. No macOS houve dois testes com falha esperada. Lint e formatação também foram aprovados.
 
-O desenvolvimento está no PR #1, sem merge na main. Confira os workflows em Actions; em forks, pode ser necessário habilitá-los antes de executar CI e Build.
+O [build Windows e Linux](https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV/actions/runs/47945420689) foi aprovado; a compilação macOS foi cancelada. Para ensaios, baixe a [versão portátil Windows](https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV/actions/runs/47945420689/artifacts/16116588371), disponível até 14/12/2026. O teste com o OBS e o endpoint UNO real permanece pendente. Não há garantia de sincronização exata em produção.
+
+O desenvolvimento está no [PR #1](https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV/pull/1), sem merge na `main`. Consulte o [README](../README.md) para os downloads, recursos e avisos sobre atualizações.
