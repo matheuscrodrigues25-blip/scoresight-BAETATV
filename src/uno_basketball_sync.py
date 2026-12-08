@@ -15,7 +15,7 @@ class Command:
 class CountdownMotion:
     """Infer countdown motion from fresh numeric OCR, not the game engine.
 
-    A plausible downward tick starts immediately. A jump needs a second
+    A plausible downward tick starts after confirmation. A jump needs a second
     consistent reading to re-anchor; it does not itself prove motion.
     Silence is handled by the caller's watchdog, not as a stationary reading.
     """
@@ -213,7 +213,7 @@ class BasketballSync:
                     # A reset to 14 may also be a downward jump, e.g. 22 -> 14.
                     # Natural countdown through 14 must not trigger a reset.
                     reset = old is None or shot > old or old - shot > elapsed + 2
-                    if shot_seconds in (14, 24) and reset:
+                    if shot in (14, 24) and reset:
                         commands.append(
                             Command(
                                 "ResetShotClockFull"
@@ -253,10 +253,13 @@ class BasketballSync:
                     commands.append(Command("StartShotClock"))
                     self.shot_running = True
                     self.shot_started_at = now
+                stop_after = (
+                    1.8 if main_seconds is None else self.shot_motion.stop_after()
+                )
                 if (
                     self.running
                     and self.shot_running
-                    and (shot == 0 or now - changed > self.shot_motion.stop_after())
+                    and (shot == 0 or now - changed > stop_after)
                 ):
                     commands.append(Command("StopShotClock"))
                     self.shot_running = False
