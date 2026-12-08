@@ -273,9 +273,7 @@ class UNOAPI:
         raw_values = {
             r.name: r.result
             for r in (raw if clock_readings is None else clock_readings)
-            if r.result_state in good
-            and r.name in raw_names
-            and r.result is not None
+            if r.result_state in good and r.name in raw_names and r.result is not None
         }
         seconds = None
         shot_seconds = None
@@ -387,9 +385,7 @@ class UNOAPI:
         shot_drift = (
             shot_seconds is not None
             and 0 < shot_seconds <= 24
-            and (
-                shot_estimated is None or abs(shot_estimated - shot_seconds) > 1.25
-            )
+            and (shot_estimated is None or abs(shot_estimated - shot_seconds) > 1.25)
         )
         if main_drift:
             steps = stopped_clock_plan(
