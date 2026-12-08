@@ -174,6 +174,8 @@ class UNOAPI:
         self._budget = CallBudget()
         self._period_ack = None
         self._estimate = ClockEstimate()
+        self._shot_estimate = ClockEstimate()
+        self._source_shot = None
         self._source_clock = None
         self._source_running = None
         self._source_seen = None
@@ -196,14 +198,19 @@ class UNOAPI:
             "UNO",
             self._send_payload,
             retry_on=(requests.ConnectionError, requests.Timeout),
-            priority=lambda key: {
-                "SetPeriod": 0,
-                "game-clock": 1,
-                "shot-reset": 2,
-                "shot-clock": 3,
-                "clock-correction": 4,
-            }.get(key, 5) if self.basketball else 0,
+            priority=self._send_priority,
         )
+
+    def _send_priority(self, key):
+        if not self.basketball:
+            return 0
+        return {
+            "SetPeriod": 0,
+            "game-clock": 1,
+            "shot-reset": 2,
+            "shot-clock": 3,
+            "clock-correction": 4,
+        }.get(key, 5)
 
     def set_basketball(self, enabled):
         enabled = bool(enabled)
@@ -220,6 +227,8 @@ class UNOAPI:
         self._period_ack = None
         self._clock_recovery.clear()
         self._estimate = ClockEstimate()
+        self._shot_estimate = ClockEstimate()
+        self._source_shot = None
         self._source_clock = self._source_running = self._source_seen = None
         self._stopped_since = self._last_correction = None
 
@@ -271,7 +280,11 @@ class UNOAPI:
             fresh.discard(role)
             value = raw_values.get(state.roles.get(role))
             number = parse_clock(str(value)) if value is not None else None
-            if number is None or not math.isfinite(number) or not 0 <= number <= maximum:
+            if (
+                number is None
+                or not math.isfinite(number)
+                or not 0 <= number <= maximum
+            ):
                 continue
             fresh.add(role)
             if role == "clock":
@@ -298,12 +311,21 @@ class UNOAPI:
             self._source_clock = rounded
             self._source_running = motion.running
             self._source_seen = now
+        shot_motion = self._basketball.shot_motion
+        self._source_shot = (
+            math.ceil(shot_motion.value)
+            if shot_seconds is not None
+            and shot_motion.value is not None
+            and shot_motion.candidate is None
+            else None
+        )
         for command in commands:
             if command.name == "SetPeriod":
                 self._worker.clear()
                 self._clock_revision.clear()
                 self._period_ack = None
                 self._estimate = ClockEstimate()
+                self._shot_estimate = ClockEstimate()
                 self._last_correction = None
             name = command.name
             if name in ("StartGameClock", "StopGameClock"):
@@ -333,7 +355,7 @@ class UNOAPI:
                 payload["_steps"] = (command,) + period_clock_plan(minutes)
                 payload["_target_seconds"] = minutes * 60
             self._worker.submit(key, payload)
-        self._maybe_correct_clock(now, shot_seconds)
+        self._maybe_correct_clock(now, self._source_shot)
 
     def _maybe_correct_clock(self, now, shot_seconds):
         period = self._basketball.period
@@ -348,10 +370,31 @@ class UNOAPI:
         ):
             return
         estimated = self._estimate.value(now)
+        shot_estimated = self._shot_estimate.value(now)
         seconds = self._source_clock
-        if estimated is not None and abs(estimated - seconds) <= 2:
+        if seconds is None or seconds <= 0:
             return
-        steps = stopped_clock_plan(seconds, 10 if period <= 4 else 5, shot_seconds)
+        main_drift = estimated is None or abs(estimated - seconds) > 1.25
+        shot_drift = (
+            shot_seconds is not None
+            and 0 < shot_seconds <= 24
+            and (
+                shot_estimated is None
+                or abs(shot_estimated - shot_seconds) > 1.25
+            )
+        )
+        if main_drift:
+            steps = stopped_clock_plan(
+                seconds, 10 if period <= 4 else 5,
+                shot_seconds if shot_drift else None,
+            )
+        elif shot_drift:
+            steps = (
+                Command("SetShotClockSeconds", str(shot_seconds)),
+                Command("ResetShotClock"),
+            )
+        else:
+            return
         if not steps:
             return
         self._last_correction = now
@@ -359,11 +402,12 @@ class UNOAPI:
         self._worker.submit(
             "clock-correction",
             {
-                "command": "StopGameClock",
+                "command": steps[0].name,
                 "_steps": steps,
                 "_revision": now,
                 "_period": period,
                 "_target_seconds": seconds,
+                "_target_shot": shot_seconds if shot_drift else None,
             },
         )
 
@@ -474,6 +518,7 @@ class UNOAPI:
         period = payload.get("_period")
         group = payload.get("_group", False)
         target = payload.get("_target_seconds")
+        shot_target = payload.get("_target_shot")
         if smart:
             if self._clock_revision.get(command) != revision:
                 raise SendSkipped()
@@ -500,7 +545,8 @@ class UNOAPI:
                     payload.get("value", ""),
                 )
                 self._ack_basketball(
-                    command, payload["command"], period, revision, group, target
+                    command, payload["command"], period, revision, group, target,
+                    shot_target=shot_target,
                 )
                 return
             quota = self.quota()
@@ -565,6 +611,7 @@ class UNOAPI:
                 group,
                 target,
                 acknowledged_at=(requested_at + received_at) / 2,
+                shot_target=shot_target,
             )
             logger.debug(
                 "UNO basketball: %s confirmed; HTTP %.0f ms; queue + HTTP %.0f ms",
@@ -576,23 +623,41 @@ class UNOAPI:
             logger.debug("Successfully sent %s to UNO API", command)
 
     def _ack_basketball(
-        self, key, name, period, revision, group, target, acknowledged_at=None
+        self, key, name, period, revision, group, target,
+        acknowledged_at=None, shot_target=None,
     ):
         if self._clock_revision.get(key) != revision:
             return
         now = time.monotonic() if acknowledged_at is None else acknowledged_at
         if name == "SetPeriod":
             self._estimate = ClockEstimate()
+            self._shot_estimate = ClockEstimate()
             if not group:
                 self._period_ack = period
         elif name == "ResetGameClock" and target is not None:
             self._estimate = ClockEstimate(target)
+            self._shot_estimate = self._shot_estimate.stop(now)
         elif name == "StartGameClock":
+            if self._estimate.started is None:
+                self._shot_estimate = self._shot_estimate.start(now)
             self._estimate = self._estimate.start(now)
         elif name == "StartShotClock":
             self._estimate = self._estimate.start(now)
+            self._shot_estimate = self._shot_estimate.start(now)
         elif name == "StopGameClock":
             self._estimate = self._estimate.stop(now)
+            self._shot_estimate = self._shot_estimate.stop(now)
+        elif name == "StopShotClock":
+            self._shot_estimate = self._shot_estimate.stop(now)
+        elif name in ("ResetShotClockFull", "ResetShotClockReduced", "ResetShotClock"):
+            seconds = {
+                "ResetShotClockFull": 24,
+                "ResetShotClockReduced": 14,
+                "ResetShotClock": shot_target,
+            }[name]
+            self._shot_estimate = ClockEstimate(seconds)
+            if self._estimate.started is not None:
+                self._shot_estimate = self._shot_estimate.start(now)
 
     def _send_clock_plan(self, key, payload):
         """One worker owns the ordered plan; retries resume at the failed step."""
@@ -608,6 +673,10 @@ class UNOAPI:
                 or self._source_seen is None
                 or time.monotonic() - self._source_seen > 3
                 or self._source_clock != payload["_target_seconds"]
+                or (
+                    payload.get("_target_shot") is not None
+                    and self._source_shot != payload["_target_shot"]
+                )
             ):
                 raise SendSkipped()
             step = steps[payload.get("_cursor", 0)]
@@ -617,6 +686,7 @@ class UNOAPI:
                 "_period": period,
                 "_group": True,
                 "_target_seconds": payload["_target_seconds"],
+                "_target_shot": payload.get("_target_shot"),
             }
             if step.value is not None:
                 item["value"] = step.value
