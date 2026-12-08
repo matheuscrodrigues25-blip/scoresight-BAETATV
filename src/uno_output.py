@@ -179,6 +179,7 @@ class UNOAPI:
         self._source_seen = None
         self._stopped_since = None
         self._last_correction = None
+        self._last_api_latency = None
         self.update_same = fetch_data("scoresight.json", "uno_send_same", False)
         subscribe_to_data("scoresight.json", "uno_send_same", self.set_update_same)
         self.essentials = fetch_data("scoresight.json", "uno_essentials", False)
@@ -195,6 +196,13 @@ class UNOAPI:
             "UNO",
             self._send_payload,
             retry_on=(requests.ConnectionError, requests.Timeout),
+            priority=lambda key: {
+                "SetPeriod": 0,
+                "game-clock": 1,
+                "shot-reset": 2,
+                "shot-clock": 3,
+                "clock-correction": 4,
+            }.get(key, 5) if self.basketball else 0,
         )
 
     def set_basketball(self, enabled):
@@ -249,27 +257,48 @@ class UNOAPI:
             if r.result_state in good and r.name in raw_names and r.result is not None
         }
         fresh = {role for role, name in state.roles.items() if name in readings}
-        shot = readings.get(state.roles.get("shot_clock"))
-        shot_seconds = parse_clock(str(shot)) if shot is not None else None
+        # The general game engine holds implausible readings for several
+        # seconds. For clock motion use fresh OCR directly, with the dedicated
+        # countdown validator; scores and periods retain the original filters.
+        raw_values = {
+            r.name: r.result
+            for r in raw
+            if r.result_state in good and r.result is not None
+        }
+        seconds = None
+        shot_seconds = None
+        for role, maximum in (("clock", 1200), ("shot_clock", 24)):
+            fresh.discard(role)
+            value = raw_values.get(state.roles.get(role))
+            number = parse_clock(str(value)) if value is not None else None
+            if number is None or not math.isfinite(number) or not 0 <= number <= maximum:
+                continue
+            fresh.add(role)
+            if role == "clock":
+                seconds = number
+            else:
+                shot_seconds = number
         now = time.monotonic()
-        main = readings.get(state.roles.get("clock"))
-        seconds = parse_clock(str(main)) if main is not None else None
-        if seconds is None or "clock" not in fresh:
+        previous_period = self._basketball.period
+        commands = self._basketball.update(
+            state, fresh, shot_seconds, main_seconds=seconds
+        )
+        motion = self._basketball.main_motion
+        if seconds is None or motion.candidate is not None or motion.value is None:
             self._source_running = None
             self._stopped_since = None
         else:
-            rounded = math.ceil(seconds)
+            rounded = math.ceil(motion.value)
             if (
                 rounded != self._source_clock
                 or self._source_running is not False
-                or state.clock_running
+                or motion.running is not False
             ):
                 self._stopped_since = now
             self._source_clock = rounded
-            self._source_running = bool(state.clock_running)
+            self._source_running = motion.running
             self._source_seen = now
-        previous_period = self._basketball.period
-        for command in self._basketball.update(state, fresh, shot_seconds):
+        for command in commands:
             if command.name == "SetPeriod":
                 self._worker.clear()
                 self._clock_revision.clear()
@@ -482,12 +511,16 @@ class UNOAPI:
                 raise RetryLater("UNO local request budget", delay=delay)
             self._budget.record()
             payload = {k: v for k, v in payload.items() if not k.startswith("_")}
+        requested_at = time.monotonic()
         try:
             response = self._session.put(endpoint, json=payload, timeout=HTTP_TIMEOUT)
         except (requests.ConnectionError, requests.Timeout):
             if smart:
                 raise requests.ConnectionError("UNO connection failed") from None
             raise
+        received_at = time.monotonic()
+        if smart:
+            self._last_api_latency = received_at - requested_at
         headers = getattr(response, "headers", None) or {}
         self.check_rate_limits(headers, endpoint)
         try:
@@ -499,8 +532,14 @@ class UNOAPI:
                         "UNO HTTP 429",
                         delay=retry_after_seconds(headers.get("Retry-After")),
                     )
+                if response.status_code >= 500:
+                    raise RetryLater(
+                        f"UNO {payload['command']} HTTP {response.status_code}",
+                        delay=0.5,
+                        status_code=response.status_code,
+                    )
                 raise OutputError(
-                    f"UNO {command} returned HTTP {response.status_code}",
+                    f"UNO {payload['command']} returned HTTP {response.status_code}",
                     status_code=response.status_code,
                 )
             check_http_response(response, f"UNO {command}")
@@ -519,21 +558,38 @@ class UNOAPI:
                 raise OutputError("UNO clock expired; adjust its time manually")
         if smart:
             self._ack_basketball(
-                command, payload["command"], period, revision, group, target
+                command,
+                payload["command"],
+                period,
+                revision,
+                group,
+                target,
+                acknowledged_at=(requested_at + received_at) / 2,
             )
-        logger.debug("Successfully sent %s to UNO API", command)
+            logger.debug(
+                "UNO basketball: %s confirmed; HTTP %.0f ms; queue + HTTP %.0f ms",
+                payload["command"],
+                (received_at - requested_at) * 1000,
+                (received_at - revision) * 1000,
+            )
+        else:
+            logger.debug("Successfully sent %s to UNO API", command)
 
-    def _ack_basketball(self, key, name, period, revision, group, target):
+    def _ack_basketball(
+        self, key, name, period, revision, group, target, acknowledged_at=None
+    ):
         if self._clock_revision.get(key) != revision:
             return
-        now = time.monotonic()
+        now = time.monotonic() if acknowledged_at is None else acknowledged_at
         if name == "SetPeriod":
             self._estimate = ClockEstimate()
             if not group:
                 self._period_ack = period
         elif name == "ResetGameClock" and target is not None:
             self._estimate = ClockEstimate(target)
-        elif name in ("StartGameClock", "StartShotClock"):
+        elif name == "StartGameClock":
+            self._estimate = self._estimate.start(now)
+        elif name == "StartShotClock":
             self._estimate = self._estimate.start(now)
         elif name == "StopGameClock":
             self._estimate = self._estimate.stop(now)
