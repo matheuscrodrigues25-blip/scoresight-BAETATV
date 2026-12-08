@@ -36,6 +36,7 @@ from uno_basketball_sync import (
     BasketballSync,
     CallBudget,
     ClockEstimate,
+    Command,
     period_clock_plan,
     stopped_clock_plan,
 )
