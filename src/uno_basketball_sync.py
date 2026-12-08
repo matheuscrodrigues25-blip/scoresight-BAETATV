@@ -20,7 +20,7 @@ class CountdownMotion:
     Silence is handled by the caller's watchdog, not as a stationary reading.
     """
 
-    STOP_AFTER = 1.65
+    STOP_AFTER = 1.35
     LOSS_AFTER = 3.0
 
     def __init__(self):
@@ -31,6 +31,12 @@ class CountdownMotion:
         self.running = None
         self.candidate = None
         self.interval = None
+        self.start_candidate = None
+        self.fractional = False
+
+    def stop_after(self):
+        minimum = 0.35 if self.fractional else self.STOP_AFTER
+        return max(minimum, 2.5 * (self.interval or 0))
 
     def observe(self, seconds, now):
         if seconds is None or not math.isfinite(seconds) or seconds < 0:
@@ -49,30 +55,38 @@ class CountdownMotion:
         self.seen_at = now
         if self.value is None:
             self.value, self.changed_at = seconds, now
+            self.fractional = seconds % 1 != 0
             self.running = False if seconds == 0 else None
             return self.running
         elapsed = now - self.changed_at
         delta = self.value - seconds
         if 0 < delta <= 1.1 + interval * 1.5:
+            # Confirm an initial tick on a second OCR frame. While already
+            # running, a plausible tick is enough to keep the clock running.
+            if not self.running and seconds > 0 and self.start_candidate is None:
+                self.start_candidate = seconds
+                return self.running
             self.value, self.changed_at = seconds, now
-            self.candidate = None
+            self.fractional = self.fractional or seconds % 1 != 0
+            self.candidate = self.start_candidate = None
             self.running = seconds > 0
         elif delta == 0:
-            self.candidate = None
-            stop_after = max(self.STOP_AFTER, 2.5 * (self.interval or 0))
-            if seconds == 0 or elapsed >= stop_after:
+            self.candidate = self.start_candidate = None
+            if seconds == 0 or elapsed >= self.stop_after():
                 self.running = False
         else:
             # A reset/manual edit or isolated OCR error: never start on the
             # jump itself. A subsequent consistent reading re-anchors.
             candidate = self.candidate
+            self.start_candidate = None
             self.candidate = (seconds, now)
             if candidate is not None:
                 prior, at = candidate
                 if 0 <= prior - seconds <= 1.1 + (now - at) * 1.5:
                     self.value, self.changed_at = seconds, now
+                    self.fractional = seconds % 1 != 0
                     self.candidate = None
-                    self.running = seconds > 0 if prior > seconds else False
+                    self.running = prior > seconds and seconds > 0
             # A single unconfirmed outlier cannot change the run/stop state.
         return self.running
 
@@ -199,7 +213,7 @@ class BasketballSync:
                     # A reset to 14 may also be a downward jump, e.g. 22 -> 14.
                     # Natural countdown through 14 must not trigger a reset.
                     reset = old is None or shot > old or old - shot > elapsed + 2
-                    if shot in (14, 24) and reset:
+                    if shot_seconds in (14, 24) and reset:
                         commands.append(
                             Command(
                                 "ResetShotClockFull"
@@ -228,10 +242,21 @@ class BasketballSync:
                     if self.shot_motion.changed_at is not None
                     else 0,
                 )
+                # A distinct shot countdown can resume while game time runs.
+                if (
+                    self.running
+                    and not self.shot_running
+                    and self.shot_motion.running is True
+                    and self.shot_motion.candidate is None
+                    and self.shot_motion.changed_at == now
+                ):
+                    commands.append(Command("StartShotClock"))
+                    self.shot_running = True
+                    self.shot_started_at = now
                 if (
                     self.running
                     and self.shot_running
-                    and (shot == 0 or now - changed > 1.8)
+                    and (shot == 0 or now - changed > self.shot_motion.stop_after())
                 ):
                     commands.append(Command("StopShotClock"))
                     self.shot_running = False
