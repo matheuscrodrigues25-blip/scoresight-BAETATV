@@ -279,7 +279,9 @@ def test_real_worker_coalesces_clock_while_period_in_flight(api):
     assert names(api) == ["SetPeriod", "StopGameClock"]
 
 
-def test_raw_clock_motion_bypasses_stale_game_state_and_filtered_value(api, monkeypatch):
+def test_raw_clock_motion_bypasses_stale_game_state_and_filtered_value(
+    api, monkeypatch
+):
     submit = Mock()
     monkeypatch.setattr(api._worker, "submit", submit)
     state = SimpleNamespace(
