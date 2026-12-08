@@ -4834,7 +4834,9 @@ class MainWindow(QMainWindow):
         if self.unoUiHandler.unoUpdater is not None:
             uno = self.unoUiHandler.unoUpdater
             if uno.basketball:
-                uno.update_basketball(self.gameEngine.state(), results, readings)
+                uno.update_basketball(
+                    self.gameEngine.state(), results, readings, clock_readings=followed
+                )
             else:
                 uno.update_uno(results, resend_unchanged=resend)
         self.tcpUiHandler.output.update(results, resend_unchanged=resend)
