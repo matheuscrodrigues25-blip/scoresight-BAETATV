@@ -243,7 +243,7 @@ class UNOAPI:
             self.basketball_dry_run = bool(enabled)
             self._worker.reset_status()
 
-    def update_basketball(self, state, detection, raw):
+    def update_basketball(self, state, detection, raw, clock_readings=None):
         """Use the game's validated values, only when the OCR is still fresh."""
         if not self.running or self.essentials or state.sport != "basketball":
             return
@@ -271,8 +271,10 @@ class UNOAPI:
         # countdown validator; scores and periods retain the original filters.
         raw_values = {
             r.name: r.result
-            for r in raw
-            if r.result_state in good and r.result is not None
+            for r in (raw if clock_readings is None else clock_readings)
+            if r.result_state in good
+            and r.name in raw_names
+            and r.result is not None
         }
         seconds = None
         shot_seconds = None
@@ -297,7 +299,12 @@ class UNOAPI:
             state, fresh, shot_seconds, main_seconds=seconds
         )
         motion = self._basketball.main_motion
-        if seconds is None or motion.candidate is not None or motion.value is None:
+        if (
+            seconds is None
+            or motion.candidate is not None
+            or motion.start_candidate is not None
+            or motion.value is None
+        ):
             self._source_running = None
             self._stopped_since = None
         else:
@@ -317,6 +324,7 @@ class UNOAPI:
             if shot_seconds is not None
             and shot_motion.value is not None
             and shot_motion.candidate is None
+            and shot_motion.start_candidate is None
             else None
         )
         for command in commands:
@@ -379,13 +387,13 @@ class UNOAPI:
             shot_seconds is not None
             and 0 < shot_seconds <= 24
             and (
-                shot_estimated is None
-                or abs(shot_estimated - shot_seconds) > 1.25
+                shot_estimated is None or abs(shot_estimated - shot_seconds) > 1.25
             )
         )
         if main_drift:
             steps = stopped_clock_plan(
-                seconds, 10 if period <= 4 else 5,
+                seconds,
+                10 if period <= 4 else 5,
                 shot_seconds if shot_drift else None,
             )
         elif shot_drift:
@@ -545,7 +553,12 @@ class UNOAPI:
                     payload.get("value", ""),
                 )
                 self._ack_basketball(
-                    command, payload["command"], period, revision, group, target,
+                    command,
+                    payload["command"],
+                    period,
+                    revision,
+                    group,
+                    target,
                     shot_target=shot_target,
                 )
                 return
@@ -594,7 +607,7 @@ class UNOAPI:
             delay = e.delay
             if delay is None:
                 delay = self._reset_delay()
-            raise RetryLater(str(e), delay=delay) from None
+            raise RetryLater(str(e), delay=delay, status_code=e.status_code) from None
         if smart and payload["command"] in ("StartGameClock", "StartShotClock"):
             try:
                 body = response.json()
@@ -623,8 +636,15 @@ class UNOAPI:
             logger.debug("Successfully sent %s to UNO API", command)
 
     def _ack_basketball(
-        self, key, name, period, revision, group, target,
-        acknowledged_at=None, shot_target=None,
+        self,
+        key,
+        name,
+        period,
+        revision,
+        group,
+        target,
+        acknowledged_at=None,
+        shot_target=None,
     ):
         if self._clock_revision.get(key) != revision:
             return
