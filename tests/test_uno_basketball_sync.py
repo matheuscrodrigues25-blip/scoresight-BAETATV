@@ -4,6 +4,7 @@ from uno_basketball_sync import (
     BasketballSync,
     CallBudget,
     ClockEstimate,
+    CountdownMotion,
     Command,
     period_clock_plan,
     stopped_clock_plan,
@@ -226,3 +227,69 @@ def test_four_quarters_simulated():
     assert sum(c.name == "StopGameClock" for c in commands) == 8
     assert all(c.name != "SetMatchTime" for c in commands)
     assert len(commands) < 100
+
+
+def test_raw_countdown_ignores_false_game_engine_stop_and_shot_grace():
+    clock = Clock()
+    sync = BasketballSync(clock)
+    commands = []
+
+    def frame(at, main, shot):
+        clock.now = at
+        result = sync.update(state(clock_running=False), FRESH, shot, main_seconds=main)
+        commands.extend(result)
+        return result
+
+    for i in range(41):
+        frame(i / 10, 600, 24)
+    for i in range(1, 151):
+        at = 4 + i / 10
+        tick = i // 10
+        frame(at, 600 - tick, 24 - tick)
+    assert commands.count(Command("StartGameClock")) == 1
+    assert commands.count(Command("StopGameClock")) == 1
+    assert Command("StopShotClock") not in commands
+    assert Command("ResetShotClockReduced") not in commands
+    for i in range(1, 21):
+        frame(19 + i / 10, 585, 9)
+    assert commands.count(Command("StopGameClock")) == 2
+    assert sync.running is False
+
+
+def test_first_tick_confirmation_rejects_single_frame_and_large_jump():
+    motion = CountdownMotion()
+    motion.observe(600, 0)
+    for i in range(1, 20):
+        motion.observe(600, i / 10)
+    assert motion.running is False
+    assert motion.observe(599, 2.0) is False
+    assert motion.observe(600, 2.1) is False
+    assert motion.observe(59, 2.2) is False
+    assert motion.observe(600, 2.3) is False
+    assert motion.observe(599, 2.4) is False
+    assert motion.observe(599, 2.5) is True
+    assert motion.observe(598, 3.4) is True
+
+
+def test_reanchor_after_manual_jump_then_follow_countdown():
+    motion = CountdownMotion()
+    motion.observe(600, 0)
+    for i in range(1, 20):
+        motion.observe(600, i / 10)
+    assert motion.observe(570, 2) is False
+    assert motion.observe(570, 2.1) is False
+    assert motion.value == 570
+    assert motion.observe(569, 3) is False
+    assert motion.observe(569, 3.1) is True
+
+
+def test_fractional_countdown_stops_without_whole_second_wait():
+    motion = CountdownMotion()
+    motion.observe(9.8, 0)
+    motion.observe(9.7, 0.1)
+    assert motion.observe(9.6, 0.2) is True
+    assert motion.observe(9.5, 0.3) is True
+    assert motion.observe(9.5, 0.4) is True
+    assert motion.observe(9.5, 0.5) is True
+    assert motion.observe(9.5, 0.6) is True
+    assert motion.observe(9.5, 0.7) is False
