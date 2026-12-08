@@ -12,6 +12,70 @@ class Command:
     value: str | None = None
 
 
+class CountdownMotion:
+    """Infer countdown motion from fresh numeric OCR, not the game engine.
+
+    A plausible downward tick starts immediately. A jump needs a second
+    consistent reading to re-anchor; it does not itself prove motion.
+    Silence is handled by the caller's watchdog, not as a stationary reading.
+    """
+
+    STOP_AFTER = 1.65
+    LOSS_AFTER = 3.0
+
+    def __init__(self):
+        self.reset()
+
+    def reset(self):
+        self.value = self.changed_at = self.seen_at = None
+        self.running = None
+        self.candidate = None
+        self.interval = None
+
+    def observe(self, seconds, now):
+        if seconds is None or not math.isfinite(seconds) or seconds < 0:
+            return None
+        if self.seen_at is not None and now - self.seen_at > self.LOSS_AFTER:
+            self.reset()
+        if self.seen_at is not None:
+            interval = now - self.seen_at
+            if interval > 0:
+                self.interval = (
+                    interval
+                    if self.interval is None
+                    else 0.8 * self.interval + 0.2 * interval
+                )
+        self.seen_at = now
+        if self.value is None:
+            self.value, self.changed_at = seconds, now
+            self.running = False if seconds == 0 else None
+            return self.running
+        elapsed = now - self.changed_at
+        delta = self.value - seconds
+        if 0 < delta <= 1.1 + elapsed * 1.5:
+            self.value, self.changed_at = seconds, now
+            self.candidate = None
+            self.running = seconds > 0
+        elif delta == 0:
+            self.candidate = None
+            stop_after = max(self.STOP_AFTER, 2.5 * (self.interval or 0))
+            if seconds == 0 or elapsed >= stop_after:
+                self.running = False
+        else:
+            # A reset/manual edit or isolated OCR error: never start on the
+            # jump itself. A subsequent consistent reading re-anchors.
+            candidate = self.candidate
+            self.candidate = (seconds, now)
+            if candidate is not None:
+                prior, at = candidate
+                if 0 <= prior - seconds <= 1.1 + (now - at) * 1.5:
+                    self.value, self.changed_at = seconds, now
+                    self.candidate = None
+                    self.running = seconds > 0 if prior > seconds else False
+            # A single unconfirmed outlier cannot change the run/stop state.
+        return self.running
+
+
 class BasketballSync:
     """Translate validated snapshots into discrete commands, not clock ticks.
 
@@ -34,11 +98,17 @@ class BasketballSync:
         self.shot_running = None
         self.last_clock_seen = None
         self.last_shot_seen = None
+        self.main_motion = CountdownMotion()
+        self.shot_motion = CountdownMotion()
+        self.shot_started_at = None
 
     def recover(self):
         """Reassert run/stop state from fresh OCR without rearming the period."""
         self.running = None
         self.shot = self.shot_changed = self.shot_running = None
+        self.shot_started_at = None
+        self.main_motion.reset()
+        self.shot_motion.reset()
         self.candidates.pop("running", None)
         self.candidates.pop("shot", None)
 
@@ -50,7 +120,7 @@ class BasketballSync:
         self.candidates[key] = (value, count + 1, since)
         return count >= 1 and now - since >= delay
 
-    def update(self, state, fresh, shot_seconds):
+    def update(self, state, fresh, shot_seconds, *, main_seconds=None):
         now = self.clock()
         commands = []
         for key in tuple(self.candidates):
@@ -75,7 +145,9 @@ class BasketballSync:
 
         if "period" in fresh and state.period is not None:
             period = state.period
-            if 1 <= period <= 14 and self.stable("period", period):
+            if not 1 <= period <= 14:
+                self.candidates.pop("period", None)
+            elif self.stable("period", period):
                 if period != self.period:
                     self.period = period
                     self.recover()
@@ -84,10 +156,18 @@ class BasketballSync:
                     commands.append(Command("SetPeriod", label))
 
         if "clock" in fresh and self.period is not None:
-            running = bool(state.clock_running)
-            if running != self.running and self.stable("running", running):
+            # Legacy/test callers without numeric readings retain the game
+            # state fallback. The live integration always supplies a number.
+            if main_seconds is None:
+                running = bool(state.clock_running)
+                confirmed = self.stable("running", running)
+            else:
+                running = self.main_motion.observe(main_seconds, now)
+                confirmed = running is not None
+            if confirmed and running != self.running:
                 self.running = running
                 self.shot_running = running
+                self.shot_started_at = now if running else None
                 commands.append(
                     Command("StartGameClock" if running else "StopGameClock")
                 )
@@ -101,9 +181,12 @@ class BasketballSync:
         ):
             if self.last_shot_seen is not None and now - self.last_shot_seen > 3:
                 self.shot = self.shot_changed = self.shot_running = None
+                self.shot_started_at = None
+                self.shot_motion.reset()
                 self.candidates.pop("shot", None)
             self.last_shot_seen = now
             shot = math.ceil(shot_seconds)
+            self.shot_motion.observe(shot_seconds, now)
             if self.stable("shot", shot):
                 old = self.shot
                 if old is None or shot != old:
@@ -124,6 +207,7 @@ class BasketballSync:
                             )
                         )
                         self.shot_running = self.running
+                        self.shot_started_at = now if self.running else None
                     elif (
                         old is not None
                         and 0 < old - shot <= elapsed + 2
@@ -132,15 +216,34 @@ class BasketballSync:
                         if not self.shot_running:
                             commands.append(Command("StartShotClock"))
                             self.shot_running = True
+                            self.shot_started_at = now
+                # A main-clock start also starts the UNO shot clock. Do not
+                # use the elapsed time it spent stationary before that start.
+                # Fractional OCR motion also keeps the clock alive.
+                changed = max(
+                    self.shot_changed if self.shot_changed is not None else now,
+                    self.shot_started_at if self.shot_started_at is not None else 0,
+                    self.shot_motion.changed_at
+                    if self.shot_motion.changed_at is not None
+                    else 0,
+                )
                 if (
                     self.running
                     and self.shot_running
-                    and (shot == 0 or now - self.shot_changed > 1.8)
+                    and (shot == 0 or now - changed > 1.8)
                 ):
                     commands.append(Command("StopShotClock"))
                     self.shot_running = False
         else:
             self.candidates.pop("shot", None)
+            if (
+                self.running
+                and self.shot_running
+                and self.last_shot_seen is not None
+                and now - self.last_shot_seen > 3
+            ):
+                commands.append(Command("StopShotClock"))
+                self.shot_running = False
 
         for role, value, command, maximum in (
             ("home_score", state.home, "SetScoreTeam1", 999),
