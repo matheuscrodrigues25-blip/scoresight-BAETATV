@@ -270,11 +270,20 @@ class UNOAPI:
         # The general game engine holds implausible readings for several
         # seconds. For clock motion use fresh OCR directly, with the dedicated
         # countdown validator; scores and periods retain the original filters.
-        raw_values = {
-            r.name: r.result
-            for r in (raw if clock_readings is None else clock_readings)
-            if r.result_state in good and r.name in raw_names and r.result is not None
-        }
+        originals = {r.name: r for r in raw}
+        now = time.monotonic()
+        raw_values = {}
+        for r in raw if clock_readings is None else clock_readings:
+            if r.result_state not in good or r.name not in raw_names or r.result is None:
+                continue
+            original = originals[r.name]
+            captured = getattr(original, "capture_at", None)
+            if captured is not None and now - captured > 1.0:
+                continue
+            # Held values are different objects. Respect an operator's manual
+            # hold instead of bypassing it via the original OCR's metadata.
+            extras = (getattr(r, "extras", None) or {}) if r is original else {}
+            raw_values[r.name] = extras.get("unsmoothed_text", r.result)
         seconds = None
         shot_seconds = None
         for role, maximum in (("clock", 1200), ("shot_clock", 24)):
@@ -292,7 +301,6 @@ class UNOAPI:
                 seconds = number
             else:
                 shot_seconds = number
-        now = time.monotonic()
         previous_period = self._basketball.period
         commands = self._basketball.update(
             state, fresh, shot_seconds, main_seconds=seconds
