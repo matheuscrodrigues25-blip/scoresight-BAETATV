@@ -1021,6 +1021,9 @@ class TextDetector:
             rect.add_wh_ratios(wh_key, wh_ratios)
 
         if settings.get("smoothing") and textstate == ResultState.Success:
+            # UNO clock motion must not wait for the five-reading majority.
+            # Keep the already format/confidence-checked value, not raw garbage.
+            extras["unsmoothed_text"] = text
             # only accepted reads go into the smoothing history
             text = rect.ocrResultPerCharacterSmoother.get_smoothed_result(text) or ""
         if settings.get("remove_leading_zeros") and text != "":
