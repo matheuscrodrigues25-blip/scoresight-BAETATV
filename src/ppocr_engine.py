@@ -248,7 +248,9 @@ class ClassGroups:
         return np.concatenate([probs[:, :1], grouped], axis=1)
 
 
-def class_groups(characters: list[str], allowed: str) -> ClassGroups:
+def class_groups(
+    characters: list[str], allowed: str, *, led_one: bool = False
+) -> ClassGroups:
     """Group the model's classes (characters[0] is the blank) whose NFKC form
     is made only of allowed characters by that form. Everything else can't be
     output."""
@@ -257,6 +259,10 @@ def class_groups(characters: list[str], allowed: str) -> ClassGroups:
         if index == 0:
             continue
         form = unicodedata.normalize("NFKC", char)
+        # Some LED boards render 1 as a single vertical stroke. Opt in only
+        # for numeric/time boxes; never rewrite names or arbitrary text.
+        if led_one and allowed in ("0123456789", "0123456789:.") and form == "|":
+            form = "1"
         if form and all(c in allowed for c in form):
             groups.setdefault(form, []).append(index)
     labels = [""]
@@ -474,7 +480,11 @@ class Recognizer:
         with self._lock:
             groups = self._groups.get(allowed)
         if groups is None:
-            groups = class_groups(characters, allowed)
+            groups = class_groups(
+                characters,
+                allowed,
+                led_one=os.environ.get("SCORESIGHT_PPOCR_LED_ONE") == "1",
+            )
             with self._lock:
                 self._groups[allowed] = groups
         return groups
