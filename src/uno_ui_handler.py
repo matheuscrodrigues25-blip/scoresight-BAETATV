@@ -98,14 +98,14 @@ class UNOUIHandler:
         controls.addWidget(self.basketballDryRun)
         controls.addWidget(self.basketballResync)
         layout.addWidget(self.basketballControls)
-        self.basketballCorrection = QCheckBox("FIBA clock correction (experimental)")
+        self.basketballCorrection = QCheckBox("Sincronização direta dos relógios UNO")
         self.basketballCorrection.setToolTip(
-            "Corrige o relógio parado usando a duração do período (10 min / 5 min "
-            "na prorrogação). Altera temporariamente essa duração no UNO. "
-            "Não use em transmissão até testar com seu overlay."
+            "Consulta o tempo real via GET e corrige diferenças via PATCH. "
+            "Preserva a duração do período e os presets de ataque. "
+            "Ative somente após testar com seu overlay."
         )
         self.basketballCorrection.toggled.connect(
-            self.unoUpdater.set_basketball_clock_correction
+            self.unoUpdater.set_basketball_direct_clock
         )
         layout.addWidget(self.basketballCorrection)
         self.basketballCheck.setChecked(
