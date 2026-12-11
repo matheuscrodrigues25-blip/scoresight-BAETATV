@@ -722,7 +722,11 @@ class TimerThread(QThread):
                 from dual_phone_capture import DualPhoneCapture
                 from phone_camera import feed, start_server
 
-                start_server()
+                try:
+                    start_server()
+                except Exception:
+                    self.video_capture.release()
+                    raise
                 feed.interval_provider = lambda: self.update_frame_interval
                 self.video_capture = DualPhoneCapture(self.video_capture, feed)
         except Exception:
