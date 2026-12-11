@@ -25,11 +25,15 @@ A detecção de movimento usa as leituras numéricas dos dois relógios, indepen
 
 No log, `UNO basketball: StartGameClock confirmed; HTTP ... ms; queue + HTTP ... ms` permite distinguir o tempo de requisição do atraso de fila. O teste a seco não mede a latência real do UNO.
 
-## Correção FIBA experimental
+## Sincronização direta dos relógios UNO (opcional)
 
-Desativada por padrão. Os comandos SetClockMinutes, SetClockSeconds e ResetGameClock ajustam o tempo, mas também a duração configurada do período. A correção é tentada somente com o cronômetro parado e leitura estável. O plano normaliza a duração para 10 minutos (períodos) ou 5 minutos (prorrogação) na próxima transição detectada. Uma interrupção no meio do plano pode deixar a duração modificada; nesse caso, restaure-a manualmente no UNO. Não use em transmissão antes de ensaiar.
+O overlay Basketball testado pela BaetaTV expõe `GET /control` e `PATCH /control` na mesma base do endpoint `/api`. O payload de Content contém MatchTime e ShotTime (timecontrol), cujo value representa tempo decorrido em milissegundos. O alvo de reset fica em MatchTimeMinutes/Seconds e ShotTimeSeconds. A correção envia exclusivamente MatchTime e/ou ShotTime, sem alterar alvos, duração de quartos, prorrogações, presets, pontuação ou design.
 
-Os tempos dos dois relógios são estimados a partir dos comandos confirmados e do ponto médio da requisição HTTP. Uma diferença estimada acima de 1,25 s pode ser corrigida durante uma pausa estável; quando só o ataque precisa de correção, não se reinicia o relógio principal. Uma nova leitura indicando retomada de jogo cancela as etapas ainda não enviadas. O procedimento usa os presets de 24/14 s e os tempos FIBA de 10/5 min. As estimativas não são leituras diretas do UNO. A API não oferece, nos comandos documentados e testados, um ajuste direto do relógio principal em movimento; portanto a precisão em tempo real depende da captura, da rede e das pausas.
+Ative a opção **Sincronização direta dos relógios UNO** somente em um overlay de ensaio. A cada cinco segundos de OCR válido, a integração consulta os dois relógios em uma requisição, calcula o tempo restante usando UTC/isRunning/value, e corrige diferenças de pelo menos 2 s no principal ou 1,5 s no ataque, em uma única requisição PATCH. A leitura e a escrita contam conservadoramente no orçamento local; ficam reservadas oito chamadas por minuto e cem por dia para comandos essenciais. O modo a seco não envia GET nem PATCH. O modo direto não executa o antigo procedimento experimental que alterava a duração dos períodos.
+
+Os comandos originais continuam responsáveis por início/parada e resets. Uma correção direta não força mudança de estado de execução quando o UNO e o OCR discordam. São descartadas leituras antigas, candidatas não confirmadas, transições pendentes, períodos divergentes, respostas inválidas e correções sem orçamento. Sincronize o relógio do Windows automaticamente e mantenha o painel UNO aberto. A latência da câmera, a resolução do visor físico e a rede ainda limitam a precisão. A operação real precisa ser homologada com a mesma configuração da transmissão, inclusive a coexistência com o painel UNO e o reset para 10:00/24/14.
+
+O operador confirmou em ensaio manual que o PATCH conjunto preservou 10 minutos de quarto, 5 de prorrogação e presets de 24/14 s, e ambos os relógios continuaram diminuindo. A integração automatizada é uma nova alteração e requer seu próprio ensaio.
 
 ## Validação
 
