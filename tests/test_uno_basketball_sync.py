@@ -428,9 +428,7 @@ def test_direct_clock_uses_current_attack_target_and_only_changes_attack():
         10,
         100000,
     )
-    assert fields == {
-        "ShotTime": {"UTC": 100000, "isRunning": True, "value": 5000}
-    }
+    assert fields == {"ShotTime": {"UTC": 100000, "isRunning": True, "value": 5000}}
 
 
 def test_direct_clock_content_accepts_array_and_wrapped_response():
