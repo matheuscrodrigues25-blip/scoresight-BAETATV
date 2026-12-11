@@ -413,3 +413,105 @@ def period_clock_plan(minutes):
         Command("SetClockSeconds", "0"),
         Command("ResetGameClock"),
     )
+
+
+@dataclass(frozen=True)
+class DirectClockSample:
+    """Accepted physical countdown reading, with local monotonic capture time."""
+
+    seconds: float
+    running: bool
+    captured: float
+
+    def remaining_ms(self, now):
+        age = now - self.captured
+        if not 0 <= age <= 1.0 or not math.isfinite(self.seconds):
+            return None
+        if self.seconds < 0:
+            return None
+        return max(0, round(1000 * (self.seconds - (age if self.running else 0))))
+
+
+def _integer(value):
+    if isinstance(value, bool):
+        raise ValueError("not a number")
+    number = float(value)
+    if not math.isfinite(number) or not number.is_integer():
+        raise ValueError("not an integer")
+    return int(number)
+
+
+def uno_content(document, period):
+    """Read the exact content composition; never guess a target."""
+    if isinstance(document, dict):
+        document = document.get("value")
+    if not isinstance(document, list):
+        raise ValueError("invalid UNO control response")
+    matches = [
+        item
+        for item in document
+        if isinstance(item, dict) and item.get("subCompositionName") == "Content"
+    ]
+    if len(matches) != 1:
+        raise ValueError("UNO Content composition missing or ambiguous")
+    content = matches[0].get("payload")
+    if not isinstance(content, dict):
+        raise ValueError("invalid UNO Content")
+    label = f"q{period}" if period <= 4 else f"ot{period - 4}"
+    if content.get("GameState") != label or content.get("ClockSource") != "clock":
+        raise ValueError("UNO period or clock mode does not match")
+    return content
+
+
+def direct_clock_patch(content, main, shot, now, utc_ms):
+    """Compare actual UNO anchors with fresh physical readings.
+
+    value is elapsed milliseconds, NOT remaining time. Never modify the
+    reset targets. Run/stop transitions remain the normal UNO commands;
+    do not fight an operator or a pending transition with a direct write.
+    """
+    if main is None or main.remaining_ms(now) is None:
+        return {}
+    result = {}
+    for key, sample, threshold in (
+        ("MatchTime", main, 2000),
+        ("ShotTime", shot, 1500),
+    ):
+        if sample is None:
+            continue
+        target = sample.remaining_ms(now)
+        if target is None or (key == "ShotTime" and sample.running and not main.running):
+            continue
+        try:
+            if key == "MatchTime":
+                minutes = _integer(content["MatchTimeMinutes"])
+                seconds = _integer(content["MatchTimeSeconds"])
+                if not 0 <= minutes <= 20 or not 0 <= seconds < 60:
+                    continue
+                base = (minutes * 60 + seconds) * 1000
+            else:
+                base = _integer(content["ShotTimeSeconds"]) * 1000
+            clock = content[key]
+            elapsed = _integer(clock["value"])
+            anchor = _integer(clock["UTC"])
+            running = clock["isRunning"]
+            if not isinstance(running, bool) or running != sample.running:
+                continue
+            if not 0 < base <= (1200000 if key == "MatchTime" else 24000):
+                continue
+            if not 0 <= elapsed <= base or not 0 <= target <= base:
+                continue
+            if running:
+                if not 0 < anchor <= utc_ms + 1000:
+                    continue
+                elapsed += max(0, utc_ms - anchor)
+            remote = max(0, base - elapsed)
+        except (KeyError, TypeError, ValueError, OverflowError):
+            continue
+        if abs(remote - target) >= threshold:
+            result[key] = {
+                "UTC": utc_ms,
+                "isRunning": running,
+                "value": base - target,
+            }
+    return result
