@@ -1,7 +1,15 @@
 from functools import partial
+from os import environ
 from PySide6.QtGui import QStandardItemModel, QStandardItem
 from PySide6.QtCore import QCoreApplication, Qt
-from PySide6.QtWidgets import QCheckBox, QHBoxLayout, QPushButton, QWidget
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QHBoxLayout,
+    QInputDialog,
+    QMessageBox,
+    QPushButton,
+    QWidget,
+)
 
 from theme import button_text_color, media_icon
 
@@ -108,6 +116,9 @@ class UNOUIHandler:
             self.unoUpdater.set_basketball_direct_clock
         )
         layout.addWidget(self.basketballCorrection)
+        self.auxPhoneLink = QPushButton("Link da câmera auxiliar")
+        self.auxPhoneLink.clicked.connect(self.showAuxPhoneLink)
+        layout.addWidget(self.auxPhoneLink)
         self.basketballCheck.setChecked(
             fetch_data("scoresight.json", "uno_basketball", False)
             and not self.unoUpdater.essentials
@@ -155,8 +166,30 @@ class UNOUIHandler:
         enabled = self.basketballCheck.isChecked()
         self.basketballControls.setVisible(enabled)
         self.basketballCorrection.setVisible(enabled)
+        self.auxPhoneLink.setVisible(
+            enabled and environ.get("SCORESIGHT_DUAL_PHONE") == "1"
+        )
         self.ui.tableView_unoMapping.setEnabled(not enabled)
         self.ui.checkBox_uno_send_same.setEnabled(not enabled)
+
+    def showAuxPhoneLink(self):
+        from phone_camera import page_url, server_port
+
+        port = server_port()
+        parent = self.auxPhoneLink.window()
+        if port is None:
+            QMessageBox.information(
+                parent,
+                "Câmera auxiliar",
+                "Abra a fonte principal primeiro.",
+            )
+            return
+        QInputDialog.getText(
+            parent,
+            "Câmera auxiliar",
+            f"Porta HTTPS local: {port}. Copie o link privado para o celular.",
+            text=page_url(port),
+        )
 
     def set_basketball(self, value):
         if value:
