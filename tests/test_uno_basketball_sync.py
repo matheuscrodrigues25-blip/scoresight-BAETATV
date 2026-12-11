@@ -5,6 +5,9 @@ from uno_basketball_sync import (
     CallBudget,
     ClockEstimate,
     CountdownMotion,
+    DirectClockSample,
+    direct_clock_patch,
+    uno_content,
     Command,
     period_clock_plan,
     stopped_clock_plan,
@@ -360,3 +363,84 @@ def test_first_tick_confirmation_cannot_be_a_backward_error():
     assert motion.observe(9.0, 1.6) is False
     assert motion.observe(9.5, 1.7) is False
     assert motion.observe(10.0, 1.8) is False
+
+
+def direct_content():
+    return {
+        "GameState": "q4",
+        "ClockSource": "clock",
+        "MatchTimeMinutes": 10,
+        "MatchTimeSeconds": 0,
+        "QuarterDuration": 600,
+        "ShotTimeSeconds": 24,
+        "ShotTimeFullSeconds": 24,
+        "ShotTimeShortSeconds": 14,
+        "MatchTime": {"UTC": 100000, "isRunning": True, "value": 145000},
+        "ShotTime": {"UTC": 100000, "isRunning": True, "value": 4000},
+    }
+
+
+def test_direct_clock_patch_preserves_bases_and_uses_elapsed_time():
+    content = direct_content()
+    fields = direct_clock_patch(
+        content,
+        DirectClockSample(452, True, 10),
+        DirectClockSample(17, True, 10),
+        10,
+        100000,
+    )
+    assert fields == {
+        "MatchTime": {"UTC": 100000, "isRunning": True, "value": 148000},
+        "ShotTime": {"UTC": 100000, "isRunning": True, "value": 7000},
+    }
+    assert content["QuarterDuration"] == 600
+    assert content["ShotTimeSeconds"] == 24
+
+
+def test_direct_clock_ignores_small_drift_and_projects_running_anchor():
+    assert not direct_clock_patch(
+        direct_content(),
+        DirectClockSample(454, True, 10),
+        DirectClockSample(19, True, 10),
+        10,
+        101000,
+    )
+
+
+def test_direct_clock_ignores_stale_reading_and_different_run_state():
+    content = direct_content()
+    assert not direct_clock_patch(
+        content, DirectClockSample(450, True, 8), None, 10, 100000
+    )
+    assert not direct_clock_patch(
+        content, DirectClockSample(450, False, 10), None, 10, 100000
+    )
+
+
+def test_direct_clock_uses_current_attack_target_and_only_changes_attack():
+    content = direct_content()
+    content["ShotTimeSeconds"] = 14
+    content["ShotTime"]["value"] = 1000
+    fields = direct_clock_patch(
+        content,
+        DirectClockSample(455, True, 10),
+        DirectClockSample(9, True, 10),
+        10,
+        100000,
+    )
+    assert fields == {
+        "ShotTime": {"UTC": 100000, "isRunning": True, "value": 5000}
+    }
+
+
+def test_direct_clock_content_accepts_array_and_wrapped_response():
+    import pytest
+
+    content = direct_content()
+    items = [{"subCompositionName": "Content", "payload": content}]
+    assert uno_content(items, 4) == content
+    assert uno_content({"value": items}, 4) == content
+    with pytest.raises(ValueError):
+        uno_content(items, 3)
+    with pytest.raises(ValueError):
+        uno_content(items * 2, 4)
