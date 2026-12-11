@@ -27,6 +27,7 @@ import time
 from collections import deque
 from collections.abc import Callable
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import cv2
 import numpy as np
@@ -424,9 +425,42 @@ def stop_server(timeout: float = 2.0) -> None:
         thread.join(timeout / 2)
 
 
+def tailscale_camera_origin() -> str | None:
+    """Optional private HTTPS origin supplied by the operator.
+
+    Serve terminates trusted TLS and proxies to the existing local HTTPS
+    camera server. Never start a tunnel or expose a public service here.
+    """
+    value = os.environ.get("SCORESIGHT_PHONE_TAILSCALE_URL", "").strip()
+    if not value:
+        return None
+    try:
+        url = urlsplit(value)
+        if (
+            url.scheme != "https"
+            or not url.hostname
+            or not url.hostname.endswith(".ts.net")
+            or url.username is not None
+            or url.password is not None
+            or url.path not in ("", "/")
+            or url.query
+            or url.fragment
+        ):
+            return None
+        # Accessing port validates the parsed value.
+        if url.port is not None and url.port == 0:
+            return None
+        return f"https://{url.netloc}"
+    except ValueError:
+        return None
+
+
 def page_url(port: int, address: str | None = None) -> str:
     """The phone's page, with the access key."""
     if address is None:
+        origin = tailscale_camera_origin()
+        if origin:
+            return f"{origin}{PAGE_PATH}?k={_access_key or ''}"
         addresses = _local_addresses()
         address = addresses[0] if addresses else socket.gethostname()
     return f"https://{address}:{port}{PAGE_PATH}?k={_access_key or ''}"
@@ -561,7 +595,7 @@ class PhoneCapture(BaseVideoCapture):
         self._frame: np.ndarray | None = None
         self._placeholder: tuple[tuple, np.ndarray] | None = None
         self._open = True
-        logger.info("Phone camera: open %s on the phone", self.url())
+        logger.info("Phone camera: scan the QR code for %s", self.url().split("?")[0])
 
     def url(self) -> str:
         return page_url(self.port)
