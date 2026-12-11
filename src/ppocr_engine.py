@@ -752,3 +752,42 @@ def create_choice(model: str):
     if model == AUTO:
         return AutoChooser()
     return get_recognizer(model)
+
+
+def hybrid_numeric_retry(reads, crops, whitelists, accurate, cursor, can_retry):
+    """One accurate re-read per fast batch; never publish doubtful numeric text.
+
+    Round-robin selection prevents a difficult crop from starving the others.
+    The optional fallback is bounded by the caller's available cycle time.
+    Non-numeric boxes and confident fast results are untouched.
+    """
+    results = list(reads)
+    candidates = []
+    for i, (read, allowed) in enumerate(zip(reads, whitelists)):
+        if allowed not in ("0123456789", "0123456789:."):
+            continue
+        if (
+            read is None
+            or not read[0]
+            or read[1] is None
+            or not math.isfinite(read[1])
+            or read[1] < 0.90
+        ):
+            candidates.append(i)
+            results[i] = None
+    if not candidates or not can_retry or not accurate.ready:
+        return results, cursor
+    index = next((i for i in candidates if i >= cursor), candidates[0])
+    try:
+        read = accurate.recognize([crops[index]], [whitelists[index]])[0]
+    except Exception:
+        return results, index + 1
+    if (
+        read is not None
+        and read[0]
+        and read[1] is not None
+        and math.isfinite(read[1])
+        and read[1] >= 0.90
+    ):
+        results[index] = read
+    return results, index + 1
