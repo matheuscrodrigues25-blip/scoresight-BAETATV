@@ -32,6 +32,7 @@ class CountdownMotion:
         self.candidate = None
         self.interval = None
         self.start_candidate = None
+        self.start_candidate_at = None
         self.fractional = False
 
     def stop_after(self):
@@ -63,15 +64,34 @@ class CountdownMotion:
         if 0 < delta <= 1.1 + interval * 1.5:
             # Confirm an initial tick on a second OCR frame. While already
             # running, a plausible tick is enough to keep the clock running.
-            if not self.running and seconds > 0 and self.start_candidate is None:
-                self.start_candidate = seconds
+            if not self.running:
+                # Two readings must support the same tick or a plausible
+                # continuation. A different OCR error is not confirmation.
+                prior = self.start_candidate
+                at = self.start_candidate_at
+                if (
+                    prior is None
+                    or at is None
+                    or seconds > prior
+                    or prior - seconds > 1.1 + (now - at) * 1.5
+                ):
+                    self.start_candidate = seconds
+                    self.start_candidate_at = now
+                    return self.running
+            # A single zero can be a missing digit (e.g. 10 -> 0).
+            # Confirm zero before stopping a running clock as well.
+            if seconds == 0 and self.running and self.start_candidate != 0:
+                self.start_candidate = 0
+                self.start_candidate_at = now
                 return self.running
             self.value, self.changed_at = seconds, now
             self.fractional = self.fractional or seconds % 1 != 0
             self.candidate = self.start_candidate = None
+            self.start_candidate_at = None
             self.running = seconds > 0
         elif delta == 0:
             self.candidate = self.start_candidate = None
+            self.start_candidate_at = None
             if seconds == 0 or elapsed >= self.stop_after():
                 self.running = False
         else:
@@ -79,6 +99,7 @@ class CountdownMotion:
             # jump itself. A subsequent consistent reading re-anchors.
             candidate = self.candidate
             self.start_candidate = None
+            self.start_candidate_at = None
             self.candidate = (seconds, now)
             if candidate is not None:
                 prior, at = candidate
@@ -98,6 +119,8 @@ class BasketballSync:
     main-clock corrections require a manual operation: the API's setters alter
     the configured period duration, not just the live clock.
     """
+
+    SCORE_SETTLE = 0.8
 
     def __init__(self, clock=time.monotonic):
         self.clock = clock
@@ -296,6 +319,12 @@ class BasketballSync:
             # evidence for corrections or jumps (including OCR digit loss).
             jump = 3 if role.endswith("score") else 1
             delay = 3.0 if old is not None and not 0 <= value - old <= jump else 0.0
+            # Physical scoreboards can count 40 -> 41 -> 42 -> 43 for
+            # one basket. Hold +1/+2 until quiet, but release a confirmed
+            # +3 immediately. Never combine the two teams or bypass the
+            # existing correction guard.
+            if old is not None and role.endswith("score") and 0 < value - old < 3:
+                delay = self.SCORE_SETTLE
             if self.stable(role, value, delay):
                 self.sent[role] = value
                 commands.append(Command(command, str(value)))
