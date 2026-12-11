@@ -293,3 +293,68 @@ def test_fractional_countdown_stops_without_whole_second_wait():
     assert motion.observe(9.5, 0.5) is True
     assert motion.observe(9.5, 0.6) is True
     assert motion.observe(9.5, 0.7) is False
+
+
+def test_animated_three_point_basket_is_sent_once():
+    clock = Clock()
+    sync = BasketballSync(clock)
+    pair(sync)
+    pair(sync)
+    commands = []
+    for at, score in ((1.0, 26), (1.3, 27), (1.6, 28), (2.5, 28)):
+        clock.now = at
+        commands.extend(pair(sync, state(home=score)))
+    assert [c for c in commands if c.name == "SetScoreTeam1"] == [
+        Command("SetScoreTeam1", "28")
+    ]
+
+
+def test_single_and_double_points_settle_independently():
+    clock = Clock()
+    sync = BasketballSync(clock)
+    pair(sync)
+    pair(sync)
+    clock.now = 1.0
+    assert not pair(sync, state(home=26, away=34))
+    clock.now = 1.5
+    assert not pair(sync, state(home=26, away=34))
+    clock.now = 1.9
+    commands = pair(sync, state(home=26, away=34))
+    assert Command("SetScoreTeam1", "26") in commands
+    assert Command("SetScoreTeam2", "34") in commands
+
+
+def test_score_candidate_disappears_on_reverted_reading():
+    clock = Clock()
+    sync = BasketballSync(clock)
+    pair(sync)
+    pair(sync)
+    clock.now = 1.0
+    assert not pair(sync, state(home=26))
+    clock.now = 1.5
+    assert not pair(sync, state(home=25))
+    clock.now = 2.0
+    assert not pair(sync, state(home=26))
+    clock.now = 2.9
+    assert Command("SetScoreTeam1", "26") in pair(sync, state(home=26))
+
+
+def test_zero_needs_confirmation_when_running():
+    motion = CountdownMotion()
+    motion.observe(3, 0)
+    motion.observe(2, 0.2)
+    assert motion.observe(2, 0.3) is True
+    assert motion.observe(1, 1.2) is True
+    assert motion.observe(0, 2.2) is True
+    assert motion.observe(1, 2.3) is True
+    assert motion.observe(0, 2.4) is True
+    assert motion.observe(0, 2.5) is False
+
+
+def test_first_tick_confirmation_cannot_be_a_backward_error():
+    motion = CountdownMotion()
+    motion.observe(10.0, 0)
+    motion.observe(10.0, 1.5)
+    assert motion.observe(9.0, 1.6) is False
+    assert motion.observe(9.5, 1.7) is False
+    assert motion.observe(10.0, 1.8) is False
