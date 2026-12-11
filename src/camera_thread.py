@@ -1132,9 +1132,10 @@ class TimerThread(QThread):
             if state in (ResultState.Success, ResultState.SameNoChange) and text:
                 if extras and "unsmoothed_text" in extras:
                     target.last_unsmoothed_text = extras["unsmoothed_text"]
-                elif result.unchanged_image and getattr(
-                    target, "last_unsmoothed_text", None
-                ) is not None:
+                elif (
+                    result.unchanged_image
+                    and getattr(target, "last_unsmoothed_text", None) is not None
+                ):
                     extras = dict(extras or {})
                     extras["unsmoothed_text"] = target.last_unsmoothed_text
                 elif not result.unchanged_image:
