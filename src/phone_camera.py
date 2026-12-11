@@ -250,6 +250,11 @@ class PhoneFeed:
         with self._cond:
             return self._received_at is not None
 
+    def snapshot(self):
+        """Latest JPEG and actual receive timestamp; no waiting."""
+        with self._cond:
+            return self._seq, self._jpeg, self._received_at
+
     def wait_for_frame(self, after: int, timeout: float) -> tuple[int, bytes] | None:
         """(sequence number, JPEG) of the latest frame, once there is one newer
         than sequence number after; None after timeout seconds without one."""
