@@ -37,6 +37,9 @@ from uno_basketball_sync import (
     CallBudget,
     ClockEstimate,
     Command,
+    DirectClockSample,
+    direct_clock_patch,
+    uno_content,
     period_clock_plan,
     stopped_clock_plan,
 )
@@ -169,6 +172,9 @@ class UNOAPI:
         self.basketball = False
         self.basketball_dry_run = False
         self.basketball_clock_correction = False
+        self.basketball_direct_clock = False
+        self._direct_samples = (None, None)
+        self._direct_last_poll = None
         self._basketball = BasketballSync()
         self._clock_revision = {}
         self._clock_recovery = threading.Event()
@@ -211,6 +217,7 @@ class UNOAPI:
             "shot-reset": 2,
             "shot-clock": 3,
             "clock-correction": 4,
+            "direct-clock-sync": 6,
         }.get(key, 5)
 
     def set_basketball(self, enabled):
@@ -232,9 +239,21 @@ class UNOAPI:
         self._source_shot = None
         self._source_clock = self._source_running = self._source_seen = None
         self._stopped_since = self._last_correction = None
+        self._direct_samples = (None, None)
+        self._direct_last_poll = None
+
+    def set_basketball_direct_clock(self, enabled):
+        self.basketball_direct_clock = bool(enabled)
+        self._clock_revision.pop("direct-clock-sync", None)
+        self._direct_last_poll = None
+        self._direct_samples = (None, None)
+        if enabled:
+            self.set_basketball_clock_correction(False)
 
     def set_basketball_clock_correction(self, enabled):
-        self.basketball_clock_correction = bool(enabled)
+        self.basketball_clock_correction = (
+            bool(enabled) and not self.basketball_direct_clock
+        )
         self._clock_revision.pop("clock-correction", None)
         self._last_correction = None
 
@@ -382,7 +401,160 @@ class UNOAPI:
                 payload["_steps"] = (command,) + period_clock_plan(minutes)
                 payload["_target_seconds"] = minutes * 60
             self._worker.submit(key, payload)
-        self._maybe_correct_clock(now, self._source_shot)
+        if self.basketball_direct_clock:
+            self._direct_samples = (
+                self._direct_sample(
+                    motion, seconds, state.roles.get("clock"), originals, now
+                ),
+                self._direct_sample(
+                    shot_motion,
+                    shot_seconds,
+                    state.roles.get("shot_clock"),
+                    originals,
+                    now,
+                ),
+            )
+            self._maybe_direct_clock(now)
+        else:
+            self._maybe_correct_clock(now, self._source_shot)
+
+    @staticmethod
+    def _direct_sample(motion, seconds, name, originals, now):
+        if (
+            seconds is None
+            or motion.value != seconds
+            or not isinstance(motion.running, bool)
+            or motion.candidate is not None
+            or motion.start_candidate is not None
+        ):
+            return None
+        captured = getattr(originals.get(name), "capture_at", None)
+        return DirectClockSample(
+            seconds, motion.running, now if captured is None else captured
+        )
+
+    def _maybe_direct_clock(self, now):
+        period = self._basketball.period
+        main, _ = self._direct_samples
+        if (
+            not self.basketball_direct_clock
+            or period is None
+            or self._period_ack != period
+            or main is None
+            or main.remaining_ms(now) is None
+            or (self._direct_last_poll is not None and now - self._direct_last_poll < 5)
+        ):
+            return
+        self._direct_last_poll = now
+        self._clock_revision["direct-clock-sync"] = now
+        self._worker.submit(
+            "direct-clock-sync",
+            {"_revision": now, "_period": period},
+        )
+
+    def _direct_current(self, payload, endpoint):
+        stamp = payload["_revision"]
+        return (
+            self.running
+            and self.basketball
+            and self.basketball_direct_clock
+            and not self.basketball_dry_run
+            and self.endpoint == endpoint
+            and self._period_ack == payload["_period"] == self._basketball.period
+            and self._clock_revision.get("direct-clock-sync") == stamp
+            and time.monotonic() - stamp <= 2
+            and all(
+                self._clock_revision.get(key, 0) <= stamp
+                for key in ("game-clock", "shot-clock", "shot-reset", "SetPeriod")
+            )
+            and not any(
+                key in self._worker.pending()
+                for key in ("game-clock", "shot-clock", "shot-reset", "SetPeriod")
+            )
+        )
+
+    def _direct_request(self, method, url, endpoint, **kwargs):
+        # Count reads AND writes conservatively. Leave eight burst calls
+        # available for essential clock/score commands; never queue a stale
+        # optional correction behind a rate-limit wait.
+        quota = self.quota()
+        limit = min(quota.burst.limit or 45, 45) if quota.burst else 45
+        daily = min(quota.daily.limit or 10000, 10000) if quota.daily else 10000
+        if (
+            self._budget.delay(max(1, limit - 8), max(1, daily - 100)) > 0
+            or self._reset_delay()
+            or (
+                quota.burst
+                and quota.burst.remaining is not None
+                and quota.burst.remaining <= 8
+            )
+            or (
+                quota.daily
+                and quota.daily.remaining is not None
+                and quota.daily.remaining <= 100
+            )
+        ):
+            raise SendSkipped()
+        self._budget.record()
+        try:
+            response = method(url, timeout=(0.5, 0.8), allow_redirects=False, **kwargs)
+        except (requests.ConnectionError, requests.Timeout):
+            # No retry of an optional poll; the next fresh OCR can schedule
+            # another. Avoid holding up the existing start/stop commands.
+            raise OutputError("UNO direct clock connection failed") from None
+        self.check_rate_limits(response.headers, endpoint)
+        if not 200 <= response.status_code < 300:
+            raise OutputError(
+                f"UNO direct clock HTTP {response.status_code}",
+                status_code=response.status_code,
+            )
+        return response
+
+    def _send_direct_clock(self, payload):
+        endpoint = self.endpoint
+        if self.basketball_dry_run:
+            logger.info("UNO direct clock dry run: no GET or PATCH sent")
+            return
+        if not self._direct_current(payload, endpoint):
+            raise SendSkipped()
+        # Only the documented control-app endpoint; do not redirect credentials.
+        from urllib.parse import urlsplit
+
+        parsed = urlsplit(endpoint)
+        if (
+            parsed.scheme != "https"
+            or parsed.netloc != "app.overlays.uno"
+            or not parsed.path.startswith("/apiv2/controlapps/")
+            or not parsed.path.rstrip("/").endswith("/api")
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise OutputError("UNO direct clock requires a control-app API endpoint")
+        url = endpoint.rstrip("/")[:-4] + "/control"
+        response = self._direct_request(self._session.get, url, endpoint)
+        try:
+            content = uno_content(response.json(), payload["_period"])
+        except (ValueError, TypeError, KeyError):
+            raise OutputError(
+                "UNO direct clock: incompatible control response"
+            ) from None
+        if not self._direct_current(payload, endpoint):
+            raise SendSkipped()
+        main, shot = self._direct_samples
+        now = time.monotonic()
+        utc = round(time.time() * 1000)
+        fields = direct_clock_patch(content, main, shot, now, utc)
+        if not fields:
+            return
+        if not self._direct_current(payload, endpoint):
+            raise SendSkipped()
+        self._direct_request(
+            self._session.patch,
+            url,
+            endpoint,
+            json=[{"subCompositionName": "Content", "payload": fields}],
+        )
+        logger.info("UNO direct clock: corrected %s", ", ".join(fields))
 
     def _maybe_correct_clock(self, now, shot_seconds):
         period = self._basketball.period
@@ -446,6 +618,8 @@ class UNOAPI:
             and now - self._source_seen > 3
         ):
             self._source_running = None
+            self._direct_samples = (None, None)
+            self._clock_revision.pop("direct-clock-sync", None)
             self._basketball.running = self._basketball.shot_running = False
             for key in ("shot-clock", "shot-reset", "clock-correction"):
                 self._clock_revision.pop(key, None)
@@ -534,6 +708,9 @@ class UNOAPI:
 
     def _send_payload(self, command, payload) -> None:
         # runs on the worker thread
+        if command == "direct-clock-sync":
+            self._send_direct_clock(payload)
+            return
         if "_steps" in payload:
             self._send_clock_plan(command, payload)
             return
