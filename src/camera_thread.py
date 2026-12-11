@@ -1126,11 +1126,26 @@ class TimerThread(QThread):
         results = []
         for target, result in zip(targets, texts):
             text, state = self._published_reading(target, result)
-            results.append(
-                TextDetectionTargetWithResult(
-                    target, text, state, result.rect, result.extra
-                )
+            extras = result.extra
+            # Similar-image skips repeat the last accepted observation, not
+            # the lagging display smoother's output.
+            if state in (ResultState.Success, ResultState.SameNoChange) and text:
+                if extras and "unsmoothed_text" in extras:
+                    target.last_unsmoothed_text = extras["unsmoothed_text"]
+                elif result.unchanged_image and getattr(
+                    target, "last_unsmoothed_text", None
+                ) is not None:
+                    extras = dict(extras or {})
+                    extras["unsmoothed_text"] = target.last_unsmoothed_text
+                elif not result.unchanged_image:
+                    target.last_unsmoothed_text = None
+            else:
+                target.last_unsmoothed_text = None
+            reading = TextDetectionTargetWithResult(
+                target, text, state, result.rect, extras
             )
+            reading.capture_at = frame_time
+            results.append(reading)
 
         # The GUI thread edits the results (template fields) once they are
         # emitted, so the training data is snapshotted first.
