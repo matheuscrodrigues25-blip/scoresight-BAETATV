@@ -212,3 +212,36 @@ def test_a_frame_that_is_not_an_image_is_skipped(phone):
     ok, frame = phone.read()
     # the last good frame
     assert ok and frame.shape == (48, 64, 3)
+
+
+def test_tailscale_camera_url_uses_private_https_origin(monkeypatch):
+    monkeypatch.setenv(
+        "SCORESIGHT_PHONE_TAILSCALE_URL", "https://notebook.example.ts.net/"
+    )
+    monkeypatch.setattr(phone_camera, "_access_key", "test-key")
+    assert phone_camera.page_url(18100) == (
+        "https://notebook.example.ts.net/camera?k=test-key"
+    )
+    assert phone_camera.page_url(18100, "192.168.1.8") == (
+        "https://192.168.1.8:18100/camera?k=test-key"
+    )
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        "http://notebook.example.ts.net",
+        "https://notebook.example.ts.net.evil.example",
+        "https://user@notebook.example.ts.net",
+        "https://notebook.example.ts.net/other",
+        "https://notebook.example.ts.net?key=abc",
+        "https://notebook.example.ts.net:bad",
+    ],
+)
+def test_invalid_tailscale_origin_falls_back_to_lan(monkeypatch, value):
+    monkeypatch.setenv("SCORESIGHT_PHONE_TAILSCALE_URL", value)
+    monkeypatch.setattr(phone_camera, "_local_addresses", lambda: ["192.168.1.8"])
+    monkeypatch.setattr(phone_camera, "_access_key", "test-key")
+    assert phone_camera.page_url(18100) == (
+        "https://192.168.1.8:18100/camera?k=test-key"
+    )

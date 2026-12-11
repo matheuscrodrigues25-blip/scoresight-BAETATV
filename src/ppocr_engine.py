@@ -248,7 +248,9 @@ class ClassGroups:
         return np.concatenate([probs[:, :1], grouped], axis=1)
 
 
-def class_groups(characters: list[str], allowed: str) -> ClassGroups:
+def class_groups(
+    characters: list[str], allowed: str, *, led_one: bool = False
+) -> ClassGroups:
     """Group the model's classes (characters[0] is the blank) whose NFKC form
     is made only of allowed characters by that form. Everything else can't be
     output."""
@@ -257,6 +259,10 @@ def class_groups(characters: list[str], allowed: str) -> ClassGroups:
         if index == 0:
             continue
         form = unicodedata.normalize("NFKC", char)
+        # Some LED boards render 1 as a single vertical stroke. Opt in only
+        # for numeric/time boxes; never rewrite names or arbitrary text.
+        if led_one and allowed in ("0123456789", "0123456789:.") and form == "|":
+            form = "1"
         if form and all(c in allowed for c in form):
             groups.setdefault(form, []).append(index)
     labels = [""]
@@ -474,7 +480,11 @@ class Recognizer:
         with self._lock:
             groups = self._groups.get(allowed)
         if groups is None:
-            groups = class_groups(characters, allowed)
+            groups = class_groups(
+                characters,
+                allowed,
+                led_one=os.environ.get("SCORESIGHT_PPOCR_LED_ONE") == "1",
+            )
             with self._lock:
                 self._groups[allowed] = groups
         return groups
@@ -742,3 +752,42 @@ def create_choice(model: str):
     if model == AUTO:
         return AutoChooser()
     return get_recognizer(model)
+
+
+def hybrid_numeric_retry(reads, crops, whitelists, accurate, cursor, can_retry):
+    """One accurate re-read per fast batch; never publish doubtful numeric text.
+
+    Round-robin selection prevents a difficult crop from starving the others.
+    The optional fallback is bounded by the caller's available cycle time.
+    Non-numeric boxes and confident fast results are untouched.
+    """
+    results = list(reads)
+    candidates = []
+    for i, (read, allowed) in enumerate(zip(reads, whitelists)):
+        if allowed not in ("0123456789", "0123456789:."):
+            continue
+        if (
+            read is None
+            or not read[0]
+            or read[1] is None
+            or not math.isfinite(read[1])
+            or read[1] < 0.90
+        ):
+            candidates.append(i)
+            results[i] = None
+    if not candidates or not can_retry or not accurate.ready:
+        return results, cursor
+    index = next((i for i in candidates if i >= cursor), candidates[0])
+    try:
+        read = accurate.recognize([crops[index]], [whitelists[index]])[0]
+    except Exception:
+        return results, index + 1
+    if (
+        read is not None
+        and read[0]
+        and read[1] is not None
+        and math.isfinite(read[1])
+        and read[1] >= 0.90
+    ):
+        results[index] = read
+    return results, index + 1

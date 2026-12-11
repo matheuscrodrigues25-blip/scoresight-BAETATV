@@ -714,6 +714,21 @@ class TimerThread(QThread):
     def connect_video_capture(self) -> bool:
         try:
             self.video_capture = self._create_video_capture()
+            if (
+                os.environ.get("SCORESIGHT_DUAL_PHONE") == "1"
+                and self.camera_info.type != CameraInfo.CameraType.PHONE
+                and self.video_capture.isOpened()
+            ):
+                from dual_phone_capture import DualPhoneCapture
+                from phone_camera import feed, start_server
+
+                try:
+                    start_server()
+                except Exception:
+                    self.video_capture.release()
+                    raise
+                feed.interval_provider = lambda: self.update_frame_interval
+                self.video_capture = DualPhoneCapture(self.video_capture, feed)
         except Exception:
             logger.exception("Error: unable to open the video source")
             self.video_capture = None
@@ -1126,11 +1141,27 @@ class TimerThread(QThread):
         results = []
         for target, result in zip(targets, texts):
             text, state = self._published_reading(target, result)
-            results.append(
-                TextDetectionTargetWithResult(
-                    target, text, state, result.rect, result.extra
-                )
+            extras = result.extra
+            # Similar-image skips repeat the last accepted observation, not
+            # the lagging display smoother's output.
+            if state in (ResultState.Success, ResultState.SameNoChange) and text:
+                if extras and "unsmoothed_text" in extras:
+                    target.last_unsmoothed_text = extras["unsmoothed_text"]
+                elif (
+                    result.unchanged_image
+                    and getattr(target, "last_unsmoothed_text", None) is not None
+                ):
+                    extras = dict(extras or {})
+                    extras["unsmoothed_text"] = target.last_unsmoothed_text
+                elif not result.unchanged_image:
+                    target.last_unsmoothed_text = None
+            else:
+                target.last_unsmoothed_text = None
+            reading = TextDetectionTargetWithResult(
+                target, text, state, result.rect, extras
             )
+            reading.capture_at = frame_time
+            results.append(reading)
 
         # The GUI thread edits the results (template fields) once they are
         # emitted, so the training data is snapshotted first.

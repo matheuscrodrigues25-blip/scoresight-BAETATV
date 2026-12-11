@@ -8,6 +8,16 @@ Release tags are the bare version number (for example `0.1.0`).
 
 ## [Unreleased]
 
+### Edição BaetaTV — 07/12/2026
+
+- Integração nativa opcional de basquete com overlays.uno: pontuação, faltas, períodos, início/pausa dos relógios e resets de 14/24 segundos.
+- Validação de leituras OCR, confirmação de período, recuperação de falhas e limite local de requisições.
+- Modo de teste sem chamadas à API, botão de resincronização e correção experimental FIBA com o relógio parado (desativada por padrão).
+- Testes de regressão da integração e da interface. CI aprovada no Windows, Linux e macOS; build Windows/Linux aprovado no commit `026dbd9`. Build macOS cancelado. Validação com UNO real pendente.
+- README e manual da edição em português do Brasil, com links dos artefatos de teste e créditos do projeto original.
+
+Veja o [manual da BaetaTV](docs/baetatv-uno.md) e o [PR #1](https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV/pull/1). O histórico original do ScoreSight permanece abaixo.
+
 ## [0.5.0] - 2026-11-25
 
 ### Added

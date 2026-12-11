@@ -19,6 +19,10 @@ ScoreSight can update [overlays.uno](https://overlays.uno/) graphics directly th
 {:toc}
 </details>
 
+## Edição BaetaTV: integração inteligente de basquete
+
+Este fork inclui o modo opcional **UNO Basketball Smart Sync**, com sincronização por eventos de pontuação, faltas, períodos e cronômetros, sem enviar cada segundo do relógio à API. Consulte o [manual em português da BaetaTV](baetatv-uno.md) antes de ativá-lo. As instruções originais em inglês abaixo descrevem o modo UNO padrão, que continua disponível.
+
 ## Setup
 
 1. In overlays.uno, open your overlay's control app and copy its **API URL**. It looks like:

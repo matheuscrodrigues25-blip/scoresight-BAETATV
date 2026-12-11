@@ -1,172 +1,153 @@
 <div align="center">
 
-<h1>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.png"/>
   <img src="docs/logo.png" alt="ScoreSight" width="420"/>
 </picture>
-</h1>
 
-**Real-time scoreboard OCR for live production. Free, open source, cross-platform.**
+# ScoreSight — BaetaTV
 
-Point a camera, capture card, NDI feed, RTSP stream, screen or video file at any scoreboard.<br/>
-ScoreSight reads the scores, clocks and periods many times per second and sends them to OBS, vMix, overlays.uno, browsers, files and your own apps.
+**Reconhecimento de placares esportivos por OCR em tempo real. Gratuito, de código aberto e desenvolvido para transmissões ao vivo.**
 
-[![CI](https://img.shields.io/github/actions/workflow/status/royshil/scoresight/ci.yml?branch=main&label=CI)](https://github.com/royshil/scoresight/actions/workflows/ci.yml)
-[![Release build](https://img.shields.io/github/actions/workflow/status/royshil/scoresight/release.yml?label=release%20build)](https://github.com/royshil/scoresight/actions/workflows/release.yml)
-[![Latest release](https://img.shields.io/github/v/release/royshil/scoresight?sort=semver)](https://github.com/royshil/scoresight/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/royshil/scoresight/total)](https://github.com/royshil/scoresight/releases)
-[![Docs](https://img.shields.io/badge/docs-royshil.github.io%2Fscoresight-blue)](https://royshil.github.io/scoresight/)
-[![License: MIT](https://img.shields.io/github/license/royshil/scoresight)](LICENSE)
+Edição adaptada pela BaetaTV a partir do [ScoreSight original](https://github.com/royshil/scoresight), com integração inteligente de basquete ao overlays.uno, diretamente no programa.
 
-[**Download**](https://github.com/royshil/scoresight/releases/latest) ·
-[**Documentation**](https://royshil.github.io/scoresight/) ·
-[**Quickstart**](https://royshil.github.io/scoresight/quickstart.html) ·
-[**Ask a question**](https://github.com/royshil/scoresight/discussions) ·
-[**Report a bug**](https://github.com/royshil/scoresight/issues/new/choose)
+[![Testes CI](https://img.shields.io/github/actions/workflow/status/matheuscrodrigues25-blip/scoresight-BAETATV/ci.yml?branch=feature%2Funo-smart-sync&label=Testes%20CI)](https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV/actions/workflows/ci.yml)
+[![Licença MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue)](LICENSE)
 
-<a href="https://youtu.be/21LhNHbH9gU" target="_blank"><img src="docs/videos/01-overview.jpg" width="60%" alt="Watch: ScoreSight in 3 minutes (2:20)"/></a>
+[**Download de teste para Windows**](#download-e-instalação) ·
+[**Manual do UNO Basquete**](docs/baetatv-uno.md) ·
+[**Alterações da BaetaTV**](CHANGELOG.md) ·
+[**Documentação original**](https://royshil.github.io/scoresight/) ·
+[**Reportar problema**](https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV/issues)
 
 </div>
 
-## Why ScoreSight
+## Sobre o projeto
 
-Our goal is simple: to be the best scoreboard-reading software on the planet, and to keep it free and open for everyone who produces live sports, from community leagues to stadium broadcasts.
+O ScoreSight transforma imagens de placares físicos ou digitais em dados utilizáveis na produção esportiva. Basta selecionar uma fonte de vídeo, delimitar os campos que devem ser lidos e configurar os destinos dos dados.
 
-- **Free and open source**: MIT licensed. No watermark, no paid tier, no account.
-- **Runs on your machine**: Windows, macOS (Apple Silicon) and Linux. No cloud, no internet required.
-- **Real time**: up to 15 readings per second for every box, with outputs that never stall the app.
-- **Built for scoreboards**: OCR models trained on LED, LCD and 7-segment scoreboard digits, plus per-box image processing and validation rules that keep wrong numbers off air.
-- **Plugs into your production**: OBS, vMix, overlays.uno, browser overlays, text files and any HTTP endpoint, all at the same time.
+A edição BaetaTV mantém o motor OCR, as fontes de captura, os recursos de calibração e as integrações existentes. Seu diferencial é o modo **UNO Basketball Smart Sync**, desenvolvido para automatizar placares de basquete sem depender de um aplicativo intermediário.
 
-## Features
+## Integração inteligente com UNO — Basquete
 
-- **Any source**: USB cameras and capture cards, NDI®, RTSP/HTTP streams, screen or window capture, and video files (with x1–x32 fast-forward for tuning on recordings).
-- **Picture correction**: 4-corner perspective correction, crop, 90° rotation and stabilization against camera bumps and drift.
-- **Unlimited boxes**: seven standard fields (scores, time, period, fouls, shot clock) plus any number of custom fields.
-- **Per-box tuning**: field type (number/time/text), format presets and custom regular expressions, confidence threshold, global/local/adaptive binarization, cleanup, dilate, skew, vertical scale, auto-crop, rescale, invert, output averaging, leading-zero removal, ordinals (1st, 2nd...) and more.
-- **Dot counter**: count indicator lights such as balls/strikes/outs, possession arrows or bonus lights.
-- **Template fields**: combine fields and text, for example `{{Home Score}} - {{Away Score}}` or `Q{{Period}}`.
-- **Game & sports**: choose the sport (basketball, soccer, futsal, handball, ice hockey, American football, volleyball) and ScoreSight follows the game: each score, the start and end of each period, the clock, the final buzzer and the points of each period, with misreads filtered out, at `/game`.
-- **OCR models**: PaddleOCR's PP-OCRv6 recognition models (automatic, accurate and fast: about 95% of real scoreboard values read right), four bundled Tesseract models (General Scoreboard, General Scoreboard Large, Daktronics, General Fonts) or your own `.traineddata`.
-- **Training tools**: collect OCR samples from your own scoreboard and annotate them in the built-in Training Dojo.
-- **Multiple instances**: run several ScoreSight windows side by side with `--profile` and `--port`, for example one per camera.
-- **14 languages**: English, French, Spanish, German, Danish, Italian, Japanese, Korean, Dutch, Polish, Portuguese (Brazil and Portugal), Russian and Chinese (Simplified), with System/Light/Dark appearance.
+- Pontuação das duas equipes, faltas, períodos e prorrogações.
+- Início e pausa do cronômetro principal; controle independente do relógio de ataque.
+- Detecção de reinícios para 24 e 14 segundos, distinguindo-os da contagem normal.
+- Validação de leituras e proteção contra alterações suspeitas do OCR.
+- Fila assíncrona, confirmação de período, recuperação de falhas transitórias e descarte de comandos de relógio vencidos.
+- Controle local de até 45 requisições por minuto e 10.000 por dia, também respeitando os limites retornados pela API.
+- Modo de teste sem envio à API e botão de resincronização.
+- Correção experimental do tempo principal parado, desativada por padrão, para períodos FIBA de 10 minutos e prorrogações de 5 minutos.
 
-## Sources and outputs
+**Atenção:** a correção experimental altera temporariamente a duração configurada no UNO. A sincronização usa uma estimativa local, não a leitura direta do relógio do overlay. Faça um ensaio antes de usar em transmissão oficial. O modo UNO original permanece disponível.
 
-| Sources | Windows | macOS | Linux |
-|---|:---:|:---:|:---:|
-| USB camera / capture card | ✔ | ✔ | ✔ |
-| NDI® | ✔ | ✔ | ✔ |
-| URL: RTSP / HTTP stream | ✔ | ✔ | ✔ |
-| Screen / window capture | ✔ | ✔ | ✘ |
-| Video file (`.mp4`, `.avi`, `.mov`) | ✔ | ✔ | ✔ |
+Consulte o [manual completo em português](docs/baetatv-uno.md).
 
-| Outputs | How | Guide |
-|---|---|---|
-| Text files | `<Box Name>.txt`, `results.csv`, `results.xml` (atomic writes) | [Text files](https://royshil.github.io/scoresight/text-files.html) |
-| Built-in HTTP server | HTML, JSON, XML and CSV on port 18099 | [HTTP API](https://royshil.github.io/scoresight/http_server.html) |
-| Team Performance | Scoreboard and shot-clock timing device URLs from the built-in HTTP server | [Team Performance](https://royshil.github.io/scoresight/team-performance.html) |
-| OBS Studio | OBS WebSocket v5, updates text sources | [OBS](https://royshil.github.io/scoresight/obs.html) |
-| vMix | One input or every matching title; field discovery, HTTP or TCP updates | [vMix](https://royshil.github.io/scoresight/vmix.html) |
-| overlays.uno | UNO control app API, including Essentials | [UNO](https://royshil.github.io/scoresight/uno.html) |
-| Browser overlays | Transparent scorebug, lower third and clock pages, pushed live | [Browser overlays](https://royshil.github.io/scoresight/overlays.html) |
-| Your own endpoint | HTTP POST/PUT/GET with JSON, XML or CSV | [Outbound API](https://royshil.github.io/scoresight/out_api.html) |
-| TCP / UDP | Text lines from a template, with presets for CasparCG, Chyron PRIME, Vizrt and more, or JSON messages to your own WebSocket server | [TCP / UDP](https://royshil.github.io/scoresight/tcp-output.html) |
-| Wirecast, XSplit, TriCaster, CasparCG, Chyron, XPression, Vizrt, CharacterWorks, NewBlue... | through the outputs above: 33 products, with a guide for each | [Works With…](https://royshil.github.io/scoresight/integrations.html) |
-| Streamlabs, Home Assistant, Node-RED, spreadsheets... | via text files or the HTTP server | [Other software](https://royshil.github.io/scoresight/other-software.html) |
+## Recursos do ScoreSight
 
-## Install
+- Captura de câmeras USB, placas de captura, NDI®, streams RTSP/HTTP, tela ou janela (Windows/macOS) e arquivos de vídeo.
+- Correção de perspectiva por quatro pontos, recorte, rotação e estabilização da imagem.
+- Campos OCR personalizáveis para números, texto, relógios e contagem de luzes indicadoras.
+- Ajustes de confiança, formatos, expressões regulares, binarização e filtros por campo.
+- Modelos PP-OCRv6 e Tesseract, com ferramentas de coleta e anotação de dados.
+- Acompanhamento de partidas de basquete, futebol, futsal, handebol, hóquei no gelo, futebol americano e vôlei.
+- Até 15 leituras por segundo por campo, conforme a capacidade do computador.
+- Perfis e múltiplas instâncias, interface clara/escura e 14 idiomas, incluindo português do Brasil.
 
-Download the latest version for your system from the **[Releases page](https://github.com/royshil/scoresight/releases/latest)** (`<version>` is the release number, for example `0.2.0`):
+## Integrações
 
-| System | File |
+| Destino | Funcionamento |
 |---|---|
-| Windows 10 (1809 or newer) / 11, 64-bit | `scoresight-<version>-windows-x64-setup.exe` (installer) or `scoresight-<version>-windows-x64-portable.zip` |
-| macOS 15 or newer, Apple Silicon (M1 and later) | `scoresight-<version>-macos-arm64.dmg` |
-| Linux x86_64 with glibc 2.35 or newer (Ubuntu 22.04+, Debian 12+) | `scoresight-<version>-linux-x64.tar.gz` (extract and run `scoresight/scoresight`) |
+| OBS Studio | Atualização de fontes de texto via OBS WebSocket v5 |
+| overlays.uno | API de controle, Essentials e modo inteligente de basquete |
+| vMix | Atualização HTTP/TCP de títulos |
+| Navegador | Placar, relógio e outros overlays transparentes |
+| Servidor HTTP local | HTML, JSON, XML e CSV; porta padrão 18099 |
+| Arquivos de texto | Arquivos por campo, CSV e XML |
+| Team Performance | Endpoints de placar e relógio de ataque |
+| Aplicações próprias | HTTP POST/PUT/GET, TCP, UDP e WebSocket |
 
-Every release includes `SHA256SUMS.txt` so you can verify your download. Download ScoreSight only from GitHub: the project's former website domain (`scoresight[.]live`) is no longer controlled by the project. The [installation guide](https://royshil.github.io/scoresight/INSTALL.html) covers SmartScreen, the portable version, macOS permissions and Linux details.
+Outras integrações e detalhes estão na [documentação original](https://royshil.github.io/scoresight/integrations.html).
 
-## Quickstart
+## Download e instalação
 
-1. **Open a source**: pick your camera, NDI feed, URL, screen or video file in the **Source** drop-down, or with the buttons of the first-run card in the viewer.
-2. **Straighten the picture** (optional): rotate, crop, or click **4-corner** and the four corners of the scoreboard.
-3. **Add boxes**: select *Home Score* in the field list, click **Place on picture**, and drag the box over the digits. Repeat for the other values, or click **+** for custom fields.
-4. **Check the readings**: each box's label shows ✓ for a new value, = for an unchanged one, ! when a filter rejected it and ∅ when nothing was read. Use **Binary View**, the box **Type** and a **Format** preset to make readings solid.
-5. **Send them out**: open [http://localhost:18099/json?pivot](http://localhost:18099/json?pivot) in a browser, or turn on Text files, OBS, vMix, UNO or HTTP API in the **Outputs** list, which shows whether each output works.
+A compilação de teste BaetaTV é baseada no ScoreSight **0.5.0**, commit [026dbd9](https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV/commit/026dbd96ef9beede087d7c92959d045e5b2fa3b1), na branch `feature/uno-smart-sync`.
 
-The full walkthrough is in the [Quickstart guide](https://royshil.github.io/scoresight/quickstart.html).
+| Windows 64 bits | Arquivo de teste |
+|---|---|
+| Portátil (recomendado) | [Baixar ZIP portátil](https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV/actions/runs/47945420689/artifacts/16116588371) |
+| Instalador | [Baixar instalador](https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV/actions/runs/47945420689/artifacts/16117002125) |
 
-## Video tutorials
+Os artefatos acima expiram em **14/12/2026** e podem exigir login no GitHub. Consulte as [compilações da BaetaTV](https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV/actions/workflows/build.yml) para novas versões. Ainda não há uma release estável da edição BaetaTV.
 
-A short series on the current version, from the first source to your graphics:
+Para utilizar a versão portátil, extraia o arquivo ZIP (inclusive o ZIP interno, se houver) e abra `scoresight.exe`. Faça uma cópia das configurações antes de experimentar. O programa pode compartilhar configurações com outras instalações; use um perfil separado quando necessário.
 
-<div>
-<a href="https://youtu.be/21LhNHbH9gU" target="_blank"><img src="docs/videos/01-overview.jpg" width="30%" alt="Video 1: ScoreSight in 3 minutes (2:20)"/></a>
-<a href="https://youtu.be/6P1K4CpHUwM" target="_blank"><img src="docs/videos/02-get-started.jpg" width="30%" alt="Video 2: Install ScoreSight and connect your camera, NDI, RTSP stream or screen (4:06)"/></a>
-<a href="https://youtu.be/XUPebWz5Cuc" target="_blank"><img src="docs/videos/03-straighten.jpg" width="30%" alt="Video 3: Straighten the scoreboard picture: rotate, crop, 4-corner, stabilize (3:08)"/></a>
-<a href="https://youtu.be/fwKIpfiTbCo" target="_blank"><img src="docs/videos/04-fields.jpg" width="30%" alt="Video 4: Place boxes over every score and clock (3:06)"/></a>
-<a href="https://youtu.be/ZOoNYqGhmmI" target="_blank"><img src="docs/videos/05-accurate-readings.jpg" width="30%" alt="Video 5: Rock-solid readings: models, formats and filters (3:46)"/></a>
-<a href="https://youtu.be/1HRfxRJHBKk" target="_blank"><img src="docs/videos/06-game-day.jpg" width="30%" alt="Video 6: Game day: Live layout, Pause outputs and Hold value (3:06)"/></a>
-<a href="https://youtu.be/OrIesDf_fsY" target="_blank"><img src="docs/videos/07-template-fields.jpg" width="30%" alt="Video 7: Template fields: combine scores and clock in one line (3:05)"/></a>
-<a href="https://youtu.be/tKA6UBqcDC0" target="_blank"><img src="docs/videos/08-outputs.jpg" width="30%" alt="Video 8: Outputs: the built-in HTTP server, JSON and text files (3:23)"/></a>
-<a href="https://youtu.be/2i_7QR6-yKY" target="_blank"><img src="docs/videos/09-browser-overlays.jpg" width="30%" alt="Video 9: Free scoreboard browser overlays for OBS, vMix and more (3:07)"/></a>
-<a href="https://youtu.be/anQl1D921O0" target="_blank"><img src="docs/videos/10-obs.jpg" width="30%" alt="Video 10: Live scoreboard scores in OBS Studio (2:44)"/></a>
-<a href="https://youtu.be/vMrr92-3LeI" target="_blank"><img src="docs/videos/12-uno.jpg" width="30%" alt="Video 12: overlays.uno and Singular.live scoreboards, updated live (3:29)"/></a>
-<a href="https://youtu.be/HaWNl92JLBE" target="_blank"><img src="docs/videos/13-broadcast.jpg" width="30%" alt="Video 13: Scoreboard data for CasparCG, Chyron, Vizrt and TriCaster (3:15)"/></a>
-<a href="https://youtu.be/FVqdjvmnFIU" target="_blank"><img src="docs/videos/14-profiles.jpg" width="30%" alt="Video 14: Two cameras, backups and troubleshooting (3:58)"/></a>
-<a href="https://youtu.be/BYQ4KhoY6eU" target="_blank"><img src="docs/videos/16-auto-layout.jpg" width="30%" alt="Video 16: What's new: Auto crop and Auto layout with AI (2:04)"/></a>
-</div>
+A versão original possui [releases próprias](https://github.com/royshil/scoresight/releases/latest). Não confunda essas versões com a edição BaetaTV: uma atualização pelo canal original pode substituir as alterações desta edição. Até que exista um canal de atualização próprio, prefira atualizar manualmente pelo GitHub da BaetaTV.
 
-Older videos, about earlier versions of ScoreSight: [ScoreSight with vMix](https://youtu.be/yowoYzBWrps) (vMix now uses port **8088**; see the [vMix guide](https://royshil.github.io/scoresight/vmix.html)), [ScoreSight with NewBlue Captivate](https://youtu.be/ptR-Yh5FSPg) and [collecting OCR training data](https://youtu.be/QO76EFmJ7Ig).
+## Guia rápido
 
-## Documentation
+1. Abra uma câmera, captura, janela, stream ou arquivo de vídeo.
+2. Ajuste o enquadramento do placar, se necessário.
+3. Configure os campos de pontuação, relógio, período, faltas e relógio de ataque.
+4. Confira as leituras do OCR e ajuste os filtros até obter resultados estáveis.
+5. Para basquete, escolha a modalidade Basquetebol e abra a saída UNO.
+6. Ative **UNO Basketball Smart Sync** e informe a URL da API do overlay.
+7. Comece com **Dry run / Teste** ativado; confira os comandos no log.
+8. Desative o modo de teste somente em um overlay de ensaio e inicie o envio.
 
-The full documentation is at **[royshil.github.io/scoresight](https://royshil.github.io/scoresight/)**:
+Não compartilhe a URL da API: o token permite controlar seu overlay.
 
-- **Getting started**: [Installation](https://royshil.github.io/scoresight/INSTALL.html), [Quickstart](https://royshil.github.io/scoresight/quickstart.html)
-- **Guides**: [Video Sources](https://royshil.github.io/scoresight/sources.html), [Viewer & Image Tools](https://royshil.github.io/scoresight/view-tools.html), [Boxes & Templates](https://royshil.github.io/scoresight/boxes.html), [Recognition Tuning](https://royshil.github.io/scoresight/recognition-tuning.html), [Performance Tuning](https://royshil.github.io/scoresight/performance.html), [Multiple Instances & Profiles](https://royshil.github.io/scoresight/profiles.html), [OCR Training Data](https://royshil.github.io/scoresight/data_annotation.html), [Game & Sports](https://royshil.github.io/scoresight/game.html)
-- **Outputs**: [overview](https://royshil.github.io/scoresight/outputs.html), [Text files](https://royshil.github.io/scoresight/text-files.html), [HTTP API](https://royshil.github.io/scoresight/http_server.html), [OBS](https://royshil.github.io/scoresight/obs.html), [vMix](https://royshil.github.io/scoresight/vmix.html), [UNO](https://royshil.github.io/scoresight/uno.html), [Outbound API](https://royshil.github.io/scoresight/out_api.html), [TCP / UDP](https://royshil.github.io/scoresight/tcp-output.html), [Browser overlays](https://royshil.github.io/scoresight/overlays.html)
-- **Works With…**: [33 broadcast, streaming and graphics products](https://royshil.github.io/scoresight/integrations.html), with a setup guide for each
-- **Reference**: [Per-Box Settings](https://royshil.github.io/scoresight/box-settings.html), [Settings, Files & Command Line](https://royshil.github.io/scoresight/configuration.html), [Keyboard & Mouse](https://royshil.github.io/scoresight/keyboard-mouse.html)
-- **Help**: [Troubleshooting](https://royshil.github.io/scoresight/troubleshooting.html), [FAQ](https://royshil.github.io/scoresight/faq.html)
-- **Development**: [Developer Guide](https://royshil.github.io/scoresight/development/)
-- **Data**: [Scoreboard Fields](https://huggingface.co/datasets/royshilkrot/scoreboard-fields) on Hugging Face, 291 photos of real scoreboards with every field boxed and named (home and away score, clock, period, other) and each board's corners marked
+A saída local pode ser consultada em [http://localhost:18099/json?pivot](http://localhost:18099/json?pivot), e o estado de jogo em `/game`.
 
-What's new: see the [CHANGELOG](CHANGELOG.md).
+## Validação técnica
 
-## Build from source
+Resultados da [CI oficial do fork](https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV/actions/runs/47945616557), referentes ao commit 026dbd9:
 
-ScoreSight is a Python 3.13 app built with PySide6 (Qt 6), OpenCV, onnxruntime (PP-OCR) and Tesseract. In short:
+| Ambiente | Testes aprovados | Ignorados | Falhas esperadas |
+|---|---:|---:|---:|
+| Windows — Python 3.13 | 2.225 | 10 | 0 |
+| Ubuntu — Python 3.13 | 2.220 | 15 | 0 |
+| Ubuntu — Python 3.14 | 2.220 | 15 | 0 |
+| macOS — Python 3.13 | 2.219 | 14 | 2 |
+
+Total: 8.884 aprovações em quatro ambientes, sem falhas inesperadas. Lint e formatação aprovados. A [compilação](https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV/actions/runs/47945420689) para Windows x64 e Linux x64 foi aprovada; o build macOS ARM64 foi cancelado.
+
+**Pendente:** ensaio com OBS, captura real e a API do UNO, especialmente a correção experimental do tempo. A aprovação automatizada não é garantia de sincronização perfeita em uma transmissão.
+
+## Desenvolvimento
+
+A edição é mantida em uma branch separada. Para baixar o código da integração:
 
 ```bash
-git clone https://github.com/royshil/scoresight.git
-cd scoresight
-uv venv --python 3.13 && source .venv/bin/activate   # Windows: .venv\Scripts\activate
-uv pip install -r requirements-dev.txt -r requirements-mac.txt   # or -r requirements-win.txt on Windows; nothing extra on Linux
-python scripts/compile_ui.py
-python scripts/fetch_models.py   # the PP-OCR models (not in git)
-python src/main.py
+git clone --branch feature/uno-smart-sync https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV.git
+cd scoresight-BAETATV
 ```
 
-Windows needs one extra step, building the camera enumerator: `uv pip install -r requirements-build.txt` and then `python src/win32DeviceEnum/setup.py build_ext --inplace`. The [Developer Guide](https://royshil.github.io/scoresight/development/building.html) covers platform details, tests, packaging with PyInstaller and the release process.
+O programa usa Python 3.13, PySide6, OpenCV, ONNX Runtime e Tesseract. Siga o [guia original de compilação](https://royshil.github.io/scoresight/development/building.html) para instalar dependências, gerar a interface, baixar modelos OCR e compilar por plataforma.
 
-## Contributing
+Testes focados da integração:
 
-Contributions are very welcome: bug reports, documentation, translations, scoreboard samples and code. Read [CONTRIBUTING.md](CONTRIBUTING.md) to get started, and follow our [Code of Conduct](CODE_OF_CONDUCT.md).
+```bash
+python -m pytest tests/test_uno_basketball_sync.py tests/test_uno_basketball_transport.py tests/test_outputs_uno.py -q
+```
 
-- Questions, ideas and your setups: [Discussions](https://github.com/royshil/scoresight/discussions). We'd love to hear what you broadcast with ScoreSight.
-- Bugs: [GitHub Issues](https://github.com/royshil/scoresight/issues/new/choose) (please attach your logs)
-- Security issues: see [SECURITY.md](SECURITY.md)
+Acompanhe o [pull request da integração](https://github.com/matheuscrodrigues25-blip/scoresight-BAETATV/pull/1). Para contribuir, consulte [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) e [SECURITY.md](SECURITY.md).
 
-If ScoreSight helps your productions, you can support its development through [GitHub Sponsors](https://github.com/sponsors/royshil) or [Patreon](https://www.patreon.com/RoyShilkrot).
+## Documentação e tutoriais do projeto original
 
-## License
+[Instalação](https://royshil.github.io/scoresight/INSTALL.html) · [Primeiros passos](https://royshil.github.io/scoresight/quickstart.html) · [Fontes de vídeo](https://royshil.github.io/scoresight/sources.html) · [Campos OCR](https://royshil.github.io/scoresight/boxes.html) · [Ajustes de reconhecimento](https://royshil.github.io/scoresight/recognition-tuning.html) · [OBS](https://royshil.github.io/scoresight/obs.html) · [UNO](https://royshil.github.io/scoresight/uno.html) · [API HTTP](https://royshil.github.io/scoresight/http_server.html) · [Solução de problemas](https://royshil.github.io/scoresight/troubleshooting.html)
 
-ScoreSight is released under the [MIT License](LICENSE).
+<a href="https://youtu.be/21LhNHbH9gU"><img src="docs/videos/01-overview.jpg" width="40%" alt="Apresentação do ScoreSight original"/></a>
+<a href="https://youtu.be/vMrr92-3LeI"><img src="docs/videos/12-uno.jpg" width="40%" alt="Tutorial original da integração UNO"/></a>
 
-It builds on great open-source projects, each under its own license, including [Qt for Python (PySide6)](https://www.qt.io/qt-for-python) (LGPLv3), [OpenCV](https://opencv.org/) (Apache 2.0), [PaddleOCR's PP-OCRv6 models](https://github.com/PaddlePaddle/PaddleOCR) (Apache 2.0) and [ONNX Runtime](https://onnxruntime.ai/) (MIT), [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) and [tesserocr](https://github.com/sirfz/tesserocr), [cyndilib](https://github.com/cyndilib/cyndilib), [FastAPI](https://fastapi.tiangolo.com/) and [obsws-python](https://github.com/aatikturk/obsws-python).
+## Créditos e licença
 
-NDI® is a registered trademark of Vizrt NDI AB. vMix, OBS Studio, overlays.uno, NewBlue and other product names are trademarks of their respective owners. ScoreSight is not affiliated with or endorsed by them.
+- **Projeto original:** [ScoreSight](https://github.com/royshil/scoresight), Roy Shilkrot / OCC AI e colaboradores.
+- **Adaptação BaetaTV:** integração inteligente de basquete com UNO neste fork, voltada à produção esportiva.
+- **Licença:** [MIT](LICENSE). Os avisos de direitos autorais originais são preservados.
+
+O projeto utiliza bibliotecas de código aberto com suas respectivas licenças, incluindo PySide6, OpenCV, PaddleOCR, ONNX Runtime, Tesseract, tesserocr, cyndilib, FastAPI e obsws-python.
+
+NDI® e os nomes de outros produtos pertencem a seus respectivos titulares. Esta edição não é afiliada nem endossada por OBS Studio, vMix, overlays.uno ou outras plataformas mencionadas.
+
+Para apoiar o desenvolvimento original, consulte [GitHub Sponsors](https://github.com/sponsors/royshil) e [Patreon](https://www.patreon.com/RoyShilkrot).

@@ -12,7 +12,7 @@ in the preprocessed patch whatever the engine.
 
 from dataclasses import dataclass
 from defaults import CHAR_WHITELISTS, GENERAL_CHAR_WHITELIST
-from os import path
+from os import environ, path
 from PIL import Image
 from PySide6.QtCore import QRectF
 from tesserocr import PyTessBaseAPI, RIL, iterate_level
@@ -448,6 +448,7 @@ class TextDetector:
         self._fallback_reported = False
         self._fallback_failed = False
         self._ppocr_error_logged_at: float | None = None
+        self._hybrid_cursor = 0
         if model is None:
             model = ocr_models.stored_model()
         if (
@@ -759,15 +760,29 @@ class TextDetector:
         if pending:
             try:
                 started = time.perf_counter()
-                reads = recognizer.recognize(
-                    [crop for _, _, _, crop, _ in pending],
-                    [
-                        CHAR_WHITELISTS.get(
-                            settings.get("type"), GENERAL_CHAR_WHITELIST
-                        )
-                        for _, _, settings, _, _ in pending
-                    ],
-                )
+                crops = [crop for _, _, _, crop, _ in pending]
+                whitelists = [
+                    CHAR_WHITELISTS.get(settings.get("type"), GENERAL_CHAR_WHITELIST)
+                    for _, _, settings, _, _ in pending
+                ]
+                reads = recognizer.recognize(crops, whitelists)
+                if (
+                    environ.get("SCORESIGHT_PPOCR_HYBRID") == "1"
+                    and recognizer.model_id == ppocr_engine.TINY
+                ):
+                    accurate = ppocr_engine.get_recognizer(ppocr_engine.SMALL)
+                    accurate.start_loading()
+                    remaining_ms = (self.cycle_interval_ms or 200) - (
+                        time.perf_counter() - started
+                    ) * 1000
+                    reads, self._hybrid_cursor = ppocr_engine.hybrid_numeric_retry(
+                        reads,
+                        crops,
+                        whitelists,
+                        accurate,
+                        self._hybrid_cursor,
+                        remaining_ms >= 60,
+                    )
                 # PP-OCR (automatic) chooses its model from this
                 choice.record(
                     recognizer.model_id,
@@ -1021,6 +1036,9 @@ class TextDetector:
             rect.add_wh_ratios(wh_key, wh_ratios)
 
         if settings.get("smoothing") and textstate == ResultState.Success:
+            # UNO clock motion must not wait for the five-reading majority.
+            # Keep the already format/confidence-checked value, not raw garbage.
+            extras["unsmoothed_text"] = text
             # only accepted reads go into the smoothing history
             text = rect.ocrResultPerCharacterSmoother.get_smoothed_result(text) or ""
         if settings.get("remove_leading_zeros") and text != "":
