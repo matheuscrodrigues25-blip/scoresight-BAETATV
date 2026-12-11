@@ -11,6 +11,7 @@ import uno_output
 from output_worker import OutputError, RetryLater, SendSkipped
 from uno_basketball_sync import (
     ClockEstimate,
+    DirectClockSample,
     Command,
     period_clock_plan,
     stopped_clock_plan,
@@ -437,3 +438,81 @@ def test_clock_sync_uses_pre_smoothing_value_but_respects_manual_hold(api, monke
     assert api._source_clock == 599
     commands = [call.args[1]["command"] for call in submit.call_args_list]
     assert commands.count("StartGameClock") == 1
+
+
+def direct_setup(api):
+    api.set_endpoint("https://app.overlays.uno/apiv2/controlapps/test/api")
+    api.set_basketball_direct_clock(True)
+    api._basketball.period = api._period_ack = 4
+    now = time.monotonic()
+    utc = round(time.time() * 1000)
+    api._direct_samples = (
+        DirectClockSample(452, True, now),
+        DirectClockSample(17, True, now),
+    )
+    api._clock_revision["direct-clock-sync"] = now
+    content = {
+        "GameState": "q4",
+        "ClockSource": "clock",
+        "MatchTimeMinutes": 10,
+        "MatchTimeSeconds": 0,
+        "QuarterDuration": 600,
+        "ShotTimeSeconds": 24,
+        "MatchTime": {"UTC": utc, "isRunning": True, "value": 145000},
+        "ShotTime": {"UTC": utc, "isRunning": True, "value": 4000},
+    }
+    read = response()
+    read.json.return_value = [{"subCompositionName": "Content", "payload": content}]
+    api._session.get.return_value = read
+    api._session.patch.return_value = response()
+    return {"_revision": now, "_period": 4}
+
+
+def test_direct_readback_and_patch_both_clocks(api):
+    item = direct_setup(api)
+    api._send_payload("direct-clock-sync", item)
+    api._session.get.assert_called_once()
+    api._session.patch.assert_called_once()
+    assert api._session.get.call_args.args[0].endswith("/control")
+    fields = api._session.patch.call_args.kwargs["json"][0]["payload"]
+    assert set(fields) == {"MatchTime", "ShotTime"}
+    assert fields["MatchTime"]["isRunning"] is True
+    assert abs(fields["MatchTime"]["value"] - 148000) < 1000
+    assert abs(fields["ShotTime"]["value"] - 7000) < 1000
+    assert len(api._budget.minute) == 2
+    api._session.put.assert_not_called()
+
+
+def test_direct_clock_aborts_on_new_transition_during_get(api):
+    item = direct_setup(api)
+
+    def get(*args, **kwargs):
+        api._clock_revision["game-clock"] = time.monotonic()
+        return api._session.get.return_value
+
+    api._session.get.side_effect = get
+    with pytest.raises(SendSkipped):
+        api._send_payload("direct-clock-sync", item)
+    api._session.patch.assert_not_called()
+
+
+def test_direct_clock_dry_run_and_reserved_budget(api):
+    item = direct_setup(api)
+    api.basketball_dry_run = True
+    api._send_payload("direct-clock-sync", item)
+    api._session.get.assert_not_called()
+    api._session.patch.assert_not_called()
+    api.basketball_dry_run = False
+    for _ in range(37):
+        api._budget.record()
+    with pytest.raises(SendSkipped):
+        api._send_payload("direct-clock-sync", item)
+    api._session.get.assert_not_called()
+
+
+def test_direct_clock_never_uses_experimental_duration_setters(api):
+    api.set_basketball_clock_correction(True)
+    api.set_basketball_direct_clock(True)
+    assert not api.basketball_clock_correction
+    api.set_basketball_clock_correction(True)
+    assert not api.basketball_clock_correction
