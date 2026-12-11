@@ -480,7 +480,9 @@ def direct_clock_patch(content, main, shot, now, utc_ms):
         if sample is None:
             continue
         target = sample.remaining_ms(now)
-        if target is None or (key == "ShotTime" and sample.running and not main.running):
+        if target is None or (
+            key == "ShotTime" and sample.running and not main.running
+        ):
             continue
         try:
             if key == "MatchTime":
