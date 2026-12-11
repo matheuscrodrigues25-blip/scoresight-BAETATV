@@ -714,6 +714,17 @@ class TimerThread(QThread):
     def connect_video_capture(self) -> bool:
         try:
             self.video_capture = self._create_video_capture()
+            if (
+                os.environ.get("SCORESIGHT_DUAL_PHONE") == "1"
+                and self.camera_info.type != CameraInfo.CameraType.PHONE
+                and self.video_capture.isOpened()
+            ):
+                from dual_phone_capture import DualPhoneCapture
+                from phone_camera import feed, start_server
+
+                start_server()
+                feed.interval_provider = lambda: self.update_frame_interval
+                self.video_capture = DualPhoneCapture(self.video_capture, feed)
         except Exception:
             logger.exception("Error: unable to open the video source")
             self.video_capture = None
