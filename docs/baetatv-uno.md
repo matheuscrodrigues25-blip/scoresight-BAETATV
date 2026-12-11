@@ -50,7 +50,7 @@ O desenvolvimento está no [PR #1](https://github.com/matheuscrodrigues25-blip/s
 ## Revisão de campo — final de dezembro de 2026
 
 O desenho do overlay UNO, o modo tradicional e o controle manual permanecem
-inalterados. A correção FIBA continua experimental e desligada por padrão.
+inalterados. A sincronização direta é opcional e desligada por padrão. A correção FIBA que alterava temporariamente a duração não está exposta na interface atual.
 
 ### Relógios e pontuação
 
@@ -115,26 +115,36 @@ Não compartilhe a chave do QR ou o endereço completo com pessoas não autoriza
 O modo LAN original continua disponível sem a variável. Se a porta 18100 estiver
 ocupada, ajuste o proxy para a porta HTTPS real exibida pelo ScoreSight.
 
-### Dois enquadramentos sem reescrever a captura
+### Pacote de homologação integrado: duas fontes e OCR híbrido
 
-Para a final, use a alternativa existente: componha os dois enquadramentos lado
-a lado em uma cena dedicada do OBS, preservando a resolução dos dígitos, e
-selecione essa cena como origem da câmera virtual. Configure todas as caixas OCR
-numa única instância Smart Sync. Não use duas instâncias Smart Sync escrevendo
-no mesmo UNO: ambas poderiam comandar período e relógios, que são acoplados.
-O suporte nativo a múltiplas fontes independentes permanece fora desta revisão.
+Use o lançador [baetatv_field_test.ps1](../scripts/baetatv_field_test.ps1) na pasta do executável portátil, fechando a instância anterior:
 
-### Próximo diagnóstico dos relógios diretos
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\baetatv_field_test.ps1
+```
 
-O UNO documenta suporte a campos de OCR em alguns templates. Antes de escrever
-nesses campos, verifique o modelo específico com o script de inspeção
-[`scripts/inspect_uno_clock.ps1`](../scripts/inspect_uno_clock.ps1). Ele faz
-somente GET em `/model` da API oficial Singular, solicita o token de forma
-oculta, e lista nomes, IDs e tipos dos campos relacionados aos relógios sem
-publicar o token ou alterar o overlay. Execute em uma cópia de ensaio, nunca
-compartilhe o token, e forneça apenas a lista de campos para avaliar a
-compatibilidade. Atualização direta contínua exigirá confirmar ambos os relógios
-e a cota do plano; não foi ativada automaticamente.
+O perfil `baetatv-final-teste` guarda configurações e caixas OCR separadas da configuração padrão. Configure a modalidade basquete e apenas o endpoint de uma cópia do overlay. O lançador ativa a câmera auxiliar, o decodificador LED 1 e o híbrido Fast/Accurate. Não ativa a saída UNO, nem a sincronização direta automaticamente. As opções -SingleSource, -NoHybrid e -NoLedOne permitem isolar falhas. Para Tailscale privado, use -TailscaleOrigin com a origem HTTPS real .ts.net, configurada conforme a seção anterior. Não habilite Funnel.
+
+Selecione a fonte principal habitual (placar geral). O modo duas fontes coloca a imagem principal no painel esquerdo e a câmera do celular no painel direito, preservando a proporção num canvas fixo 2560x720. Na aba UNO, habilite Basketball Smart Sync e use **Link da câmera auxiliar** para copiar localmente a URL privada e verificar a porta HTTPS real. Enquadre o relógio de ataque no celular, abra o link e conceda a permissão de câmera. Mantenha o navegador aberto. Configure as caixas OCR na nova imagem composta; não reutilize coordenadas de uma fonte única. Evite rotação/correção geométrica global do canvas, e aproxime fisicamente cada câmera para manter os dígitos grandes.
+
+O quadro auxiliar é obtido sem bloquear a captura principal. Se o último JPEG recebido tiver mais de 800 ms, o painel direito fica preto até a recuperação. O limite mede a idade desde a recepção no servidor, não o atraso total da câmera/rede. O tamanho dos painéis limita a resolução a 1280x720 por fonte. Este modo admite uma fonte principal mais um celular, não duas fontes arbitrárias independentes. A composição por OBS continua disponível como alternativa (-SingleSource).
+
+No modo híbrido, escolha PP-OCR Fast ou Automatic (quando usando Fast). Números lidos com confiança inferior a 90% são retidos; se houver pelo menos 60 ms de orçamento estimado, uma caixa por ciclo é relida pelo Accurate, com rodízio entre caixas duvidosas. Só é publicada a releitura com confiança de pelo menos 90%, ainda sujeita aos filtros normais. Não há garantia de que a inferência termine em 60 ms. Comece com 5 detecções/s, compare com Accurate e ajuste o desempenho medido. A opção é experimental e pode aumentar leituras vazias.
+
+### Roteiro único de homologação
+
+| Caso | Verificação esperada |
+|---|---|
+| Inicialização | Perfil de ensaio, duas imagens, caixas calibradas, saída UNO desligada |
+| Rede privada | Celular conecta na tailnet; QR/link privado; perda e retorno de conexão |
+| OCR | Dígitos 0–9, 41, 11, relógios com segundos e décimos, sem confundir nomes |
+| Híbrido | Comparar Fast, Accurate e híbrido na mesma gravação; medir confiança e taxa |
+| Teste a seco | Cestas +1/+2/+3, faltas, períodos, início, pausa, 24/14 e zero sem API |
+| Sincronização direta | Ativar em cópia UNO; provocar discrepâncias nos dois relógios, verificar contagem e reset para 10:00, 24 e 14 |
+| Interrupções | Paradas rápidas, fonte auxiliar escura/desligada, perda de fonte principal e de internet, retomada |
+| Carga | Simular quatro quartos de 10 minutos com muitas paradas, verificar cabeçalhos de cota e volume de dados, latência e logs |
+| OBS | Conferir visualmente o overlay original, painel de controle e saída gravada |
+| Contingência | Desativar sincronização direta, retornar ao modo tradicional ou ao executável anterior |
 
 ### Critério de liberação
 
