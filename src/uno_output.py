@@ -248,7 +248,7 @@ class UNOAPI:
         """Use the game's validated values, only when the OCR is still fresh."""
         if not self.running or self.essentials or state.sport != "basketball":
             return
-        from game_state import parse_clock
+        from game_state import parse_clock, parse_count
 
         if self._clock_recovery.is_set():
             self._clock_recovery.clear()
@@ -274,7 +274,11 @@ class UNOAPI:
         now = time.monotonic()
         raw_values = {}
         for r in raw if clock_readings is None else clock_readings:
-            if r.result_state not in good or r.name not in raw_names or r.result is None:
+            if (
+                r.result_state not in good
+                or r.name not in raw_names
+                or r.result is None
+            ):
                 continue
             original = originals[r.name]
             captured = getattr(original, "capture_at", None)
@@ -284,6 +288,14 @@ class UNOAPI:
             # hold instead of bypassing it via the original OCR's metadata.
             extras = (getattr(r, "extras", None) or {}) if r is original else {}
             raw_values[r.name] = extras.get("unsmoothed_text", r.result)
+        for role, value in (
+            ("home_score", state.home),
+            ("away_score", state.away),
+        ):
+            name = state.roles.get(role)
+            observed = raw_values.get(name)
+            if observed is None or parse_count(str(observed)) != value:
+                fresh.discard(role)
         seconds = None
         shot_seconds = None
         for role, maximum in (("clock", 1200), ("shot_clock", 24)):
