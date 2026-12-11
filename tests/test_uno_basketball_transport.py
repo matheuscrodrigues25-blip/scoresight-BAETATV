@@ -387,3 +387,53 @@ def test_server_503_is_retryable(api):
         api._send_payload("game-clock", item)
     assert exc.value.status_code == 503
     assert api._estimate.started is None
+
+
+def test_clock_sync_uses_pre_smoothing_value_but_respects_manual_hold(api, monkeypatch):
+    submit = Mock()
+    monkeypatch.setattr(api._worker, "submit", submit)
+    state = SimpleNamespace(
+        sport="basketball",
+        roles={"period": "Period", "clock": "Time"},
+        period=1,
+        clock_running=False,
+        home=None,
+        away=None,
+        home_fouls=None,
+        away_fouls=None,
+    )
+    good = uno_output.TextDetectionTargetWithResult.ResultState.Success
+    period = SimpleNamespace(name="Period", result="1", result_state=good)
+    times = [0.0]
+    api._basketball.clock = lambda: times[0]
+
+    def frame(at, unsmoothed, held=False, stale=False):
+        times[0] = at
+        source = SimpleNamespace(
+            name="Time",
+            result="10:00",
+            result_state=good,
+            extras={"unsmoothed_text": unsmoothed},
+            capture_at=time.monotonic() - (2 if stale else 0),
+        )
+        raw = [period, source]
+        followed = (
+            [period, SimpleNamespace(name="Time", result="10:00", result_state=good)]
+            if held
+            else raw
+        )
+        api.update_basketball(state, followed, raw, clock_readings=followed)
+
+    for i in range(31):
+        frame(i / 10, "10:00")
+    frame(3.1, "09:59", held=True)
+    frame(3.2, "09:59", held=True)
+    frame(3.3, "09:59", stale=True)
+    frame(3.4, "09:59", stale=True)
+    assert api._basketball.running is False
+    frame(3.5, "09:59")
+    frame(3.6, "09:59")
+    assert api._basketball.running is True
+    assert api._source_clock == 599
+    commands = [call.args[1]["command"] for call in submit.call_args_list]
+    assert commands.count("StartGameClock") == 1
