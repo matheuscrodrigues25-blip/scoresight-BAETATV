@@ -46,6 +46,7 @@ SELF_TEST_MODULES = (
     "camera_view",
     "defaults",
     "destinations_view",
+    "dual_phone_capture",
     "file_output",
     "frame_stabilizer",
     "game_state",
