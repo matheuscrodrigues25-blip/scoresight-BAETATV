@@ -354,7 +354,9 @@ def test_zero_needs_confirmation_when_running():
 def test_first_tick_confirmation_cannot_be_a_backward_error():
     motion = CountdownMotion()
     motion.observe(10.0, 0)
-    motion.observe(10.0, 1.5)
+    for i in range(1, 16):
+        motion.observe(10.0, i / 10)
+    assert motion.running is False
     assert motion.observe(9.0, 1.6) is False
     assert motion.observe(9.5, 1.7) is False
     assert motion.observe(10.0, 1.8) is False
