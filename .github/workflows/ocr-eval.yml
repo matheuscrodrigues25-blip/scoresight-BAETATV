@@ -37,6 +37,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 concurrency:
   group: ocr-eval-${{ github.event.pull_request.number || github.ref }}
@@ -291,3 +292,48 @@ jobs:
           name: ocr-eval-ppocr-app
           path: ocr-eval-ppocr-app/
           if-no-files-found: ignore
+
+  publish-audit-summary:
+    name: Publish OCR audit summary
+    if: always()
+    needs: [tesseract, ppocr, ppocr-app]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Download Tesseract report
+        uses: actions/download-artifact@v7
+        with:
+          name: ocr-eval-results
+          path: reports/tesseract
+          if-no-files-found: ignore
+      - name: Download PP-OCR report
+        uses: actions/download-artifact@v7
+        with:
+          name: ocr-eval-ppocr
+          path: reports/ppocr
+          if-no-files-found: ignore
+      - name: Download PP-OCR app report
+        uses: actions/download-artifact@v7
+        with:
+          name: ocr-eval-ppocr-app
+          path: reports/ppocr-app
+          if-no-files-found: ignore
+      - name: Comment reports on PR #2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "## Fase 3 — OCR Eval (run ${{ github.run_id }})"
+            echo
+            echo "Resultados publicados automaticamente pelo GitHub Actions."
+            for file in \
+              reports/tesseract/comparison.md reports/tesseract/comparison-commons.md \
+              reports/ppocr/comparison.md reports/ppocr/report.md \
+              reports/ppocr-app/comparison.md reports/ppocr-app/report.md; do
+              if [ -f "$file" ]; then
+                echo
+                echo "### $file"
+                cat "$file"
+              fi
+            done
+          } > reports/pr-comment.md
+          gh pr comment 2 --repo "${{ github.repository }}" --body-file reports/pr-comment.md
