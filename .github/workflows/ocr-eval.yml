@@ -304,19 +304,16 @@ jobs:
         with:
           name: ocr-eval-results
           path: reports/tesseract
-          if-no-files-found: ignore
       - name: Download PP-OCR report
         uses: actions/download-artifact@v7
         with:
           name: ocr-eval-ppocr
           path: reports/ppocr
-          if-no-files-found: ignore
       - name: Download PP-OCR app report
         uses: actions/download-artifact@v7
         with:
           name: ocr-eval-ppocr-app
           path: reports/ppocr-app
-          if-no-files-found: ignore
       - name: Comment reports on PR #2
         env:
           GH_TOKEN: ${{ github.token }}
