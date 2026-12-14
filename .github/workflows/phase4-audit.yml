@@ -1,0 +1,36 @@
+name: ScoreSight Phase 4 continuous audit
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  continuous:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.9'
+      - run: uv python install 3.13
+      - run: uv venv --python 3.13 .venv
+      - run: uv pip install --python .venv/bin/python -r requirements-dev.txt
+      - name: Fetch official PP-OCR Small model
+        run: .venv/bin/python scripts/fetch_models.py
+      - name: Continuous four-period UNO mock audit
+        run: .venv/bin/python audit_artifacts/phase4_continuous_audit.py --out audit_artifacts/phase4
+      - name: Real ScoreSight PP-OCR E2E smoke
+        run: >-
+          QT_QPA_PLATFORM=offscreen .venv/bin/python scripts/ci/e2e_test.py
+          --engine ppocr --json audit_artifacts/phase4/e2e-ppocr.json
+          --work-dir audit_artifacts/phase4/e2e-work --timeout 300 --
+          .venv/bin/python src/main.py
+      - name: Upload Phase 4 evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scoresight-phase4-audit
+          path: audit_artifacts/phase4/

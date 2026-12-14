@@ -1,0 +1,1442 @@
+[
+  {
+    "period": 1,
+    "second": 600,
+    "name": "SetPeriod",
+    "value": "q1"
+  },
+  {
+    "period": 1,
+    "second": 599,
+    "name": "SetScoreTeam1",
+    "value": "10"
+  },
+  {
+    "period": 1,
+    "second": 599,
+    "name": "SetScoreTeam2",
+    "value": "8"
+  },
+  {
+    "period": 1,
+    "second": 599,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 576,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 575,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 551,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 550,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 548,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 526,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 525,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 505,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 501,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 500,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 476,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 475,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 451,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 450,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 426,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 425,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 411,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 404,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 401,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 400,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 376,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 375,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 351,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 350,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 326,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 325,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 303,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 301,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 300,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 276,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 275,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 251,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 250,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 226,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 225,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 202,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 201,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 200,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 176,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 175,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 151,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 150,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 137,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 126,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 125,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 101,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 100,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 76,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 75,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 51,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 50,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 26,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 25,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 1,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 0,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 0,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 600,
+    "name": "SetPeriod",
+    "value": "q2"
+  },
+  {
+    "period": 2,
+    "second": 599,
+    "name": "SetScoreTeam1",
+    "value": "20"
+  },
+  {
+    "period": 2,
+    "second": 599,
+    "name": "SetScoreTeam2",
+    "value": "16"
+  },
+  {
+    "period": 2,
+    "second": 599,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 576,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 575,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 551,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 550,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 548,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 526,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 525,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 505,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 501,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 500,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 476,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 475,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 451,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 450,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 426,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 425,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 411,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 404,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 401,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 400,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 376,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 375,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 351,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 350,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 326,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 325,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 303,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 301,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 300,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 276,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 275,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 251,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 250,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 226,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 225,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 202,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 201,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 200,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 176,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 175,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 151,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 150,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 137,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 126,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 125,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 101,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 100,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 76,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 75,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 51,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 50,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 26,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 25,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 1,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 0,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 0,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 600,
+    "name": "SetPeriod",
+    "value": "q3"
+  },
+  {
+    "period": 3,
+    "second": 599,
+    "name": "SetScoreTeam1",
+    "value": "30"
+  },
+  {
+    "period": 3,
+    "second": 599,
+    "name": "SetScoreTeam2",
+    "value": "24"
+  },
+  {
+    "period": 3,
+    "second": 599,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 576,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 575,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 551,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 550,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 548,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 526,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 525,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 505,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 501,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 500,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 476,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 475,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 451,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 450,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 426,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 425,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 411,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 404,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 401,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 400,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 376,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 375,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 351,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 350,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 326,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 325,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 303,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 301,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 300,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 276,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 275,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 251,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 250,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 226,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 225,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 202,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 201,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 200,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 176,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 175,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 151,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 150,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 137,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 126,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 125,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 101,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 100,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 76,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 75,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 51,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 50,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 26,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 25,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 1,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 0,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 0,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 600,
+    "name": "SetPeriod",
+    "value": "q4"
+  },
+  {
+    "period": 4,
+    "second": 599,
+    "name": "SetScoreTeam1",
+    "value": "40"
+  },
+  {
+    "period": 4,
+    "second": 599,
+    "name": "SetScoreTeam2",
+    "value": "32"
+  },
+  {
+    "period": 4,
+    "second": 599,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 576,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 575,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 551,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 550,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 548,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 526,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 525,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 505,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 501,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 500,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 476,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 475,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 451,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 450,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 426,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 425,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 411,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 404,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 401,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 400,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 376,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 375,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 351,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 350,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 326,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 325,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 303,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 301,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 300,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 276,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 275,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 251,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 250,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 226,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 225,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 202,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 201,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 200,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 176,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 175,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 151,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 150,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 137,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 126,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 125,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 101,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 100,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 76,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 75,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 51,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 50,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 26,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 25,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 1,
+    "name": "StopShotClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 0,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 0,
+    "name": "ResetShotClockFull",
+    "value": null
+  }
+]
