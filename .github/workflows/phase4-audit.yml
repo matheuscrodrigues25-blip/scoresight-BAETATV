@@ -2,6 +2,8 @@ name: ScoreSight Phase 4 continuous audit
 
 on:
   workflow_dispatch:
+  push:
+    branches: [audit/functional-phase2-uno-smart-sync]
 
 permissions:
   contents: read
