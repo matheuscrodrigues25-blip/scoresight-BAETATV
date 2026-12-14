@@ -17,6 +17,8 @@ jobs:
       - run: uv python install 3.13
       - run: uv venv --python 3.13 .venv
       - run: uv pip install --python .venv/bin/python -r requirements-dev.txt
+      - name: Fetch and verify official PP-OCR models
+        run: .venv/bin/python scripts/fetch_models.py
       - name: Baseline unit and integration tests
         run: QT_QPA_PLATFORM=offscreen .venv/bin/pytest -q
       - name: Generate basketball fixture
