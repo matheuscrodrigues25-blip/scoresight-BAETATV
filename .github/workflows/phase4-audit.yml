@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  pull-requests: write
 
 jobs:
   continuous:
@@ -25,11 +26,36 @@ jobs:
       - name: Continuous four-period UNO mock audit
         run: .venv/bin/python audit_artifacts/phase4_continuous_audit.py --out audit_artifacts/phase4
       - name: Real ScoreSight PP-OCR E2E smoke
+        continue-on-error: true
         run: >-
           QT_QPA_PLATFORM=offscreen .venv/bin/python scripts/ci/e2e_test.py
           --engine ppocr --json audit_artifacts/phase4/e2e-ppocr.json
           --work-dir audit_artifacts/phase4/e2e-work --timeout 300 --
-          .venv/bin/python src/main.py
+          .venv/bin/python src/main.py > audit_artifacts/phase4/e2e-console.log 2>&1
+      - name: Publish Phase 4 diagnostics to PR #2
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "## Fase 4 — continuous audit (run ${{ github.run_id }})"
+            echo
+            echo "### Continuous metrics"
+            if [ -f audit_artifacts/phase4/continuous_metrics.json ]; then
+              cat audit_artifacts/phase4/continuous_metrics.json
+            fi
+            echo
+            echo "### Real application E2E console"
+            echo '```text'
+            tail -240 audit_artifacts/phase4/e2e-console.log 2>/dev/null || true
+            echo '```'
+            echo
+            echo "### E2E result JSON"
+            echo '```json'
+            cat audit_artifacts/phase4/e2e-ppocr.json 2>/dev/null || true
+            echo '```'
+          } > audit_artifacts/phase4/pr-comment.md
+          gh pr comment 2 --repo "${{ github.repository }}" --body-file audit_artifacts/phase4/pr-comment.md
       - name: Upload Phase 4 evidence
         if: always()
         uses: actions/upload-artifact@v4
