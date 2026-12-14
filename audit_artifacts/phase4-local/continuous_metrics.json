@@ -2,6 +2,8 @@
   "simulated_game_seconds": 2400,
   "periods": 4,
   "interruptions": 148,
+  "signal_loss_samples": 144,
+  "signal_recoveries": 48,
   "resets": {
     "14": 24,
     "24": 20
@@ -11,13 +13,15 @@
     "shot_seconds": 24.0,
     "period": 4,
     "running": false,
-    "calls": 240,
+    "calls": 276,
     "corrections": 0,
     "retries": 0,
     "errors": 0,
     "recoveries": 0
   },
-  "commands": 240,
+  "commands": 276,
+  "baseline_naive_commands": 4808,
+  "command_reduction_percent": 94.2595673876872,
   "clock_drift_seconds": {
     "mean": 0.0,
     "p50": 0.0,
@@ -26,16 +30,16 @@
     "max": 0.0
   },
   "sync_latency_ms": {
-    "mean": 0.004437853376824049,
-    "p50": 0.004045999958179891,
-    "p95": 0.0059689991758205,
-    "p99": 0.010436000593472272,
-    "max": 0.2699779979593586
+    "mean": 0.004642478166222255,
+    "p50": 0.004135999915888533,
+    "p95": 0.006350001058308408,
+    "p99": 0.01742599852150306,
+    "max": 0.15304100088542327
   },
-  "wall_seconds": 0.022770274001231883,
-  "cpu_user_seconds": 0.02275,
-  "cpu_system_seconds": 0.0,
-  "max_rss_kb": 16036,
+  "wall_seconds": 0.02415081300205202,
+  "cpu_user_seconds": 0.023395000000000003,
+  "cpu_system_seconds": 0.0007360000000000005,
+  "max_rss_kb": 16012,
   "evidence": {
     "same_scenario_baseline": "not executed: baseline app process benchmark requires PP-OCR model cache",
     "real_app": "run separately by the phase4 GitHub Actions job",

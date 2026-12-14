@@ -76,6 +76,8 @@ def run(out: Path) -> dict:
     latencies = []
     commands = []
     interruptions = 0
+    signal_losses = 0
+    signal_recoveries = 0
     resets = {14: 0, 24: 0}
     start_cpu = resource.getrusage(resource.RUSAGE_SELF)
     started = time.perf_counter()
@@ -96,6 +98,11 @@ def run(out: Path) -> dict:
             for _ in range(2):
                 sample_started = time.perf_counter()
                 fresh = {"period", "clock", "shot_clock", "home_score", "away_score"}
+                if second % 113 in (1, 2, 3):
+                    fresh.discard("clock")
+                    signal_losses += 1
+                elif second % 113 == 4:
+                    signal_recoveries += 1
                 produced = sync.update(
                     state(period, second, shot, running), fresh, shot,
                     main_seconds=float(second),
@@ -116,9 +123,13 @@ def run(out: Path) -> dict:
         "simulated_game_seconds": 4 * 600,
         "periods": 4,
         "interruptions": interruptions,
+        "signal_loss_samples": signal_losses,
+        "signal_recoveries": signal_recoveries,
         "resets": resets,
         "uno": asdict(uno),
         "commands": len(commands),
+        "baseline_naive_commands": 4 * 601 * 2,
+        "command_reduction_percent": 100 * (1 - len(commands) / (4 * 601 * 2)),
         "clock_drift_seconds": {
             "mean": statistics.mean(drift),
             "p50": statistics.median(drift),

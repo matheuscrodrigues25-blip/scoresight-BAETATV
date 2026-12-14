@@ -37,6 +37,18 @@
   },
   {
     "period": 1,
+    "second": 565,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 564,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "period": 1,
     "second": 551,
     "name": "StopShotClock",
     "value": null
@@ -93,6 +105,18 @@
     "period": 1,
     "second": 475,
     "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 452,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 451,
+    "name": "StartGameClock",
     "value": null
   },
   {
@@ -169,6 +193,18 @@
   },
   {
     "period": 1,
+    "second": 339,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 338,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "period": 1,
     "second": 326,
     "name": "StopShotClock",
     "value": null
@@ -224,7 +260,13 @@
   {
     "period": 1,
     "second": 226,
-    "name": "StopShotClock",
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 225,
+    "name": "StartGameClock",
     "value": null
   },
   {
@@ -291,6 +333,18 @@
     "period": 1,
     "second": 125,
     "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 113,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 1,
+    "second": 112,
+    "name": "StartGameClock",
     "value": null
   },
   {
@@ -397,6 +451,18 @@
   },
   {
     "period": 2,
+    "second": 565,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 564,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "period": 2,
     "second": 551,
     "name": "StopShotClock",
     "value": null
@@ -453,6 +519,18 @@
     "period": 2,
     "second": 475,
     "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 452,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 451,
+    "name": "StartGameClock",
     "value": null
   },
   {
@@ -529,6 +607,18 @@
   },
   {
     "period": 2,
+    "second": 339,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 338,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "period": 2,
     "second": 326,
     "name": "StopShotClock",
     "value": null
@@ -584,7 +674,13 @@
   {
     "period": 2,
     "second": 226,
-    "name": "StopShotClock",
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 225,
+    "name": "StartGameClock",
     "value": null
   },
   {
@@ -651,6 +747,18 @@
     "period": 2,
     "second": 125,
     "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 113,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 2,
+    "second": 112,
+    "name": "StartGameClock",
     "value": null
   },
   {
@@ -757,6 +865,18 @@
   },
   {
     "period": 3,
+    "second": 565,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 564,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "period": 3,
     "second": 551,
     "name": "StopShotClock",
     "value": null
@@ -813,6 +933,18 @@
     "period": 3,
     "second": 475,
     "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 452,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 451,
+    "name": "StartGameClock",
     "value": null
   },
   {
@@ -889,6 +1021,18 @@
   },
   {
     "period": 3,
+    "second": 339,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 338,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "period": 3,
     "second": 326,
     "name": "StopShotClock",
     "value": null
@@ -944,7 +1088,13 @@
   {
     "period": 3,
     "second": 226,
-    "name": "StopShotClock",
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 225,
+    "name": "StartGameClock",
     "value": null
   },
   {
@@ -1011,6 +1161,18 @@
     "period": 3,
     "second": 125,
     "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 113,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 3,
+    "second": 112,
+    "name": "StartGameClock",
     "value": null
   },
   {
@@ -1117,6 +1279,18 @@
   },
   {
     "period": 4,
+    "second": 565,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 564,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "period": 4,
     "second": 551,
     "name": "StopShotClock",
     "value": null
@@ -1173,6 +1347,18 @@
     "period": 4,
     "second": 475,
     "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 452,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 451,
+    "name": "StartGameClock",
     "value": null
   },
   {
@@ -1249,6 +1435,18 @@
   },
   {
     "period": 4,
+    "second": 339,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 338,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "period": 4,
     "second": 326,
     "name": "StopShotClock",
     "value": null
@@ -1304,7 +1502,13 @@
   {
     "period": 4,
     "second": 226,
-    "name": "StopShotClock",
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 225,
+    "name": "StartGameClock",
     "value": null
   },
   {
@@ -1371,6 +1575,18 @@
     "period": 4,
     "second": 125,
     "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 113,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "period": 4,
+    "second": 112,
+    "name": "StartGameClock",
     "value": null
   },
   {
