@@ -1,0 +1,99 @@
+INFO:sc_logging:Starting ScoreSight 0.5.0
+INFO:sc_logging:HTTP server listening on http://0.0.0.0:56753
+DEBUG:sc_logging:loading box: Home Score
+DEBUG:sc_logging:loading box: Away Score
+DEBUG:sc_logging:loading box: Time
+DEBUG:sc_logging:loaded boxes
+DEBUG:sc_logging:Change: Detection target: Home Score
+DEBUG:sc_logging:Change: Detection target: Away Score
+DEBUG:sc_logging:Change: Detection target: Time
+DEBUG:sc_logging:Setting UNO field mapping: {'Home Score': 'SetGoalsHome', 'Away Score': 'SetGoalsAway', 'Time': 'SetMatchTime'}
+INFO:uvicorn.error:Started server process [3246]
+INFO:sc_logging:Getting cameras info
+INFO:sc_logging:Update checks at startup are disabled
+INFO:sc_logging:Getting NDI sources...
+INFO:sc_logging:Found 0 NDI sources
+INFO:sc_logging:Source selected from storage: {'type': 'File', 'value': '/workspace/scoresight-BAETATV/audit_artifacts/baseline/e2e-work/scoreboard.avi'}
+INFO:sc_logging:Loading file selected: /workspace/scoresight-BAETATV/audit_artifacts/baseline/e2e-work/scoreboard.avi
+INFO:sc_logging:Setting OCR model to scoreboard_general from /workspace/scoresight-BAETATV/tesseract/tessdata
+INFO:sc_logging:Starting camera thread for: '/workspace/scoresight-BAETATV/audit_artifacts/baseline/e2e-work/scoreboard.avi'
+INFO:sc_logging:Startup: before main.py 0.03 s, arguments 0.01 s, imports 0.95 s, QApplication 0.01 s, main window 0.53 s, show 0.01 s, first event loop pass 1.04 s; total 2.57 s; HTTP server ready at 1.41 s, video sources discovered at 2.59 s
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+INFO:sc_logging:Closing
+DEBUG:sc_logging:Output API: POST http://127.0.0.1:35503/scoresight sent
+DEBUG:sc_logging:Close
+DEBUG:sc_logging:Close
+INFO:sc_logging:Camera thread stopped
+INFO:sc_logging:Exiting...
+INFO:sc_logging:Stopping HTTP server...
+INFO:uvicorn.error:Shutting down
+INFO:uvicorn.error:Finished server process [3246]
+INFO:sc_logging:HTTP server on port 56753 stopped

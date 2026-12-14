@@ -1,0 +1,99 @@
+2026-12-14 18:42:31,881 - INFO - mainwindow - Starting ScoreSight 0.5.0
+2026-12-14 18:42:32,268 - INFO - http_server - HTTP server listening on http://0.0.0.0:56753
+2026-12-14 18:42:32,294 - DEBUG - storage - loading box: Home Score
+2026-12-14 18:42:32,294 - DEBUG - storage - loading box: Away Score
+2026-12-14 18:42:32,294 - DEBUG - storage - loading box: Time
+2026-12-14 18:42:32,294 - DEBUG - storage - loaded boxes
+2026-12-14 18:42:32,294 - DEBUG - mainwindow - Change: Detection target: Home Score
+2026-12-14 18:42:32,295 - DEBUG - mainwindow - Change: Detection target: Away Score
+2026-12-14 18:42:32,295 - DEBUG - mainwindow - Change: Detection target: Time
+2026-12-14 18:42:32,297 - DEBUG - uno_output - Setting UNO field mapping: {'Home Score': 'SetGoalsHome', 'Away Score': 'SetGoalsAway', 'Time': 'SetMatchTime'}
+2026-12-14 18:42:32,300 - INFO - server - Started server process [3246]
+2026-12-14 18:42:32,405 - INFO - get_camera_info - Getting cameras info
+2026-12-14 18:42:32,409 - INFO - mainwindow - Update checks at startup are disabled
+2026-12-14 18:42:32,445 - INFO - ndi - Getting NDI sources...
+2026-12-14 18:42:33,446 - INFO - ndi - Found 0 NDI sources
+2026-12-14 18:42:33,481 - INFO - mainwindow - Source selected from storage: {'type': 'File', 'value': '/workspace/scoresight-BAETATV/audit_artifacts/baseline/e2e-work/scoreboard.avi'}
+2026-12-14 18:42:33,481 - INFO - mainwindow - Loading file selected: /workspace/scoresight-BAETATV/audit_artifacts/baseline/e2e-work/scoreboard.avi
+2026-12-14 18:42:33,484 - INFO - tesseract - Setting OCR model to scoreboard_general from /workspace/scoresight-BAETATV/tesseract/tessdata
+2026-12-14 18:42:33,520 - INFO - camera_thread - Starting camera thread for: '/workspace/scoresight-BAETATV/audit_artifacts/baseline/e2e-work/scoreboard.avi'
+2026-12-14 18:42:33,557 - INFO - startup_timing - Startup: before main.py 0.03 s, arguments 0.01 s, imports 0.95 s, QApplication 0.01 s, main window 0.53 s, show 0.01 s, first event loop pass 1.04 s; total 2.57 s; HTTP server ready at 1.41 s, video sources discovered at 2.59 s
+2026-12-14 18:42:33,558 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:33,657 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:33,777 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:33,898 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:34,020 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:34,146 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:34,259 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:34,380 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:34,501 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:34,621 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:34,743 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:34,862 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:34,983 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:35,105 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:35,231 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:35,345 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:35,467 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:35,591 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:35,713 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:35,827 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:35,947 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:36,070 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:36,189 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:36,310 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:36,431 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:36,553 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:36,671 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:36,791 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:36,912 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:37,035 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:37,155 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:37,276 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:37,395 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:37,516 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:37,636 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:37,756 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:37,877 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:38,001 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:38,118 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:38,239 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:38,360 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:38,482 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:38,601 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:38,722 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:38,843 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:38,963 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:39,084 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:39,204 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:39,327 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:39,453 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:39,571 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:39,692 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:39,814 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:39,933 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:40,046 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:40,155 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:40,276 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:40,400 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:40,520 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:40,646 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:40,766 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:40,891 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:41,004 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:41,129 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:41,250 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:41,375 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:41,493 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:41,612 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:41,732 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:41,852 - INFO - mainwindow - Closing
+2026-12-14 18:42:41,853 - DEBUG - api_output - Output API: POST http://127.0.0.1:35503/scoresight sent
+2026-12-14 18:42:41,855 - DEBUG - source_view - Close
+2026-12-14 18:42:41,855 - DEBUG - camera_view - Close
+2026-12-14 18:42:41,869 - INFO - camera_thread - Camera thread stopped
+2026-12-14 18:42:41,873 - INFO - main - Exiting...
+2026-12-14 18:42:41,873 - INFO - http_server - Stopping HTTP server...
+2026-12-14 18:42:41,938 - INFO - server - Shutting down
+2026-12-14 18:42:42,039 - INFO - server - Finished server process [3246]
+2026-12-14 18:42:42,040 - INFO - http_server - HTTP server on port 56753 stopped
