@@ -1,0 +1,31 @@
+{
+  "opencv": "4.11.0",
+  "requested": {
+    "device": "ACER HD User Facing",
+    "seconds": 8.0,
+    "width": 640,
+    "height": 480,
+    "fps": 30,
+    "out": "audit_artifacts\\2026-12-15\\baseline_camera_acer.json"
+  },
+  "runs": [
+    {
+      "device": "ACER HD User Facing",
+      "backend": "any",
+      "opened": false,
+      "error": "open failed"
+    },
+    {
+      "device": "ACER HD User Facing",
+      "backend": "dshow",
+      "opened": false,
+      "error": "open failed"
+    },
+    {
+      "device": "ACER HD User Facing",
+      "backend": "msmf",
+      "opened": false,
+      "error": "open failed"
+    }
+  ]
+}

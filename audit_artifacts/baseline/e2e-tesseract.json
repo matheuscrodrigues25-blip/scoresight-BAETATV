@@ -1,0 +1,501 @@
+{
+  "label": "main.py, tesseract",
+  "engine": "tesseract",
+  "command": [
+    "/workspace/scoresight-BAETATV/.venv/bin/python",
+    "src/main.py"
+  ],
+  "passed": true,
+  "timings": {
+    "http_ready": 1.409353560999989,
+    "first_reading": 2.6681032910000226,
+    "final_state": 10.909628704,
+    "shutdown": 0.4651898779999897
+  },
+  "exit_code": 0,
+  "checks": [
+    {
+      "name": "the HTTP server answers GET /json",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "the app is still running",
+      "passed": true,
+      "detail": "exit code None"
+    },
+    {
+      "name": "a first reading within the timeout",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /csv has a header and a row per box",
+      "passed": true,
+      "detail": "[['Name', 'Text', 'X', 'Y', 'Width', 'Height'], ['Home Score', '2', '40.0', '180.0', '150.0', '120.0'], ['Away Score', '3', '470.0', '180.0', '150.0', '120.0'], ['Time', '11:51', '150.0', '20.0', '340.0', '120.0']]"
+    },
+    {
+      "name": "the app quits with exit code 0 when asked to",
+      "passed": true,
+      "detail": "0"
+    },
+    {
+      "name": "GET /json: only the video's values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /json: home score went 0 -> 1 -> 2",
+      "passed": true,
+      "detail": "home score values: ['0', '1', '2']"
+    },
+    {
+      "name": "GET /json: final state {'Home Score': '2', 'Away Score': '3', 'Time': '11:51'}",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /csv?pivot: only the video's values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /csv?pivot: home score went 0 -> 1 -> 2",
+      "passed": true,
+      "detail": "home score values: ['0', '1', '2']"
+    },
+    {
+      "name": "GET /csv?pivot: final state {'Home Score': '2', 'Away Score': '3', 'Time': '11:51'}",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /xml: only the video's values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /xml: home score went 0 -> 1 -> 2",
+      "passed": true,
+      "detail": "home score values: ['0', '1', '2']"
+    },
+    {
+      "name": "GET /xml: final state {'Home Score': '2', 'Away Score': '3', 'Time': '11:51'}",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": ".txt files: only the video's values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": ".txt files: home score went 0 -> 1 -> 2",
+      "passed": true,
+      "detail": "home score values: ['0', '1', '2']"
+    },
+    {
+      "name": ".txt files: final state {'Home Score': '2', 'Away Score': '3', 'Time': '11:51'}",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "results.xml: only the video's values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "results.xml: home score went 0 -> 1 -> 2",
+      "passed": true,
+      "detail": "home score values: ['0', '1', '2']"
+    },
+    {
+      "name": "results.xml: final state {'Home Score': '2', 'Away Score': '3', 'Time': '11:51'}",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /overlay/state: only the video's values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "GET /overlay/state: home score went 0 -> 1 -> 2",
+      "passed": true,
+      "detail": "home score values: ['0', '1', '2']"
+    },
+    {
+      "name": "GET /overlay/state: final state {'Home Score': '2', 'Away Score': '3', 'Time': '11:51'}",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "outbound API: only the video's values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "outbound API: home score went 0 -> 1 -> 2",
+      "passed": true,
+      "detail": "home score values: ['0', '1', '2']"
+    },
+    {
+      "name": "outbound API: final state {'Home Score': '2', 'Away Score': '3', 'Time': '11:51'}",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "/events (push): the stream sent the snapshot and the changes",
+      "passed": true,
+      "detail": "21 events"
+    },
+    {
+      "name": "/events (push): only the video's values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "/events (push): home score went 0 -> 1 -> 2",
+      "passed": true,
+      "detail": "home score values: ['0', '1', '2']"
+    },
+    {
+      "name": "/events (push): final state {'Home Score': '2', 'Away Score': '3', 'Time': '11:51'}",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "results.csv was written",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "results.csv has the boxes as columns",
+      "passed": true,
+      "detail": "header ['Timestamp', 'Home Score', 'Away Score', 'Time']"
+    },
+    {
+      "name": "results.csv: only the video's values",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "results.csv: home score went 0 -> 1 -> 2",
+      "passed": true,
+      "detail": "home score values: ['0', '1', '2']"
+    },
+    {
+      "name": "results.csv: final state {'Home Score': '2', 'Away Score': '3', 'Time': '11:51'}",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "the settings file is valid JSON",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "the settings file still has the boxes",
+      "passed": true,
+      "detail": "['Home Score', 'Away Score', 'Time']"
+    },
+    {
+      "name": "the settings file has the OCR model 1",
+      "passed": true,
+      "detail": "ocr_model: 1"
+    },
+    {
+      "name": "the app read with tesseract (log: 'Setting OCR model to scoreboard_general')",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "the startup report was written",
+      "passed": true,
+      "detail": ""
+    }
+  ],
+  "startup_report": {
+    "version": "0.5.0",
+    "pid": 3246,
+    "frozen": false,
+    "platform": "linux",
+    "main_started_at": 1797273750.9149504,
+    "before_main": 0.028490581999960796,
+    "milestones": {
+      "args_parsed": 0.010463518000051408,
+      "modules_imported": 0.959806527000012,
+      "qapplication_created": 0.9657255180000561,
+      "http_server_ready": 1.3864950480000289,
+      "main_window_created": 1.494983469000033,
+      "window_shown": 1.5040514720000147,
+      "event_loop_idle": 2.544128532000002,
+      "sources_discovered": 2.5660095680000268
+    },
+    "phases": {
+      "arguments": 0.010463518000051408,
+      "imports": 0.9493430089999606,
+      "QApplication": 0.005918991000044116,
+      "main window": 0.5292579509999769,
+      "show": 0.009068002999981672,
+      "first event loop pass": 1.0400770599999873
+    },
+    "total": 2.572619113999963,
+    "ready_at": {
+      "HTTP server ready": 1.4149856299999897,
+      "video sources discovered": 2.5945001499999876
+    }
+  },
+  "details": {
+    "video": {
+      "frames": 510,
+      "fps": 30
+    },
+    "engine": "tesseract",
+    "outputs": {
+      "GET /json": {
+        "samples": 80,
+        "values": {
+          "Home Score": [
+            "0",
+            "1",
+            "2"
+          ],
+          "Away Score": [
+            "3"
+          ],
+          "Time": [
+            "12:00",
+            "11:59",
+            "11:58",
+            "11:57",
+            "11:56",
+            "11:55",
+            "11:54",
+            "11:53",
+            "11:52",
+            "11:51"
+          ]
+        },
+        "invalid": [],
+        "transient": 0
+      },
+      "GET /csv?pivot": {
+        "samples": 80,
+        "values": {
+          "Home Score": [
+            "0",
+            "1",
+            "2"
+          ],
+          "Away Score": [
+            "3"
+          ],
+          "Time": [
+            "12:00",
+            "11:59",
+            "11:58",
+            "11:57",
+            "11:56",
+            "11:55",
+            "11:54",
+            "11:53",
+            "11:52",
+            "11:51"
+          ]
+        },
+        "invalid": [],
+        "transient": 0
+      },
+      "GET /xml": {
+        "samples": 80,
+        "values": {
+          "Home Score": [
+            "0",
+            "1",
+            "2"
+          ],
+          "Away Score": [
+            "3"
+          ],
+          "Time": [
+            "12:00",
+            "11:59",
+            "11:58",
+            "11:57",
+            "11:56",
+            "11:55",
+            "11:54",
+            "11:53",
+            "11:52",
+            "11:51"
+          ]
+        },
+        "invalid": [],
+        "transient": 0
+      },
+      ".txt files": {
+        "samples": 80,
+        "values": {
+          "Home Score": [
+            "0",
+            "1",
+            "2"
+          ],
+          "Away Score": [
+            "3"
+          ],
+          "Time": [
+            "12:00",
+            "11:59",
+            "11:58",
+            "11:57",
+            "11:56",
+            "11:55",
+            "11:54",
+            "11:53",
+            "11:52",
+            "11:51"
+          ]
+        },
+        "invalid": [],
+        "transient": 0
+      },
+      "results.xml": {
+        "samples": 80,
+        "values": {
+          "Home Score": [
+            "0",
+            "1",
+            "2"
+          ],
+          "Away Score": [
+            "3"
+          ],
+          "Time": [
+            "12:00",
+            "11:59",
+            "11:58",
+            "11:57",
+            "11:56",
+            "11:55",
+            "11:54",
+            "11:53",
+            "11:52",
+            "11:51"
+          ]
+        },
+        "invalid": [],
+        "transient": 0
+      },
+      "GET /overlay/state": {
+        "samples": 80,
+        "values": {
+          "Home Score": [
+            "0",
+            "1",
+            "2"
+          ],
+          "Away Score": [
+            "3"
+          ],
+          "Time": [
+            "12:00",
+            "11:59",
+            "11:58",
+            "11:57",
+            "11:56",
+            "11:55",
+            "11:54",
+            "11:53",
+            "11:52",
+            "11:51"
+          ]
+        },
+        "invalid": [],
+        "transient": 0
+      },
+      "outbound API": {
+        "samples": 70,
+        "values": {
+          "Home Score": [
+            "0",
+            "1",
+            "2"
+          ],
+          "Away Score": [
+            "3"
+          ],
+          "Time": [
+            "12:00",
+            "11:59",
+            "11:58",
+            "11:57",
+            "11:56",
+            "11:55",
+            "11:54",
+            "11:53",
+            "11:52",
+            "11:51"
+          ]
+        },
+        "invalid": [],
+        "transient": 0
+      },
+      "/events (push)": {
+        "samples": 21,
+        "values": {
+          "Home Score": [
+            "0",
+            "1",
+            "2"
+          ],
+          "Away Score": [
+            "3"
+          ],
+          "Time": [
+            "12:00",
+            "11:59",
+            "11:58",
+            "11:57",
+            "11:56",
+            "11:55",
+            "11:54",
+            "11:53",
+            "11:52",
+            "11:51"
+          ]
+        },
+        "invalid": [],
+        "transient": 0
+      },
+      "results.csv": {
+        "samples": 10,
+        "values": {
+          "Home Score": [
+            "0",
+            "1",
+            "2"
+          ],
+          "Away Score": [
+            "3"
+          ],
+          "Time": [
+            "12:00",
+            "11:59",
+            "11:58",
+            "11:57",
+            "11:56",
+            "11:55",
+            "11:54",
+            "11:53",
+            "11:52",
+            "11:51"
+          ]
+        },
+        "invalid": [],
+        "transient": 0
+      }
+    }
+  }
+}

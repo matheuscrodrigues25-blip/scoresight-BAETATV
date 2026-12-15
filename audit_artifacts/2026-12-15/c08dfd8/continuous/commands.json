@@ -1,0 +1,4172 @@
+[
+  {
+    "virtual_time": 0.5,
+    "period": 1,
+    "name": "SetPeriod",
+    "value": "q1"
+  },
+  {
+    "virtual_time": 0.75,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 0.75,
+    "period": 1,
+    "name": "SetScoreTeam1",
+    "value": "0"
+  },
+  {
+    "virtual_time": 0.75,
+    "period": 1,
+    "name": "SetScoreTeam2",
+    "value": "0"
+  },
+  {
+    "virtual_time": 0.75,
+    "period": 1,
+    "name": "SetFoulsTeam1",
+    "value": "0"
+  },
+  {
+    "virtual_time": 0.75,
+    "period": 1,
+    "name": "SetFoulsTeam2",
+    "value": "0"
+  },
+  {
+    "virtual_time": 2.0,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 4.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 15.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 23.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 26.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 30.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 31.25,
+    "period": 1,
+    "name": "SetFoulsTeam1",
+    "value": "1"
+  },
+  {
+    "virtual_time": 32.0,
+    "period": 1,
+    "name": "SetScoreTeam1",
+    "value": "2"
+  },
+  {
+    "virtual_time": 42.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 46.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 49.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 53.0,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 55.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 57.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 59.25,
+    "period": 1,
+    "name": "SetScoreTeam2",
+    "value": "3"
+  },
+  {
+    "virtual_time": 59.25,
+    "period": 1,
+    "name": "SetFoulsTeam2",
+    "value": "1"
+  },
+  {
+    "virtual_time": 69.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 72.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 72.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 84.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 87.25,
+    "period": 1,
+    "name": "SetFoulsTeam1",
+    "value": "2"
+  },
+  {
+    "virtual_time": 88.0,
+    "period": 1,
+    "name": "SetScoreTeam1",
+    "value": "3"
+  },
+  {
+    "virtual_time": 92.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 95.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 99.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 111.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 115.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 118.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 118.25,
+    "period": 1,
+    "name": "SetFoulsTeam2",
+    "value": "2"
+  },
+  {
+    "virtual_time": 119.0,
+    "period": 1,
+    "name": "SetScoreTeam2",
+    "value": "5"
+  },
+  {
+    "virtual_time": 126.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 138.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 141.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 141.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 146.25,
+    "period": 1,
+    "name": "SetScoreTeam1",
+    "value": "6"
+  },
+  {
+    "virtual_time": 146.25,
+    "period": 1,
+    "name": "SetFoulsTeam1",
+    "value": "3"
+  },
+  {
+    "virtual_time": 153.0,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 155.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 161.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 164.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 168.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 174.25,
+    "period": 1,
+    "name": "SetFoulsTeam2",
+    "value": "3"
+  },
+  {
+    "virtual_time": 175.0,
+    "period": 1,
+    "name": "SetScoreTeam2",
+    "value": "6"
+  },
+  {
+    "virtual_time": 180.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 184.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 187.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 195.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 202.25,
+    "period": 1,
+    "name": "SetFoulsTeam1",
+    "value": "4"
+  },
+  {
+    "virtual_time": 203.0,
+    "period": 1,
+    "name": "SetScoreTeam1",
+    "value": "8"
+  },
+  {
+    "virtual_time": 207.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 210.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 210.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 222.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 230.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 233.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 233.25,
+    "period": 1,
+    "name": "SetScoreTeam2",
+    "value": "9"
+  },
+  {
+    "virtual_time": 233.25,
+    "period": 1,
+    "name": "SetFoulsTeam2",
+    "value": "4"
+  },
+  {
+    "virtual_time": 237.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 249.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 253.0,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 255.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 256.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 261.25,
+    "period": 1,
+    "name": "SetFoulsTeam1",
+    "value": "5"
+  },
+  {
+    "virtual_time": 262.0,
+    "period": 1,
+    "name": "SetScoreTeam1",
+    "value": "9"
+  },
+  {
+    "virtual_time": 264.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 276.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 279.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 279.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 289.25,
+    "period": 1,
+    "name": "SetFoulsTeam2",
+    "value": "5"
+  },
+  {
+    "virtual_time": 290.0,
+    "period": 1,
+    "name": "SetScoreTeam2",
+    "value": "11"
+  },
+  {
+    "virtual_time": 291.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 299.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 302.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 306.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 317.25,
+    "period": 1,
+    "name": "SetScoreTeam1",
+    "value": "12"
+  },
+  {
+    "virtual_time": 317.25,
+    "period": 1,
+    "name": "SetFoulsTeam1",
+    "value": "6"
+  },
+  {
+    "virtual_time": 318.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 322.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 325.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 333.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 345.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 348.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 348.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 348.25,
+    "period": 1,
+    "name": "SetFoulsTeam2",
+    "value": "6"
+  },
+  {
+    "virtual_time": 349.0,
+    "period": 1,
+    "name": "SetScoreTeam2",
+    "value": "12"
+  },
+  {
+    "virtual_time": 353.0,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 355.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 360.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 368.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 371.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 375.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 376.25,
+    "period": 1,
+    "name": "SetFoulsTeam1",
+    "value": "7"
+  },
+  {
+    "virtual_time": 377.0,
+    "period": 1,
+    "name": "SetScoreTeam1",
+    "value": "14"
+  },
+  {
+    "virtual_time": 387.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 391.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 394.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 402.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 404.25,
+    "period": 1,
+    "name": "SetScoreTeam2",
+    "value": "15"
+  },
+  {
+    "virtual_time": 404.25,
+    "period": 1,
+    "name": "SetFoulsTeam2",
+    "value": "7"
+  },
+  {
+    "virtual_time": 414.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 417.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 417.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 429.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 432.25,
+    "period": 1,
+    "name": "SetFoulsTeam1",
+    "value": "8"
+  },
+  {
+    "virtual_time": 433.0,
+    "period": 1,
+    "name": "SetScoreTeam1",
+    "value": "15"
+  },
+  {
+    "virtual_time": 437.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 440.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 444.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 453.0,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 454.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 455.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 456.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 460.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 463.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 463.25,
+    "period": 1,
+    "name": "SetFoulsTeam2",
+    "value": "8"
+  },
+  {
+    "virtual_time": 464.0,
+    "period": 1,
+    "name": "SetScoreTeam2",
+    "value": "17"
+  },
+  {
+    "virtual_time": 471.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 483.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 486.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 486.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 491.25,
+    "period": 1,
+    "name": "SetScoreTeam1",
+    "value": "18"
+  },
+  {
+    "virtual_time": 491.25,
+    "period": 1,
+    "name": "SetFoulsTeam1",
+    "value": "9"
+  },
+  {
+    "virtual_time": 498.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 506.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 509.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 513.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 519.25,
+    "period": 1,
+    "name": "SetFoulsTeam2",
+    "value": "9"
+  },
+  {
+    "virtual_time": 520.0,
+    "period": 1,
+    "name": "SetScoreTeam2",
+    "value": "18"
+  },
+  {
+    "virtual_time": 525.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 529.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 532.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 540.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 547.25,
+    "period": 1,
+    "name": "SetFoulsTeam1",
+    "value": "10"
+  },
+  {
+    "virtual_time": 548.0,
+    "period": 1,
+    "name": "SetScoreTeam1",
+    "value": "20"
+  },
+  {
+    "virtual_time": 553.0,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 555.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 555.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 567.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 575.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 578.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 578.25,
+    "period": 1,
+    "name": "SetScoreTeam2",
+    "value": "21"
+  },
+  {
+    "virtual_time": 578.25,
+    "period": 1,
+    "name": "SetFoulsTeam2",
+    "value": "10"
+  },
+  {
+    "virtual_time": 582.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 594.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 598.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 601.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 606.25,
+    "period": 1,
+    "name": "SetFoulsTeam1",
+    "value": "11"
+  },
+  {
+    "virtual_time": 607.0,
+    "period": 1,
+    "name": "SetScoreTeam1",
+    "value": "21"
+  },
+  {
+    "virtual_time": 609.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 621.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 624.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 624.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 634.25,
+    "period": 1,
+    "name": "SetFoulsTeam2",
+    "value": "11"
+  },
+  {
+    "virtual_time": 635.0,
+    "period": 1,
+    "name": "SetScoreTeam2",
+    "value": "23"
+  },
+  {
+    "virtual_time": 636.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 644.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 647.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 653.0,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 655.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 662.25,
+    "period": 1,
+    "name": "SetScoreTeam1",
+    "value": "24"
+  },
+  {
+    "virtual_time": 662.25,
+    "period": 1,
+    "name": "SetFoulsTeam1",
+    "value": "12"
+  },
+  {
+    "virtual_time": 663.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 667.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 670.25,
+    "period": 1,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 678.25,
+    "period": 1,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 690.5,
+    "period": 1,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 693.25,
+    "period": 1,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 693.25,
+    "period": 1,
+    "name": "SetFoulsTeam2",
+    "value": "12"
+  },
+  {
+    "virtual_time": 694.0,
+    "period": 1,
+    "name": "SetScoreTeam2",
+    "value": "24"
+  },
+  {
+    "virtual_time": 696.5,
+    "period": 2,
+    "name": "SetPeriod",
+    "value": "q2"
+  },
+  {
+    "virtual_time": 696.5,
+    "period": 2,
+    "name": "SetFoulsTeam1",
+    "value": "0"
+  },
+  {
+    "virtual_time": 696.5,
+    "period": 2,
+    "name": "SetFoulsTeam2",
+    "value": "0"
+  },
+  {
+    "virtual_time": 696.75,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 696.75,
+    "period": 2,
+    "name": "SetScoreTeam1",
+    "value": "24"
+  },
+  {
+    "virtual_time": 696.75,
+    "period": 2,
+    "name": "SetScoreTeam2",
+    "value": "24"
+  },
+  {
+    "virtual_time": 698.0,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 700.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 711.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 719.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 722.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 726.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 727.25,
+    "period": 2,
+    "name": "SetFoulsTeam1",
+    "value": "1"
+  },
+  {
+    "virtual_time": 728.0,
+    "period": 2,
+    "name": "SetScoreTeam1",
+    "value": "26"
+  },
+  {
+    "virtual_time": 738.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 742.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 745.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 753.0,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 755.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 755.25,
+    "period": 2,
+    "name": "SetScoreTeam2",
+    "value": "27"
+  },
+  {
+    "virtual_time": 755.25,
+    "period": 2,
+    "name": "SetFoulsTeam2",
+    "value": "1"
+  },
+  {
+    "virtual_time": 765.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 768.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 768.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 780.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 783.25,
+    "period": 2,
+    "name": "SetFoulsTeam1",
+    "value": "2"
+  },
+  {
+    "virtual_time": 784.0,
+    "period": 2,
+    "name": "SetScoreTeam1",
+    "value": "27"
+  },
+  {
+    "virtual_time": 788.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 791.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 795.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 807.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 811.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 814.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 814.25,
+    "period": 2,
+    "name": "SetFoulsTeam2",
+    "value": "2"
+  },
+  {
+    "virtual_time": 815.0,
+    "period": 2,
+    "name": "SetScoreTeam2",
+    "value": "29"
+  },
+  {
+    "virtual_time": 822.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 834.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 837.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 837.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 842.25,
+    "period": 2,
+    "name": "SetScoreTeam1",
+    "value": "30"
+  },
+  {
+    "virtual_time": 842.25,
+    "period": 2,
+    "name": "SetFoulsTeam1",
+    "value": "3"
+  },
+  {
+    "virtual_time": 849.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 853.0,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 855.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 857.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 860.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 864.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 870.25,
+    "period": 2,
+    "name": "SetFoulsTeam2",
+    "value": "3"
+  },
+  {
+    "virtual_time": 871.0,
+    "period": 2,
+    "name": "SetScoreTeam2",
+    "value": "30"
+  },
+  {
+    "virtual_time": 876.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 880.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 883.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 891.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 898.25,
+    "period": 2,
+    "name": "SetFoulsTeam1",
+    "value": "4"
+  },
+  {
+    "virtual_time": 899.0,
+    "period": 2,
+    "name": "SetScoreTeam1",
+    "value": "32"
+  },
+  {
+    "virtual_time": 903.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 906.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 906.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 918.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 926.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 929.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 929.25,
+    "period": 2,
+    "name": "SetScoreTeam2",
+    "value": "33"
+  },
+  {
+    "virtual_time": 929.25,
+    "period": 2,
+    "name": "SetFoulsTeam2",
+    "value": "4"
+  },
+  {
+    "virtual_time": 933.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 945.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 949.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 955.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 957.25,
+    "period": 2,
+    "name": "SetFoulsTeam1",
+    "value": "5"
+  },
+  {
+    "virtual_time": 958.0,
+    "period": 2,
+    "name": "SetScoreTeam1",
+    "value": "33"
+  },
+  {
+    "virtual_time": 960.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 972.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 975.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 975.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 985.25,
+    "period": 2,
+    "name": "SetFoulsTeam2",
+    "value": "5"
+  },
+  {
+    "virtual_time": 986.0,
+    "period": 2,
+    "name": "SetScoreTeam2",
+    "value": "35"
+  },
+  {
+    "virtual_time": 987.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 995.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 998.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1002.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1013.25,
+    "period": 2,
+    "name": "SetScoreTeam1",
+    "value": "36"
+  },
+  {
+    "virtual_time": 1013.25,
+    "period": 2,
+    "name": "SetFoulsTeam1",
+    "value": "6"
+  },
+  {
+    "virtual_time": 1014.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1018.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1021.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1029.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1041.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1044.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1044.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1044.25,
+    "period": 2,
+    "name": "SetFoulsTeam2",
+    "value": "6"
+  },
+  {
+    "virtual_time": 1045.0,
+    "period": 2,
+    "name": "SetScoreTeam2",
+    "value": "36"
+  },
+  {
+    "virtual_time": 1053.0,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1055.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1056.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1064.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1067.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1071.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1072.25,
+    "period": 2,
+    "name": "SetFoulsTeam1",
+    "value": "7"
+  },
+  {
+    "virtual_time": 1073.0,
+    "period": 2,
+    "name": "SetScoreTeam1",
+    "value": "38"
+  },
+  {
+    "virtual_time": 1083.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1087.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1090.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1098.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1100.25,
+    "period": 2,
+    "name": "SetScoreTeam2",
+    "value": "39"
+  },
+  {
+    "virtual_time": 1100.25,
+    "period": 2,
+    "name": "SetFoulsTeam2",
+    "value": "7"
+  },
+  {
+    "virtual_time": 1110.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1113.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1113.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1125.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1128.25,
+    "period": 2,
+    "name": "SetFoulsTeam1",
+    "value": "8"
+  },
+  {
+    "virtual_time": 1129.0,
+    "period": 2,
+    "name": "SetScoreTeam1",
+    "value": "39"
+  },
+  {
+    "virtual_time": 1133.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1136.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1140.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1153.0,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1155.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1156.75,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1159.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1159.25,
+    "period": 2,
+    "name": "SetFoulsTeam2",
+    "value": "8"
+  },
+  {
+    "virtual_time": 1160.0,
+    "period": 2,
+    "name": "SetScoreTeam2",
+    "value": "41"
+  },
+  {
+    "virtual_time": 1167.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1179.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1182.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1182.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1187.25,
+    "period": 2,
+    "name": "SetScoreTeam1",
+    "value": "42"
+  },
+  {
+    "virtual_time": 1187.25,
+    "period": 2,
+    "name": "SetFoulsTeam1",
+    "value": "9"
+  },
+  {
+    "virtual_time": 1194.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1202.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1205.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1209.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1215.25,
+    "period": 2,
+    "name": "SetFoulsTeam2",
+    "value": "9"
+  },
+  {
+    "virtual_time": 1216.0,
+    "period": 2,
+    "name": "SetScoreTeam2",
+    "value": "42"
+  },
+  {
+    "virtual_time": 1221.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1225.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1228.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1236.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1243.25,
+    "period": 2,
+    "name": "SetFoulsTeam1",
+    "value": "10"
+  },
+  {
+    "virtual_time": 1244.0,
+    "period": 2,
+    "name": "SetScoreTeam1",
+    "value": "44"
+  },
+  {
+    "virtual_time": 1248.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1255.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1263.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1271.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1274.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1274.25,
+    "period": 2,
+    "name": "SetScoreTeam2",
+    "value": "45"
+  },
+  {
+    "virtual_time": 1274.25,
+    "period": 2,
+    "name": "SetFoulsTeam2",
+    "value": "10"
+  },
+  {
+    "virtual_time": 1278.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1290.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1294.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1297.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1302.25,
+    "period": 2,
+    "name": "SetFoulsTeam1",
+    "value": "11"
+  },
+  {
+    "virtual_time": 1303.0,
+    "period": 2,
+    "name": "SetScoreTeam1",
+    "value": "45"
+  },
+  {
+    "virtual_time": 1305.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1317.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1320.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1320.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1330.25,
+    "period": 2,
+    "name": "SetFoulsTeam2",
+    "value": "11"
+  },
+  {
+    "virtual_time": 1331.0,
+    "period": 2,
+    "name": "SetScoreTeam2",
+    "value": "47"
+  },
+  {
+    "virtual_time": 1332.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1340.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1343.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1347.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1353.0,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1355.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1358.25,
+    "period": 2,
+    "name": "SetScoreTeam1",
+    "value": "48"
+  },
+  {
+    "virtual_time": 1358.25,
+    "period": 2,
+    "name": "SetFoulsTeam1",
+    "value": "12"
+  },
+  {
+    "virtual_time": 1359.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1363.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1366.25,
+    "period": 2,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1374.25,
+    "period": 2,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1386.5,
+    "period": 2,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1389.25,
+    "period": 2,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1389.25,
+    "period": 2,
+    "name": "SetFoulsTeam2",
+    "value": "12"
+  },
+  {
+    "virtual_time": 1390.0,
+    "period": 2,
+    "name": "SetScoreTeam2",
+    "value": "48"
+  },
+  {
+    "virtual_time": 1392.5,
+    "period": 3,
+    "name": "SetPeriod",
+    "value": "q3"
+  },
+  {
+    "virtual_time": 1392.5,
+    "period": 3,
+    "name": "SetFoulsTeam1",
+    "value": "0"
+  },
+  {
+    "virtual_time": 1392.5,
+    "period": 3,
+    "name": "SetFoulsTeam2",
+    "value": "0"
+  },
+  {
+    "virtual_time": 1392.75,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1392.75,
+    "period": 3,
+    "name": "SetScoreTeam1",
+    "value": "48"
+  },
+  {
+    "virtual_time": 1392.75,
+    "period": 3,
+    "name": "SetScoreTeam2",
+    "value": "48"
+  },
+  {
+    "virtual_time": 1394.0,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1396.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1407.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1415.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1418.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1422.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1423.25,
+    "period": 3,
+    "name": "SetFoulsTeam1",
+    "value": "1"
+  },
+  {
+    "virtual_time": 1424.0,
+    "period": 3,
+    "name": "SetScoreTeam1",
+    "value": "50"
+  },
+  {
+    "virtual_time": 1434.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1438.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1441.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1449.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1451.25,
+    "period": 3,
+    "name": "SetScoreTeam2",
+    "value": "51"
+  },
+  {
+    "virtual_time": 1451.25,
+    "period": 3,
+    "name": "SetFoulsTeam2",
+    "value": "1"
+  },
+  {
+    "virtual_time": 1453.0,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1455.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1461.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1464.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1464.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1476.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1479.25,
+    "period": 3,
+    "name": "SetFoulsTeam1",
+    "value": "2"
+  },
+  {
+    "virtual_time": 1480.0,
+    "period": 3,
+    "name": "SetScoreTeam1",
+    "value": "51"
+  },
+  {
+    "virtual_time": 1484.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1487.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1491.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1503.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1507.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1510.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1510.25,
+    "period": 3,
+    "name": "SetFoulsTeam2",
+    "value": "2"
+  },
+  {
+    "virtual_time": 1511.0,
+    "period": 3,
+    "name": "SetScoreTeam2",
+    "value": "53"
+  },
+  {
+    "virtual_time": 1518.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1530.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1533.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1533.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1538.25,
+    "period": 3,
+    "name": "SetScoreTeam1",
+    "value": "54"
+  },
+  {
+    "virtual_time": 1538.25,
+    "period": 3,
+    "name": "SetFoulsTeam1",
+    "value": "3"
+  },
+  {
+    "virtual_time": 1545.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1553.0,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1555.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1556.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1560.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1566.25,
+    "period": 3,
+    "name": "SetFoulsTeam2",
+    "value": "3"
+  },
+  {
+    "virtual_time": 1567.0,
+    "period": 3,
+    "name": "SetScoreTeam2",
+    "value": "54"
+  },
+  {
+    "virtual_time": 1572.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1576.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1579.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1587.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1594.25,
+    "period": 3,
+    "name": "SetFoulsTeam1",
+    "value": "4"
+  },
+  {
+    "virtual_time": 1595.0,
+    "period": 3,
+    "name": "SetScoreTeam1",
+    "value": "56"
+  },
+  {
+    "virtual_time": 1599.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1602.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1602.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1614.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1622.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1625.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1625.25,
+    "period": 3,
+    "name": "SetScoreTeam2",
+    "value": "57"
+  },
+  {
+    "virtual_time": 1625.25,
+    "period": 3,
+    "name": "SetFoulsTeam2",
+    "value": "4"
+  },
+  {
+    "virtual_time": 1629.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1641.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1645.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1648.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1653.0,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1653.25,
+    "period": 3,
+    "name": "SetFoulsTeam1",
+    "value": "5"
+  },
+  {
+    "virtual_time": 1654.0,
+    "period": 3,
+    "name": "SetScoreTeam1",
+    "value": "57"
+  },
+  {
+    "virtual_time": 1654.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1655.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1656.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1668.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1671.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1671.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1681.25,
+    "period": 3,
+    "name": "SetFoulsTeam2",
+    "value": "5"
+  },
+  {
+    "virtual_time": 1682.0,
+    "period": 3,
+    "name": "SetScoreTeam2",
+    "value": "59"
+  },
+  {
+    "virtual_time": 1683.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1691.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1694.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1698.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1709.25,
+    "period": 3,
+    "name": "SetScoreTeam1",
+    "value": "60"
+  },
+  {
+    "virtual_time": 1709.25,
+    "period": 3,
+    "name": "SetFoulsTeam1",
+    "value": "6"
+  },
+  {
+    "virtual_time": 1710.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1714.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1717.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1725.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1737.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1740.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1740.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1740.25,
+    "period": 3,
+    "name": "SetFoulsTeam2",
+    "value": "6"
+  },
+  {
+    "virtual_time": 1741.0,
+    "period": 3,
+    "name": "SetScoreTeam2",
+    "value": "60"
+  },
+  {
+    "virtual_time": 1753.0,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1755.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1760.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1763.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1767.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1768.25,
+    "period": 3,
+    "name": "SetFoulsTeam1",
+    "value": "7"
+  },
+  {
+    "virtual_time": 1769.0,
+    "period": 3,
+    "name": "SetScoreTeam1",
+    "value": "62"
+  },
+  {
+    "virtual_time": 1779.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1783.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1786.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1794.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1796.25,
+    "period": 3,
+    "name": "SetScoreTeam2",
+    "value": "63"
+  },
+  {
+    "virtual_time": 1796.25,
+    "period": 3,
+    "name": "SetFoulsTeam2",
+    "value": "7"
+  },
+  {
+    "virtual_time": 1806.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1809.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1809.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1821.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1824.25,
+    "period": 3,
+    "name": "SetFoulsTeam1",
+    "value": "8"
+  },
+  {
+    "virtual_time": 1825.0,
+    "period": 3,
+    "name": "SetScoreTeam1",
+    "value": "63"
+  },
+  {
+    "virtual_time": 1829.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1832.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1836.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1848.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1853.0,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1855.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1855.25,
+    "period": 3,
+    "name": "SetFoulsTeam2",
+    "value": "8"
+  },
+  {
+    "virtual_time": 1856.0,
+    "period": 3,
+    "name": "SetScoreTeam2",
+    "value": "65"
+  },
+  {
+    "virtual_time": 1863.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1875.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1878.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1878.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1883.25,
+    "period": 3,
+    "name": "SetScoreTeam1",
+    "value": "66"
+  },
+  {
+    "virtual_time": 1883.25,
+    "period": 3,
+    "name": "SetFoulsTeam1",
+    "value": "9"
+  },
+  {
+    "virtual_time": 1890.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1898.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1901.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1905.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1911.25,
+    "period": 3,
+    "name": "SetFoulsTeam2",
+    "value": "9"
+  },
+  {
+    "virtual_time": 1912.0,
+    "period": 3,
+    "name": "SetScoreTeam2",
+    "value": "66"
+  },
+  {
+    "virtual_time": 1917.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1921.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1924.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1932.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1939.25,
+    "period": 3,
+    "name": "SetFoulsTeam1",
+    "value": "10"
+  },
+  {
+    "virtual_time": 1940.0,
+    "period": 3,
+    "name": "SetScoreTeam1",
+    "value": "68"
+  },
+  {
+    "virtual_time": 1944.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1947.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1947.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1953.0,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1955.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1959.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1967.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1970.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1970.25,
+    "period": 3,
+    "name": "SetScoreTeam2",
+    "value": "69"
+  },
+  {
+    "virtual_time": 1970.25,
+    "period": 3,
+    "name": "SetFoulsTeam2",
+    "value": "10"
+  },
+  {
+    "virtual_time": 1974.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 1986.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 1990.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1993.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 1998.25,
+    "period": 3,
+    "name": "SetFoulsTeam1",
+    "value": "11"
+  },
+  {
+    "virtual_time": 1999.0,
+    "period": 3,
+    "name": "SetScoreTeam1",
+    "value": "69"
+  },
+  {
+    "virtual_time": 2001.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2013.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2016.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2016.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2026.25,
+    "period": 3,
+    "name": "SetFoulsTeam2",
+    "value": "11"
+  },
+  {
+    "virtual_time": 2027.0,
+    "period": 3,
+    "name": "SetScoreTeam2",
+    "value": "71"
+  },
+  {
+    "virtual_time": 2028.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2036.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2039.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2043.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2053.0,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2054.25,
+    "period": 3,
+    "name": "SetScoreTeam1",
+    "value": "72"
+  },
+  {
+    "virtual_time": 2054.25,
+    "period": 3,
+    "name": "SetFoulsTeam1",
+    "value": "12"
+  },
+  {
+    "virtual_time": 2055.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2055.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2059.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2062.25,
+    "period": 3,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2070.25,
+    "period": 3,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2082.5,
+    "period": 3,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2085.25,
+    "period": 3,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2085.25,
+    "period": 3,
+    "name": "SetFoulsTeam2",
+    "value": "12"
+  },
+  {
+    "virtual_time": 2086.0,
+    "period": 3,
+    "name": "SetScoreTeam2",
+    "value": "72"
+  },
+  {
+    "virtual_time": 2088.5,
+    "period": 4,
+    "name": "SetPeriod",
+    "value": "q4"
+  },
+  {
+    "virtual_time": 2088.5,
+    "period": 4,
+    "name": "SetFoulsTeam1",
+    "value": "0"
+  },
+  {
+    "virtual_time": 2088.5,
+    "period": 4,
+    "name": "SetFoulsTeam2",
+    "value": "0"
+  },
+  {
+    "virtual_time": 2088.75,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2088.75,
+    "period": 4,
+    "name": "SetScoreTeam1",
+    "value": "72"
+  },
+  {
+    "virtual_time": 2088.75,
+    "period": 4,
+    "name": "SetScoreTeam2",
+    "value": "72"
+  },
+  {
+    "virtual_time": 2090.0,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2092.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2103.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2111.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2114.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2118.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2119.25,
+    "period": 4,
+    "name": "SetFoulsTeam1",
+    "value": "1"
+  },
+  {
+    "virtual_time": 2120.0,
+    "period": 4,
+    "name": "SetScoreTeam1",
+    "value": "74"
+  },
+  {
+    "virtual_time": 2130.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2134.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2137.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2145.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2147.25,
+    "period": 4,
+    "name": "SetScoreTeam2",
+    "value": "75"
+  },
+  {
+    "virtual_time": 2147.25,
+    "period": 4,
+    "name": "SetFoulsTeam2",
+    "value": "1"
+  },
+  {
+    "virtual_time": 2153.0,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2155.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2157.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2160.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2160.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2172.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2175.25,
+    "period": 4,
+    "name": "SetFoulsTeam1",
+    "value": "2"
+  },
+  {
+    "virtual_time": 2176.0,
+    "period": 4,
+    "name": "SetScoreTeam1",
+    "value": "75"
+  },
+  {
+    "virtual_time": 2180.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2183.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2187.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2199.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2203.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2206.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2206.25,
+    "period": 4,
+    "name": "SetFoulsTeam2",
+    "value": "2"
+  },
+  {
+    "virtual_time": 2207.0,
+    "period": 4,
+    "name": "SetScoreTeam2",
+    "value": "77"
+  },
+  {
+    "virtual_time": 2214.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2226.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2229.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2229.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2234.25,
+    "period": 4,
+    "name": "SetScoreTeam1",
+    "value": "78"
+  },
+  {
+    "virtual_time": 2234.25,
+    "period": 4,
+    "name": "SetFoulsTeam1",
+    "value": "3"
+  },
+  {
+    "virtual_time": 2241.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2249.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2255.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2256.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2262.25,
+    "period": 4,
+    "name": "SetFoulsTeam2",
+    "value": "3"
+  },
+  {
+    "virtual_time": 2263.0,
+    "period": 4,
+    "name": "SetScoreTeam2",
+    "value": "78"
+  },
+  {
+    "virtual_time": 2268.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2272.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2275.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2283.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2290.25,
+    "period": 4,
+    "name": "SetFoulsTeam1",
+    "value": "4"
+  },
+  {
+    "virtual_time": 2291.0,
+    "period": 4,
+    "name": "SetScoreTeam1",
+    "value": "80"
+  },
+  {
+    "virtual_time": 2295.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2298.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2298.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2310.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2318.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2321.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2321.25,
+    "period": 4,
+    "name": "SetScoreTeam2",
+    "value": "81"
+  },
+  {
+    "virtual_time": 2321.25,
+    "period": 4,
+    "name": "SetFoulsTeam2",
+    "value": "4"
+  },
+  {
+    "virtual_time": 2325.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2337.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2341.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2344.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2349.25,
+    "period": 4,
+    "name": "SetFoulsTeam1",
+    "value": "5"
+  },
+  {
+    "virtual_time": 2350.0,
+    "period": 4,
+    "name": "SetScoreTeam1",
+    "value": "81"
+  },
+  {
+    "virtual_time": 2353.0,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2355.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2364.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2367.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2367.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2377.25,
+    "period": 4,
+    "name": "SetFoulsTeam2",
+    "value": "5"
+  },
+  {
+    "virtual_time": 2378.0,
+    "period": 4,
+    "name": "SetScoreTeam2",
+    "value": "83"
+  },
+  {
+    "virtual_time": 2379.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2387.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2390.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2394.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2405.25,
+    "period": 4,
+    "name": "SetScoreTeam1",
+    "value": "84"
+  },
+  {
+    "virtual_time": 2405.25,
+    "period": 4,
+    "name": "SetFoulsTeam1",
+    "value": "6"
+  },
+  {
+    "virtual_time": 2406.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2410.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2413.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2421.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2433.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2436.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2436.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2436.25,
+    "period": 4,
+    "name": "SetFoulsTeam2",
+    "value": "6"
+  },
+  {
+    "virtual_time": 2437.0,
+    "period": 4,
+    "name": "SetScoreTeam2",
+    "value": "84"
+  },
+  {
+    "virtual_time": 2448.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2453.0,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2455.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2456.75,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2459.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2463.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2464.25,
+    "period": 4,
+    "name": "SetFoulsTeam1",
+    "value": "7"
+  },
+  {
+    "virtual_time": 2465.0,
+    "period": 4,
+    "name": "SetScoreTeam1",
+    "value": "86"
+  },
+  {
+    "virtual_time": 2475.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2479.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2482.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2490.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2492.25,
+    "period": 4,
+    "name": "SetScoreTeam2",
+    "value": "87"
+  },
+  {
+    "virtual_time": 2492.25,
+    "period": 4,
+    "name": "SetFoulsTeam2",
+    "value": "7"
+  },
+  {
+    "virtual_time": 2502.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2505.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2505.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2517.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2520.25,
+    "period": 4,
+    "name": "SetFoulsTeam1",
+    "value": "8"
+  },
+  {
+    "virtual_time": 2521.0,
+    "period": 4,
+    "name": "SetScoreTeam1",
+    "value": "87"
+  },
+  {
+    "virtual_time": 2525.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2528.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2532.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2544.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2548.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2551.25,
+    "period": 4,
+    "name": "SetFoulsTeam2",
+    "value": "8"
+  },
+  {
+    "virtual_time": 2552.0,
+    "period": 4,
+    "name": "SetScoreTeam2",
+    "value": "89"
+  },
+  {
+    "virtual_time": 2555.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2559.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2571.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2574.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2574.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2579.25,
+    "period": 4,
+    "name": "SetScoreTeam1",
+    "value": "90"
+  },
+  {
+    "virtual_time": 2579.25,
+    "period": 4,
+    "name": "SetFoulsTeam1",
+    "value": "9"
+  },
+  {
+    "virtual_time": 2586.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2594.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2597.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2601.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2607.25,
+    "period": 4,
+    "name": "SetFoulsTeam2",
+    "value": "9"
+  },
+  {
+    "virtual_time": 2608.0,
+    "period": 4,
+    "name": "SetScoreTeam2",
+    "value": "90"
+  },
+  {
+    "virtual_time": 2613.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2617.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2620.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2628.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2635.25,
+    "period": 4,
+    "name": "SetFoulsTeam1",
+    "value": "10"
+  },
+  {
+    "virtual_time": 2636.0,
+    "period": 4,
+    "name": "SetScoreTeam1",
+    "value": "92"
+  },
+  {
+    "virtual_time": 2640.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2643.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2643.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2653.0,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2655.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2655.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2663.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2666.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2666.25,
+    "period": 4,
+    "name": "SetScoreTeam2",
+    "value": "93"
+  },
+  {
+    "virtual_time": 2666.25,
+    "period": 4,
+    "name": "SetFoulsTeam2",
+    "value": "10"
+  },
+  {
+    "virtual_time": 2670.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2682.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2686.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2689.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2694.25,
+    "period": 4,
+    "name": "SetFoulsTeam1",
+    "value": "11"
+  },
+  {
+    "virtual_time": 2695.0,
+    "period": 4,
+    "name": "SetScoreTeam1",
+    "value": "93"
+  },
+  {
+    "virtual_time": 2697.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2709.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2712.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2712.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2722.25,
+    "period": 4,
+    "name": "SetFoulsTeam2",
+    "value": "11"
+  },
+  {
+    "virtual_time": 2723.0,
+    "period": 4,
+    "name": "SetScoreTeam2",
+    "value": "95"
+  },
+  {
+    "virtual_time": 2724.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2732.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2735.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2739.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2750.25,
+    "period": 4,
+    "name": "SetScoreTeam1",
+    "value": "96"
+  },
+  {
+    "virtual_time": 2750.25,
+    "period": 4,
+    "name": "SetFoulsTeam1",
+    "value": "12"
+  },
+  {
+    "virtual_time": 2753.0,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2755.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2758.25,
+    "period": 4,
+    "name": "StartGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2766.25,
+    "period": 4,
+    "name": "ResetShotClockReduced",
+    "value": null
+  },
+  {
+    "virtual_time": 2778.5,
+    "period": 4,
+    "name": "StopGameClock",
+    "value": null
+  },
+  {
+    "virtual_time": 2781.25,
+    "period": 4,
+    "name": "ResetShotClockFull",
+    "value": null
+  },
+  {
+    "virtual_time": 2781.25,
+    "period": 4,
+    "name": "SetFoulsTeam2",
+    "value": "12"
+  },
+  {
+    "virtual_time": 2782.0,
+    "period": 4,
+    "name": "SetScoreTeam2",
+    "value": "96"
+  }
+]

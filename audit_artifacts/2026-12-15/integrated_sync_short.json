@@ -1,0 +1,287 @@
+[
+  {
+    "ocr_rate": 5.4,
+    "direct_clock": false,
+    "divergence_all": {
+      "count": 20,
+      "mean": 0.5555555555556566,
+      "median": 0.5555555555556566,
+      "p95": 0.9259259259260944,
+      "p99": 0.9259259259260944,
+      "max": 0.9259259259260944
+    },
+    "divergence_by_phase": {
+      "transition": {
+        "count": 4,
+        "mean": 0.18518518518521887,
+        "median": 0.18518518518521887,
+        "p95": 0.18518518518521887,
+        "p99": 0.18518518518521887,
+        "max": 0.18518518518521887
+      },
+      "normal": {
+        "count": 16,
+        "mean": 0.648148148148266,
+        "median": 0.648148148148266,
+        "p95": 0.9259259259260944,
+        "p99": 0.9259259259260944,
+        "max": 0.9259259259260944
+      }
+    },
+    "recovery_seconds": {
+      "count": 0
+    },
+    "api": {
+      "puts": 12,
+      "gets": 0,
+      "patches": 0,
+      "total": 12,
+      "per_virtual_minute": 0.3
+    },
+    "http_handler_ms": {
+      "count": 0
+    },
+    "queue_idle": true,
+    "scope": "real BasketballSync + UNOAPI queue + localhost HTTP mock; independent virtual clocks"
+  },
+  {
+    "ocr_rate": 5.4,
+    "direct_clock": true,
+    "divergence_all": {
+      "count": 20,
+      "mean": 0.5555555555556566,
+      "median": 0.5555555555556566,
+      "p95": 0.9259259259260944,
+      "p99": 0.9259259259260944,
+      "max": 0.9259259259260944
+    },
+    "divergence_by_phase": {
+      "transition": {
+        "count": 4,
+        "mean": 0.18518518518521887,
+        "median": 0.18518518518521887,
+        "p95": 0.18518518518521887,
+        "p99": 0.18518518518521887,
+        "max": 0.18518518518521887
+      },
+      "normal": {
+        "count": 16,
+        "mean": 0.648148148148266,
+        "median": 0.648148148148266,
+        "p95": 0.9259259259260944,
+        "p99": 0.9259259259260944,
+        "max": 0.9259259259260944
+      }
+    },
+    "recovery_seconds": {
+      "count": 0
+    },
+    "api": {
+      "puts": 12,
+      "gets": 4,
+      "patches": 0,
+      "total": 16,
+      "per_virtual_minute": 0.4
+    },
+    "http_handler_ms": {
+      "count": 4,
+      "mean": 0.4129250010009855,
+      "median": 0.33629999961704016,
+      "p95": 0.7176999934017658,
+      "p99": 0.7176999934017658,
+      "max": 0.7176999934017658
+    },
+    "queue_idle": true,
+    "scope": "real BasketballSync + UNOAPI queue + localhost HTTP mock; independent virtual clocks"
+  },
+  {
+    "ocr_rate": 9.1,
+    "direct_clock": false,
+    "divergence_all": {
+      "count": 36,
+      "mean": 0.549450549450512,
+      "median": 0.549450549450512,
+      "p95": 0.9890109890109215,
+      "p99": 0.9890109890109215,
+      "max": 0.9890109890109215
+    },
+    "divergence_by_phase": {
+      "transition": {
+        "count": 4,
+        "mean": 0.1098901098901024,
+        "median": 0.1098901098901024,
+        "p95": 0.1098901098901024,
+        "p99": 0.1098901098901024,
+        "max": 0.1098901098901024
+      },
+      "normal": {
+        "count": 32,
+        "mean": 0.6043956043955632,
+        "median": 0.6043956043955632,
+        "p95": 0.9890109890109215,
+        "p99": 0.9890109890109215,
+        "max": 0.9890109890109215
+      }
+    },
+    "recovery_seconds": {
+      "count": 0
+    },
+    "api": {
+      "puts": 12,
+      "gets": 0,
+      "patches": 0,
+      "total": 12,
+      "per_virtual_minute": 0.3
+    },
+    "http_handler_ms": {
+      "count": 0
+    },
+    "queue_idle": true,
+    "scope": "real BasketballSync + UNOAPI queue + localhost HTTP mock; independent virtual clocks"
+  },
+  {
+    "ocr_rate": 9.1,
+    "direct_clock": true,
+    "divergence_all": {
+      "count": 36,
+      "mean": 0.549450549450512,
+      "median": 0.549450549450512,
+      "p95": 0.9890109890109215,
+      "p99": 0.9890109890109215,
+      "max": 0.9890109890109215
+    },
+    "divergence_by_phase": {
+      "transition": {
+        "count": 4,
+        "mean": 0.1098901098901024,
+        "median": 0.1098901098901024,
+        "p95": 0.1098901098901024,
+        "p99": 0.1098901098901024,
+        "max": 0.1098901098901024
+      },
+      "normal": {
+        "count": 32,
+        "mean": 0.6043956043955632,
+        "median": 0.6043956043955632,
+        "p95": 0.9890109890109215,
+        "p99": 0.9890109890109215,
+        "max": 0.9890109890109215
+      }
+    },
+    "recovery_seconds": {
+      "count": 0
+    },
+    "api": {
+      "puts": 12,
+      "gets": 4,
+      "patches": 0,
+      "total": 16,
+      "per_virtual_minute": 0.4
+    },
+    "http_handler_ms": {
+      "count": 4,
+      "mean": 0.2706499944906682,
+      "median": 0.25769999774638563,
+      "p95": 0.3370000049471855,
+      "p99": 0.3370000049471855,
+      "max": 0.3370000049471855
+    },
+    "queue_idle": true,
+    "scope": "real BasketballSync + UNOAPI queue + localhost HTTP mock; independent virtual clocks"
+  },
+  {
+    "ocr_rate": 15.0,
+    "direct_clock": false,
+    "divergence_all": {
+      "count": 60,
+      "mean": 0.5333333333337578,
+      "median": 0.5333333333337578,
+      "p95": 1.0000000000007958,
+      "p99": 1.0000000000007958,
+      "max": 1.0000000000007958
+    },
+    "divergence_by_phase": {
+      "transition": {
+        "count": 4,
+        "mean": 0.06666666666671972,
+        "median": 0.06666666666671972,
+        "p95": 0.06666666666671972,
+        "p99": 0.06666666666671972,
+        "max": 0.06666666666671972
+      },
+      "normal": {
+        "count": 56,
+        "mean": 0.5666666666671176,
+        "median": 0.5666666666671176,
+        "p95": 1.0000000000007958,
+        "p99": 1.0000000000007958,
+        "max": 1.0000000000007958
+      }
+    },
+    "recovery_seconds": {
+      "count": 0
+    },
+    "api": {
+      "puts": 12,
+      "gets": 0,
+      "patches": 0,
+      "total": 12,
+      "per_virtual_minute": 0.3
+    },
+    "http_handler_ms": {
+      "count": 0
+    },
+    "queue_idle": true,
+    "scope": "real BasketballSync + UNOAPI queue + localhost HTTP mock; independent virtual clocks"
+  },
+  {
+    "ocr_rate": 15.0,
+    "direct_clock": true,
+    "divergence_all": {
+      "count": 60,
+      "mean": 0.5333333333337578,
+      "median": 0.5333333333337578,
+      "p95": 1.0000000000007958,
+      "p99": 1.0000000000007958,
+      "max": 1.0000000000007958
+    },
+    "divergence_by_phase": {
+      "transition": {
+        "count": 4,
+        "mean": 0.06666666666671972,
+        "median": 0.06666666666671972,
+        "p95": 0.06666666666671972,
+        "p99": 0.06666666666671972,
+        "max": 0.06666666666671972
+      },
+      "normal": {
+        "count": 56,
+        "mean": 0.5666666666671176,
+        "median": 0.5666666666671176,
+        "p95": 1.0000000000007958,
+        "p99": 1.0000000000007958,
+        "max": 1.0000000000007958
+      }
+    },
+    "recovery_seconds": {
+      "count": 0
+    },
+    "api": {
+      "puts": 12,
+      "gets": 4,
+      "patches": 0,
+      "total": 16,
+      "per_virtual_minute": 0.4
+    },
+    "http_handler_ms": {
+      "count": 4,
+      "mean": 0.8592750018578954,
+      "median": 0.9077499998966232,
+      "p95": 1.3228000025264919,
+      "p99": 1.3228000025264919,
+      "max": 1.3228000025264919
+    },
+    "queue_idle": true,
+    "scope": "real BasketballSync + UNOAPI queue + localhost HTTP mock; independent virtual clocks"
+  }
+]

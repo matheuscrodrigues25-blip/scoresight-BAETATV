@@ -1,0 +1,140 @@
+{
+  "opencv": "4.11.0",
+  "requested": {
+    "device": "1",
+    "seconds": 4.0,
+    "width": 640,
+    "height": 480,
+    "fps": 30,
+    "fourcc": "MJPG",
+    "out": "audit_artifacts\\2026-12-15\\acer_index1_MJPG.json"
+  },
+  "runs": [
+    {
+      "device": "1",
+      "backend": "any",
+      "opened": true,
+      "elapsed_s": 4.0,
+      "frames": 61,
+      "measured_fps": 15.25,
+      "frame_interval_ms": {
+        "mean": 66.09029166672069,
+        "p50": 64.68589999713004,
+        "p95": 81.71510000829585,
+        "max": 84.4105000142008
+      },
+      "read_ms": {
+        "mean": 65.95803934653274,
+        "p50": 64.45529998745769,
+        "p95": 81.45120000699535,
+        "max": 84.40370002062991
+      },
+      "grab_ms": {
+        "mean": 0.007334427209571004,
+        "p50": 0.00689999433234334,
+        "p95": 0.011399999493733048,
+        "max": 0.013200013199821115
+      },
+      "retrieve_ms": {
+        "mean": 66.09021475324866,
+        "p50": 64.82790000154637,
+        "p95": 80.88920000591315,
+        "max": 97.49159999773838
+      },
+      "actual": {
+        "width": 640.0,
+        "height": 480.0,
+        "fps": 30.00003000003,
+        "buffer_size": -1.0,
+        "fourcc": 844715353
+      },
+      "sample_shapes": [
+        [
+          480,
+          640,
+          3
+        ]
+      ],
+      "cpu_snapshot_before": {
+        "user": 6.5,
+        "system": 4.9,
+        "idle": 88.2,
+        "interrupt": 0.3,
+        "dpc": 0.1
+      },
+      "cpu_snapshot_after": {
+        "user": 3.6,
+        "system": 2.0,
+        "idle": 94.2,
+        "interrupt": 0.1,
+        "dpc": 0.2
+      }
+    },
+    {
+      "device": "1",
+      "backend": "dshow",
+      "opened": true,
+      "elapsed_s": 4.0,
+      "frames": 60,
+      "measured_fps": 15.0,
+      "frame_interval_ms": {
+        "mean": 65.77747796614797,
+        "p50": 64.44380001630634,
+        "p95": 81.88640000298619,
+        "max": 84.45589998154901
+      },
+      "read_ms": {
+        "mean": 67.28573166716767,
+        "p50": 64.46989998221397,
+        "p95": 82.98579999245703,
+        "max": 159.4413999991957
+      },
+      "grab_ms": {
+        "mean": 0.0071704920121758685,
+        "p50": 0.006300018867477775,
+        "p95": 0.010499992640689015,
+        "max": 0.024999986635521054
+      },
+      "retrieve_ms": {
+        "mean": 66.14828688382615,
+        "p50": 64.28520000190474,
+        "p95": 81.86189999105409,
+        "max": 82.36759999999776
+      },
+      "actual": {
+        "width": 640.0,
+        "height": 480.0,
+        "fps": 30.00003000003,
+        "buffer_size": -1.0,
+        "fourcc": 844715353
+      },
+      "sample_shapes": [
+        [
+          480,
+          640,
+          3
+        ]
+      ],
+      "cpu_snapshot_before": {
+        "user": 4.7,
+        "system": 3.8,
+        "idle": 91.2,
+        "interrupt": 0.2,
+        "dpc": 0.1
+      },
+      "cpu_snapshot_after": {
+        "user": 3.4,
+        "system": 2.0,
+        "idle": 94.4,
+        "interrupt": 0.1,
+        "dpc": 0.1
+      }
+    },
+    {
+      "device": "1",
+      "backend": "msmf",
+      "opened": false,
+      "error": "open failed"
+    }
+  ]
+}
