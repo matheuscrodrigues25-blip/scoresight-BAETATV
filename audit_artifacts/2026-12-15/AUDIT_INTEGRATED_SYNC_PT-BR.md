@@ -87,6 +87,32 @@ medição PP-OCR RTX válida nesta rodada.
 
 Nenhuma alteração de produto foi aplicada nesta rodada.
 
+## Instrumentação `03b4825`
+
+A referência de cinco minutos com `--shot-offset 3` foi repetida após o pull.
+Sem direto: principal média 2,08 s/P95 4,17 s; shot clock média 0,60 s/P95
+2,95 s/máximo 11,94 s; pico móvel de API **12 chamadas/60 s**.
+
+Com direto: principal média 0,61 s/P95 1,22 s; shot clock média 0,47 s/P95
+1,98 s/máximo 11,89 s; 47 PUTs, 55 GETs, 5 PATCHes e pico móvel de **24
+chamadas/60 s**. A reserva de chamadas permaneceu respeitada.
+
+Os picos de aproximadamente 12 s do shot clock coincidem com as transições de
+reset 14/24 s e não com falta de OCR: o evento PATCH correspondente reduz o
+erro do shot clock de aproximadamente 2,9 s para 0,8 s. Os PATCHes de relógio
+principal também reduzem erros de até 3,8 s para cerca de 0,6 s. O máximo
+restante é transitório durante a correção/reset, não uma duração-base alterada.
+
+Recuperação sustentada após perda: shot clock abaixo de 0,5 s e sustentado por
+3 s em ~3,08 s; relógio principal abaixo de 0,5 s e sustentado em ~6,48 s.
+Ambos preservam 600 s/24 s.
+
+As combinações experimentais de consulta 5/3/2 s e limiares 2/1 s e
+1,5/1 s não foram executadas porque o harness recebido ainda não expõe esses
+parâmetros; alterar o código de produção apenas para injetá-los violaria o
+escopo desta auditoria. Portanto nenhuma configuração foi selecionada nem
+alterada sem medição válida.
+
 ## Cenário de cinco minutos — `cc23f23`
 
 Foi executado o cenário completo em tempo real, com quatro períodos reduzidos
