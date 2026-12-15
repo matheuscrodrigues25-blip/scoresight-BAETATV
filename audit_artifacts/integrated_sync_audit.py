@@ -250,7 +250,15 @@ def peak_window(events, seconds=60.0):
     return peak
 
 
-def run(rate, direct, period_seconds=600.0, shot_offset=0.0):
+def run(
+    rate,
+    direct,
+    period_seconds=600.0,
+    shot_offset=0.0,
+    direct_poll_interval=5.0,
+    main_threshold=1.25,
+    shot_threshold=1.25,
+):
     state = MockState()
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler_for(state))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -259,7 +267,13 @@ def run(rate, direct, period_seconds=600.0, shot_offset=0.0):
     uno_output.fetch_data = lambda *_args: False
     uno_output.subscribe_to_data = lambda *_args: None
     os.environ["SCORESIGHT_ALLOW_UNO_HTTP_MOCK"] = "1"
-    api = uno_output.UNOAPI(f"http://127.0.0.1:{server.server_port}/api", {})
+    api = uno_output.UNOAPI(
+        f"http://127.0.0.1:{server.server_port}/api",
+        {},
+        basketball_direct_poll_interval=direct_poll_interval,
+        basketball_main_correction_threshold=main_threshold,
+        basketball_shot_correction_threshold=shot_threshold,
+    )
     api.set_basketball(True)
     api.set_basketball_direct_clock(direct)
     api.start()
@@ -463,6 +477,11 @@ def run(rate, direct, period_seconds=600.0, shot_offset=0.0):
     result = {
         "ocr_rate": rate,
         "direct_clock": direct,
+        "tuning": {
+            "direct_poll_interval": direct_poll_interval,
+            "main_threshold": main_threshold,
+            "shot_threshold": shot_threshold,
+        },
         "divergence_all": stats(drift),
         "shot_divergence_all": stats(shot_drift),
         "injected_offsets": injected,
@@ -511,11 +530,22 @@ def main():
     ap.add_argument("--period-seconds", type=float, default=600.0)
     ap.add_argument("--rates", type=float, nargs="+", default=(5.4, 9.1, 15.0))
     ap.add_argument("--shot-offset", type=float, default=0.0)
+    ap.add_argument("--poll-interval", type=float, default=5.0)
+    ap.add_argument("--main-threshold", type=float, default=1.25)
+    ap.add_argument("--shot-threshold", type=float, default=1.25)
     args = ap.parse_args()
     if not 0 <= args.shot_offset <= 10:
         ap.error("--shot-offset must be between 0 and 10 seconds")
     results = [
-        run(rate, direct, args.period_seconds, args.shot_offset)
+        run(
+            rate,
+            direct,
+            args.period_seconds,
+            args.shot_offset,
+            args.poll_interval,
+            args.main_threshold,
+            args.shot_threshold,
+        )
         for rate in args.rates
         for direct in (False, True)
     ]

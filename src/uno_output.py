@@ -166,9 +166,35 @@ def parse_rate_window(value, now: float | None = None) -> RateWindow | None:
 
 
 class UNOAPI:
-    def __init__(self, endpoint, field_mapping):
+    def __init__(
+        self,
+        endpoint,
+        field_mapping,
+        *,
+        basketball_direct_poll_interval=5.0,
+        basketball_main_correction_threshold=1.25,
+        basketball_shot_correction_threshold=1.25,
+    ):
+        """Create an UNO client.
+
+        The optional basketball tuning values are intentionally keyword-only.
+        Defaults preserve the historic production behavior.
+        """
+        if basketball_direct_poll_interval <= 0:
+            raise ValueError("direct poll interval must be positive")
+        if basketball_main_correction_threshold <= 0:
+            raise ValueError("main correction threshold must be positive")
+        if basketball_shot_correction_threshold <= 0:
+            raise ValueError("shot correction threshold must be positive")
         self.endpoint = endpoint
         self.field_mapping = field_mapping
+        self.basketball_direct_poll_interval = float(basketball_direct_poll_interval)
+        self.basketball_main_correction_threshold = float(
+            basketball_main_correction_threshold
+        )
+        self.basketball_shot_correction_threshold = float(
+            basketball_shot_correction_threshold
+        )
         self.running = False
         self.basketball = False
         self.basketball_dry_run = False
@@ -443,7 +469,10 @@ class UNOAPI:
             or self._period_ack != period
             or main is None
             or main.remaining_ms(now) is None
-            or (self._direct_last_poll is not None and now - self._direct_last_poll < 5)
+            or (
+                self._direct_last_poll is not None
+                and now - self._direct_last_poll < self.basketball_direct_poll_interval
+            )
         ):
             return
         self._direct_last_poll = now
@@ -592,11 +621,18 @@ class UNOAPI:
         seconds = self._source_clock
         if seconds is None or seconds <= 0:
             return
-        main_drift = estimated is None or abs(estimated - seconds) > 1.25
+        main_drift = (
+            estimated is None
+            or abs(estimated - seconds) > self.basketball_main_correction_threshold
+        )
         shot_drift = (
             shot_seconds is not None
             and 0 < shot_seconds <= 24
-            and (shot_estimated is None or abs(shot_estimated - shot_seconds) > 1.25)
+            and (
+                shot_estimated is None
+                or abs(shot_estimated - shot_seconds)
+                > self.basketball_shot_correction_threshold
+            )
         )
         if main_drift:
             steps = stopped_clock_plan(

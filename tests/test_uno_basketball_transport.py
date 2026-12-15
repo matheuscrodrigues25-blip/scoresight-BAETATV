@@ -527,3 +527,29 @@ def test_direct_clock_never_uses_experimental_duration_setters(api):
     assert not api.basketball_clock_correction
     api.set_basketball_clock_correction(True)
     assert not api.basketball_clock_correction
+
+
+def test_uno_tuning_defaults_preserve_legacy_values():
+    api = uno_output.UNOAPI("https://example.invalid/api", {})
+    assert api.basketball_direct_poll_interval == 5.0
+    assert api.basketball_main_correction_threshold == 1.25
+    assert api.basketball_shot_correction_threshold == 1.25
+    api.close()
+
+
+def test_uno_tuning_values_are_keyword_only_and_validated():
+    api = uno_output.UNOAPI(
+        "https://example.invalid/api",
+        {},
+        basketball_direct_poll_interval=2,
+        basketball_main_correction_threshold=1,
+        basketball_shot_correction_threshold=0.75,
+    )
+    assert api.basketball_direct_poll_interval == 2.0
+    assert api.basketball_main_correction_threshold == 1.0
+    assert api.basketball_shot_correction_threshold == 0.75
+    api.close()
+    with pytest.raises(ValueError):
+        uno_output.UNOAPI(
+            "https://example.invalid/api", {}, basketball_direct_poll_interval=0
+        )

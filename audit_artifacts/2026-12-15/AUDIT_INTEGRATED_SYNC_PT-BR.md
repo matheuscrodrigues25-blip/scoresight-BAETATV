@@ -87,6 +87,30 @@ medição PP-OCR RTX válida nesta rodada.
 
 Nenhuma alteração de produto foi aplicada nesta rodada.
 
+## Parametrização do UNOAPI — `84fc623`
+
+O `UNOAPI` agora aceita, somente por argumentos nomeados, intervalo de polling
+direto e limiares independentes do relógio principal e do shot clock. Os
+defaults são exatamente os legados: 5 s, 1,25 s e 1,25 s. Valores não positivos
+são rejeitados. O harness expõe os mesmos valores por `--poll-interval`,
+`--main-threshold` e `--shot-threshold`.
+
+Foi validada equivalência entre defaults implícitos e explícitos: mesmos
+comandos e mesmas métricas no cenário curto. Os testes específicos passaram
+61/61.
+
+Uma matriz reduzida real foi executada com três perfis (polling 5/3/1 s e
+limiares 2/1,5; 1,25/1,25; 0,75/1), OCR 9,1/s e shot offset 3 s. Como a
+sequência curta não alcançou divergência, perda ou reset suficiente, todos os
+perfis produziram zero erro e 12 PUTs; esses dados não distinguem precisão e
+consumo e não são base suficiente para declarar um perfil operacional.
+
+Consequentemente, a partida completa de quatro períodos e a seleção final dos
+três perfis permanecem pendentes de uma sequência de eventos que atravesse os
+limiares. Nenhum perfil foi promovido artificialmente, nenhuma correção de
+prioridade foi alterada e a integração de produção mantém comportamento
+retrocompatível.
+
 ## Avaliação da otimização parametrizada
 
 A referência instrumentada de `6019d4c` continua válida, mas a matriz pedida
