@@ -1,0 +1,115 @@
+{
+  "opencv": "4.11.0",
+  "requested": {
+    "device": "0",
+    "seconds": 5.0,
+    "width": 640,
+    "height": 480,
+    "fps": 30,
+    "out": "audit_artifacts\\2026-12-15\\baseline_camera_index_0.json"
+  },
+  "runs": [
+    {
+      "device": "0",
+      "backend": "any",
+      "opened": true,
+      "elapsed_s": 5.006575900013559,
+      "frames": 107,
+      "measured_fps": 21.37189211487041,
+      "frame_interval_ms": {
+        "mean": 46.74610943381921,
+        "p50": 46.82509999838658,
+        "p95": 48.892300022998825,
+        "max": 53.220100002363324
+      },
+      "read_ms": {
+        "mean": 46.77191962570683,
+        "p50": 46.811799984425306,
+        "p95": 49.18049997650087,
+        "max": 53.20719999144785
+      },
+      "actual": {
+        "width": 640.0,
+        "height": 480.0,
+        "fps": 30.00003000003,
+        "buffer_size": -1.0,
+        "fourcc": -466162819
+      },
+      "sample_shapes": [
+        [
+          480,
+          640,
+          3
+        ]
+      ],
+      "cpu_snapshot_before": {
+        "user": 3.4,
+        "system": 2.2,
+        "idle": 94.3,
+        "interrupt": 0.0,
+        "dpc": 0.0
+      },
+      "cpu_snapshot_after": {
+        "user": 2.5,
+        "system": 2.0,
+        "idle": 95.1,
+        "interrupt": 0.2,
+        "dpc": 0.2
+      }
+    },
+    {
+      "device": "0",
+      "backend": "dshow",
+      "opened": true,
+      "elapsed_s": 5.004072100011399,
+      "frames": 107,
+      "measured_fps": 21.382585594591305,
+      "frame_interval_ms": {
+        "mean": 46.76857735837572,
+        "p50": 46.66759999236092,
+        "p95": 49.92119999951683,
+        "max": 55.919499980518594
+      },
+      "read_ms": {
+        "mean": 46.74120654219274,
+        "p50": 46.64670000784099,
+        "p95": 49.911699985386804,
+        "max": 55.90839998330921
+      },
+      "actual": {
+        "width": 640.0,
+        "height": 480.0,
+        "fps": 30.00003000003,
+        "buffer_size": -1.0,
+        "fourcc": -466162819
+      },
+      "sample_shapes": [
+        [
+          480,
+          640,
+          3
+        ]
+      ],
+      "cpu_snapshot_before": {
+        "user": 3.4,
+        "system": 3.4,
+        "idle": 92.7,
+        "interrupt": 0.4,
+        "dpc": 0.1
+      },
+      "cpu_snapshot_after": {
+        "user": 2.3,
+        "system": 2.1,
+        "idle": 95.0,
+        "interrupt": 0.5,
+        "dpc": 0.1
+      }
+    },
+    {
+      "device": "0",
+      "backend": "msmf",
+      "opened": false,
+      "error": "open failed"
+    }
+  ]
+}
