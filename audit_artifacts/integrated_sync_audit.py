@@ -70,17 +70,17 @@ def handler_for(state: MockState):
             with state.lock:
                 state.advance(time.monotonic())
                 state.gets += 1
-                game_display = max(0, math.ceil(600.0 - state.game))
-                shot_display = max(0, math.ceil(24.0 - state.shot))
                 body = [
                     {
                         "subCompositionName": "Content",
                         "payload": {
                             "GameState": f"q{state.period}",
                             "ClockSource": "clock",
-                            "MatchTimeMinutes": game_display // 60,
-                            "MatchTimeSeconds": game_display % 60,
-                            "ShotTimeSeconds": shot_display,
+                            # Reset targets are independent of the current reading.
+                            "MatchTimeMinutes": 10,
+                            "MatchTimeSeconds": 0,
+                            "QuarterDuration": 600,
+                            "ShotTimeSeconds": 24,
                             "MatchTime": {
                                 "UTC": int(time.time() * 1000),
                                 "isRunning": state.running,
@@ -101,6 +101,8 @@ def handler_for(state: MockState):
             n = int(self.headers.get("Content-Length", 0))
             patch = json.loads(self.rfile.read(n) or b"{}")
             with state.lock:
+                # Keep the other clock advancing even when only one is patched.
+                state.advance(time.monotonic())
                 state.patches += 1
                 for item in patch if isinstance(patch, list) else []:
                     payload = item.get("payload", {})
@@ -114,7 +116,6 @@ def handler_for(state: MockState):
                         state.shot_running = bool(motion.get("isRunning", False))
                     if "GameState" in payload:
                         state.period = int(str(payload["GameState"]).removeprefix("q"))
-                state.updated_at = time.monotonic()
             self.reply({"result": "ok", "patch": patch})
 
         def do_PUT(self):
@@ -194,35 +195,46 @@ def run(rate, direct, period_seconds=600.0):
     was_lost = False
     recoveries = []
     drift = []
+    shot_drift = []
+    injected = []
+    started = time.monotonic()
     for period in range(1, 5):
         source_main, source_shot = 600.0, 24.0
+        period_started = previous_tick = time.monotonic()
+        injected_this_period = False
         for i in range(int(period_seconds * rate)):
-            signal_lost = period == 2 and 5 <= (i / rate) < 9
+            captured = time.monotonic()
+            elapsed = captured - period_started
+            delta = captured - previous_tick
+            previous_tick = captured
+            signal_lost = period == 2 and 5 <= elapsed < 9
+            source_running = elapsed >= 2 and not 10 <= elapsed < 12
             transition = i == 0
             if transition:
                 phase = "transition"
                 recovery_at = None
                 was_lost = False
-                with state.lock:
-                    # The independent UNO clock starts the new period; the
-                    # production SetPeriod command must then converge to it.
-                    state.period = period
-                    state.game = 0.0
-                    state.shot = 0.0
-                    state.running = state.shot_running = False
-                    state.updated_at = time.monotonic()
+                # Only production commands may change the remote period.
             elif signal_lost:
                 phase = "loss"
-            elif recovery_at is not None and i / rate - recovery_at < 2:
+            elif recovery_at is not None and elapsed - recovery_at < 2:
                 phase = "recovery"
             else:
                 phase = "normal"
-            if not signal_lost:
-                source_main = max(0.0, source_main - 1 / rate)
-                source_shot = max(0.0, source_shot - 1 / rate)
-            if i and i % int(12 * rate) == 0:
-                source_shot = 14.0 if (i // int(12 * rate)) % 2 else 24.0
-            now = i / rate
+            # Physical clocks keep moving when the OCR signal disappears.
+            if source_running:
+                source_main = max(0.0, source_main - delta)
+                source_shot = max(0.0, source_shot - delta)
+            if i and i % max(1, int(12 * rate)) == 0:
+                source_shot = 14.0 if period % 2 else 24.0
+            if not injected_this_period and elapsed >= 6 and period != 2:
+                offset = {1: 1.0, 3: 2.0, 4: 5.0}[period]
+                with state.lock:
+                    state.advance(captured)
+                    state.game = min(600.0, state.game + offset)
+                injected.append({"period": period, "offset_s": offset})
+                injected_this_period = True
+            now = elapsed
             if signal_lost:
                 was_lost = True
                 recovery_at = None
@@ -230,7 +242,7 @@ def run(rate, direct, period_seconds=600.0):
                 recovery_at = now
                 was_lost = False
             api_state.period = period
-            api_state.clock_running = not signal_lost
+            api_state.clock_running = source_running
             readings = (
                 [
                     SimpleNamespace(
@@ -238,11 +250,18 @@ def run(rate, direct, period_seconds=600.0):
                     ),
                     SimpleNamespace(
                         name="Clock",
-                        result=f"{int(source_main) // 60}:{int(source_main) % 60:02d}",
+                        result=(
+                            f"{math.ceil(source_main) // 60}:"
+                            f"{math.ceil(source_main) % 60:02d}"
+                        ),
                         result_state=good,
+                        capture_at=captured,
                     ),
                     SimpleNamespace(
-                        name="Shot", result=str(int(source_shot)), result_state=good
+                        name="Shot",
+                        result=str(math.ceil(source_shot)),
+                        result_state=good,
+                        capture_at=captured,
                     ),
                 ]
                 if not signal_lost
@@ -253,7 +272,15 @@ def run(rate, direct, period_seconds=600.0):
             with state.lock:
                 state.advance(time.monotonic())
                 server_remaining = 600.0 - state.game
-            value = abs(server_remaining - source_main)
+                server_shot = 24.0 - state.shot
+                remote_period = state.period
+            # Compare at the same instant, not a pre-HTTP physical sample.
+            age = time.monotonic() - captured if source_running else 0.0
+            if remote_period != period:
+                time.sleep(max(0.0, period_started + (i + 1) / rate - time.monotonic()))
+                continue
+            value = abs(server_remaining - max(0.0, source_main - age))
+            shot_drift.append(abs(server_shot - max(0.0, source_shot - age)))
             drift.append(value)
             phase_values[phase].append(value)
             if (
@@ -263,7 +290,7 @@ def run(rate, direct, period_seconds=600.0):
                 and value < 0.5
             ):
                 recoveries.append(now - recovery_at)
-            time.sleep(1 / rate)
+            time.sleep(max(0.0, period_started + (i + 1) / rate - time.monotonic()))
         # Ensure period boundary command is processed before next period.
         api._worker.wait_idle(5)
     api._worker.wait_idle(20)
@@ -271,6 +298,9 @@ def run(rate, direct, period_seconds=600.0):
         "ocr_rate": rate,
         "direct_clock": direct,
         "divergence_all": stats(drift),
+        "shot_divergence_all": stats(shot_drift),
+        "injected_offsets": injected,
+        "wall_seconds": time.monotonic() - started,
         "divergence_by_phase": {
             key: stats(value) for key, value in phase_values.items()
         },
@@ -280,11 +310,15 @@ def run(rate, direct, period_seconds=600.0):
             "gets": state.gets,
             "patches": state.patches,
             "total": state.puts + state.gets + state.patches,
-            "per_virtual_minute": (state.puts + state.gets + state.patches) / 40,
+            "per_wall_minute": (
+                (state.puts + state.gets + state.patches)
+                * 60
+                / max(0.001, time.monotonic() - started)
+            ),
         },
         "http_handler_ms": stats(state.latencies_ms),
         "queue_idle": api._worker.wait_idle(5),
-        "scope": "real BasketballSync + UNOAPI queue + localhost HTTP mock; independent virtual clocks",
+        "scope": "real UNOAPI queue + localhost HTTP mock; independent real-time clocks",
     }
     api.close()
     server.shutdown()
