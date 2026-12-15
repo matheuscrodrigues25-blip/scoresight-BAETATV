@@ -1,6 +1,7 @@
 """The capture thread (src/camera_thread.py): detection cadence, preview,
 frame transforms, capture settings and teardown."""
 
+import json
 import os
 import time
 import threading
@@ -1142,3 +1143,14 @@ def test_native_camera_pacing_limits_nonblocking_driver(make_thread, monkeypatch
     thread._iteration_start = thread._clock()
     thread.sleep_fps_target(live_frame=True)
     assert sleeps == pytest.approx([1 / 120])
+
+
+def test_capture_metrics_export_is_bounded(make_thread, tmp_path):
+    thread = make_thread()
+    for _ in range(700):
+        thread.capture_timing["read_ms"].append(1.0)
+    path = tmp_path / "capture.json"
+    assert thread.export_capture_metrics(path) == str(path)
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    assert len(payload["samples"]["read_ms"]) == 600
+    assert payload["samples"]["preview_ms"] == []

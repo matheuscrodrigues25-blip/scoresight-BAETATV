@@ -74,6 +74,26 @@ adaptativa baseada em cadência já estabelecida, com testes de interrupções
 isoladas e consecutivas; nenhuma alteração não comprovada foi enviada nesta
 rodada.
 
+## Exportação operacional de captura
+
+Na branch `audit/start-stop-latency-84be490`, `TimerThread` exporta métricas
+JSON quando `SCORESIGHT_CAPTURE_METRICS` aponta para um arquivo, a cada ~5 s e
+novamente ao encerrar. As séries são limitadas às últimas 600 amostras e
+incluem `read_ms`, `read_lock_wait_ms`, `process_ms`, `ocr_age_ms`,
+`preview_ms` e `sleep_ms`. A espera do mutex vem do
+`OpenCVVideoCaptureWithSettings`, não de um atributo duplicado no thread.
+
+Exemplo no PowerShell:
+
+```powershell
+$env:SCORESIGHT_CAPTURE_METRICS = "$pwd\capture-metrics.json"
+$env:SCORESIGHT_NATIVE_CAMERA_PACING = "1"
+.\scoresight.exe
+```
+
+O arquivo pode ser copiado após a execução sem acessar UNO/Tailscale. O novo
+teste de exportação confirma limite de memória e conteúdo do contrato.
+
 ## Instrumentação adicional — branch `audit/start-stop-latency-84be490`
 
 `CameraThread` agora registra, por amostra, tempo de leitura, espera do mutex,
