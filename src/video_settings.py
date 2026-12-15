@@ -88,9 +88,7 @@ class VideoSettingsDialog(QDialog):
         self.cap = None
         self.initial_values = {}
 
-    def init_ui(
-        self, cap: OpenCVVideoCaptureWithSettings | DualPhoneCapture | None
-    ):
+    def init_ui(self, cap: OpenCVVideoCaptureWithSettings | DualPhoneCapture | None):
         # The combined OCR canvas is not a hardware camera. Configure the
         # primary device under its existing lock, not the composite dimensions.
         if isinstance(cap, DualPhoneCapture):
