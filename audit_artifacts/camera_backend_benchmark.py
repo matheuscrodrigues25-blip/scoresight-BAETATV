@@ -28,7 +28,7 @@ def percentile(values, p):
     return sorted(values)[min(len(values) - 1, int(len(values) * p))]
 
 
-def run(device, backend_name, seconds, width, height, fps):
+def run(device, backend_name, seconds, width, height, fps, fourcc=None):
     backend = BACKENDS[backend_name]
     started = time.perf_counter()
     source = int(device) if isinstance(device, str) and device.isdigit() else device
@@ -39,6 +39,8 @@ def run(device, backend_name, seconds, width, height, fps):
         return result
     cap.set(cv2.CAP_PROP_FRAME_WIDTH, width)
     cap.set(cv2.CAP_PROP_FRAME_HEIGHT, height)
+    if fourcc:
+        cap.set(cv2.CAP_PROP_FOURCC, cv2.VideoWriter_fourcc(*fourcc))
     cap.set(cv2.CAP_PROP_FPS, fps)
     # Let the driver settle before timing.
     for _ in range(10):
@@ -138,9 +140,10 @@ def main():
     ap.add_argument("--width", type=int, default=640)
     ap.add_argument("--height", type=int, default=480)
     ap.add_argument("--fps", type=float, default=30)
+    ap.add_argument("--fourcc", default=None, help="e.g. YUY2 or MJPG")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
-    rows = [run(args.device, name, args.seconds, args.width, args.height, args.fps)
+    rows = [run(args.device, name, args.seconds, args.width, args.height, args.fps, args.fourcc)
             for name in BACKENDS]
     payload = {"opencv": cv2.__version__, "requested": vars(args) | {"out": str(args.out)}, "runs": rows}
     args.out.parent.mkdir(parents=True, exist_ok=True)
