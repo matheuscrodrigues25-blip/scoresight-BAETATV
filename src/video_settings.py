@@ -3,6 +3,7 @@ import platform
 
 from PySide6.QtWidgets import QDialog
 from camera_thread import OpenCVVideoCaptureWithSettings
+from dual_phone_capture import DualPhoneCapture
 from ui_video_settings import Ui_Dialog as Ui_VideoSettingsDialog
 from storage import store_data
 
@@ -87,7 +88,13 @@ class VideoSettingsDialog(QDialog):
         self.cap = None
         self.initial_values = {}
 
-    def init_ui(self, cap: OpenCVVideoCaptureWithSettings | None):
+    def init_ui(
+        self, cap: OpenCVVideoCaptureWithSettings | DualPhoneCapture | None
+    ):
+        # The combined OCR canvas is not a hardware camera. Configure the
+        # primary device under its existing lock, not the composite dimensions.
+        if isinstance(cap, DualPhoneCapture):
+            cap = cap.primary
         self.cap = cap
         self.initial_values = {}
         if cap is None:
