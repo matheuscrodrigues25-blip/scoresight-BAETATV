@@ -13,7 +13,7 @@ import statistics
 import sys
 import threading
 import time
-from collections import defaultdict
+from collections import defaultdict, deque
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -45,6 +45,17 @@ class MockState:
         self.lock = threading.Lock()
         self.updated_at = time.monotonic()
         self.source_snapshot = None
+        self.http_events = []
+
+    def record_http(self, method, command=None):
+        self.http_events.append(
+            {
+                "at": time.monotonic(),
+                "method": method,
+                "command": command,
+                "period": self.period,
+            }
+        )
 
     def advance(self, now):
         elapsed = max(0.0, now - self.updated_at)
@@ -73,6 +84,7 @@ def handler_for(state: MockState):
             with state.lock:
                 state.advance(time.monotonic())
                 state.gets += 1
+                state.record_http("GET")
                 body = [
                     {
                         "subCompositionName": "Content",
@@ -116,6 +128,7 @@ def handler_for(state: MockState):
                         "shot_remaining": max(0.0, source["shot"] - age),
                     }
                 state.patches += 1
+                state.record_http("PATCH")
                 before = {
                     "period": state.period,
                     "game_elapsed": state.game,
@@ -186,6 +199,7 @@ def handler_for(state: MockState):
                 state.advance(time.monotonic())
                 state.puts += 1
                 command = payload.get("command")
+                state.record_http("PUT", command)
                 value = payload.get("value")
                 if command == "SetPeriod":
                     state.period = int(str(value).removeprefix("q"))
@@ -224,6 +238,18 @@ def stats(values):
     }
 
 
+def peak_window(events, seconds=60.0):
+    window = deque()
+    peak = 0
+    for event in events:
+        now = event["at"]
+        while window and now - window[0] >= seconds:
+            window.popleft()
+        window.append(now)
+        peak = max(peak, len(window))
+    return peak
+
+
 def run(rate, direct, period_seconds=600.0, shot_offset=0.0):
     state = MockState()
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler_for(state))
@@ -260,6 +286,9 @@ def run(rate, direct, period_seconds=600.0, shot_offset=0.0):
     drift = []
     shot_drift = []
     injected = []
+    clock_samples = []
+    recovery_streaks = {}
+    excluded_period_samples = 0
     started = time.monotonic()
     for period in range(1, 5):
         source_main, source_shot = 600.0, 24.0
@@ -323,6 +352,7 @@ def run(rate, direct, period_seconds=600.0, shot_offset=0.0):
                     "shot_first_within_1_s": None,
                 }
                 recovery_episodes.append(recovery_episode)
+                recovery_streaks = {}
             api_state.period = period
             api_state.clock_running = source_running
             readings = (
@@ -364,14 +394,34 @@ def run(rate, direct, period_seconds=600.0, shot_offset=0.0):
                 server_remaining = 600.0 - state.game
                 server_shot = 24.0 - state.shot
                 remote_period = state.period
+                remote_running = state.running
+                remote_shot_running = state.shot_running
             # Compare at the same instant, not a pre-HTTP physical sample.
             age = time.monotonic() - captured if source_running else 0.0
             if remote_period != period:
+                excluded_period_samples += 1
+                recovery_streaks.clear()
                 time.sleep(max(0.0, period_started + (i + 1) / rate - time.monotonic()))
                 continue
             value = abs(server_remaining - max(0.0, source_main - age))
             shot_error = abs(server_shot - max(0.0, source_shot - age))
             shot_drift.append(shot_error)
+            clock_samples.append(
+                {
+                    "at": captured - started,
+                    "period": period,
+                    "phase": phase,
+                    "source_running": source_running,
+                    "remote_running": remote_running,
+                    "remote_shot_running": remote_shot_running,
+                    "main_remaining": source_main,
+                    "remote_main_remaining": server_remaining,
+                    "shot_remaining": source_shot,
+                    "remote_shot_remaining": server_shot,
+                    "main_error_s": value,
+                    "shot_error_s": shot_error,
+                }
+            )
             # The first two seconds remain a phase label, not a deadline.
             # Track recovery through the rest of the period, including slow polls.
             if recovery_episode is not None and not signal_lost:
@@ -382,6 +432,19 @@ def run(rate, direct, period_seconds=600.0, shot_offset=0.0):
                         key = f"{clock}_first_within_{suffix}_s"
                         if error <= threshold and recovery_episode[key] is None:
                             recovery_episode[key] = since_return
+                        sustained_key = f"{clock}_first_sustained_3s_within_{suffix}_s"
+                        recovery_episode.setdefault(sustained_key, None)
+                        if error > threshold:
+                            recovery_streaks.pop(key, None)
+                        else:
+                            streak_start = recovery_streaks.setdefault(key, elapsed)
+                            if (
+                                elapsed - streak_start >= 3
+                                and recovery_episode[sustained_key] is None
+                            ):
+                                recovery_episode[sustained_key] = (
+                                    streak_start - recovery_episode["signal_return_s"]
+                                )
             drift.append(value)
             phase_values[phase].append(value)
             if (
@@ -395,6 +458,8 @@ def run(rate, direct, period_seconds=600.0, shot_offset=0.0):
         # Ensure period boundary command is processed before next period.
         api._worker.wait_idle(5)
     api._worker.wait_idle(20)
+    # HTTP arrivals are not worker enqueue times; keep the distinction explicit.
+    events = sorted(state.http_events, key=lambda item: item["at"])
     result = {
         "ocr_rate": rate,
         "direct_clock": direct,
@@ -407,11 +472,17 @@ def run(rate, direct, period_seconds=600.0, shot_offset=0.0):
         },
         "recovery_seconds": stats(recoveries),
         "recovery_episodes": recovery_episodes,
+        "excluded_period_samples": excluded_period_samples,
+        "clock_samples": clock_samples,
+        "http_arrival_events": [
+            dict(event, at=event["at"] - started) for event in events
+        ],
         "api": {
             "puts": state.puts,
             "gets": state.gets,
             "patches": state.patches,
             "total": state.puts + state.gets + state.patches,
+            "max_rolling_60s": peak_window(events),
             "per_wall_minute": (
                 (state.puts + state.gets + state.patches)
                 * 60
