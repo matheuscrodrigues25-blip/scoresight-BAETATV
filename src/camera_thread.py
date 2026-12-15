@@ -726,7 +726,9 @@ class TimerThread(QThread):
             # imported when first used: it starts the phone's HTTPS server
             from phone_camera import PhoneCapture
 
-            return PhoneCapture(interval_ms=lambda: self.update_frame_interval)
+            # Phone capture has its own transport cadence; OCR cadence must not
+            # throttle the secondary camera.
+            return PhoneCapture()
         if camera_type == CameraInfo.CameraType.URL:
             url = str(self.camera_info.id).strip()
             ensure_ffmpeg_capture_options()
@@ -822,6 +824,7 @@ class TimerThread(QThread):
             "resolution": self.frame_size,
             "format": getattr(self.video_capture, "fourcc", None),
             "native_camera_pacing": self.native_camera_pacing,
+            "phone": self._phone_capture_metrics(),
             "samples": self._capture_timing_snapshot(),
             "exported_at": time.time(),
         }
@@ -850,6 +853,18 @@ class TimerThread(QThread):
             return None
         try:
             return getter()
+        except Exception:
+            return None
+
+    def _phone_capture_metrics(self):
+        capture = self.video_capture
+        metrics = getattr(capture, "metrics", None)
+        if metrics is None:
+            metrics = getattr(getattr(capture, "primary", None), "metrics", None)
+        if metrics is None:
+            return None
+        try:
+            return metrics()
         except Exception:
             return None
 

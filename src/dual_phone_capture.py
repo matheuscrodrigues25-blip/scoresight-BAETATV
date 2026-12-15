@@ -95,3 +95,7 @@ class DualPhoneCapture(BaseVideoCapture):
         if propId == cv2.CAP_PROP_FRAME_HEIGHT:
             return float(PANEL_HEIGHT)
         return self.primary.get(propId)
+
+    def metrics(self):
+        metrics = getattr(self.primary, "metrics", None)
+        return metrics() if metrics is not None else None

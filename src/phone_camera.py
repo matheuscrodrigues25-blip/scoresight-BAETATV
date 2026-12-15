@@ -67,6 +67,10 @@ READ_WAIT_S = 0.5
 MIN_INTERVAL_MS = 100
 MAX_INTERVAL_MS = 1000
 DEFAULT_INTERVAL_MS = 200
+PHONE_DEFAULT_INTERVAL_MS = 1000 / 15
+PHONE_DEFAULT_WIDTH = 1280
+PHONE_DEFAULT_HEIGHT = 720
+PHONE_DEFAULT_JPEG_QUALITY = 70
 
 # the waiting picture's size
 PLACEHOLDER_SIZE = (1280, 720)
@@ -208,6 +212,7 @@ class PhoneFeed:
         self._jpeg: bytes | None = None
         self._received_at: float | None = None
         self._session: str | None = None
+        self._received_times: deque[float] = deque(maxlen=120)
         # the sessions another page took over from (they are told to stop)
         self._replaced: deque[str] = deque(maxlen=32)
         # the time between frames the phone is asked for, in ms
@@ -231,6 +236,7 @@ class PhoneFeed:
             self._seq += 1
             self._jpeg = jpeg
             self._received_at = self._clock()
+            self._received_times.append(self._received_at)
             self._cond.notify_all()
             return True
 
@@ -270,6 +276,18 @@ class PhoneFeed:
         except Exception:
             interval = DEFAULT_INTERVAL_MS
         return int(min(MAX_INTERVAL_MS, max(MIN_INTERVAL_MS, interval)))
+
+    def metrics(self):
+        with self._cond:
+            now = self._clock()
+            recent = [t for t in self._received_times if now - t <= 10]
+            fps = (len(recent) / 10) if recent else 0.0
+            age_ms = (
+                max(0.0, (now - self._received_at) * 1000)
+                if self._received_at is not None
+                else None
+            )
+            return {"received_fps": fps, "last_frame_age_ms": age_ms}
 
 
 feed = PhoneFeed()
@@ -594,7 +612,7 @@ class PhoneCapture(BaseVideoCapture):
     ):
         super().__init__("phone")
         self.port = start_server(port, directory)
-        feed.interval_provider = interval_ms
+        feed.interval_provider = interval_ms or (lambda: PHONE_DEFAULT_INTERVAL_MS)
         self.showing_placeholder = False
         self._seq = 0
         self._frame: np.ndarray | None = None
@@ -649,6 +667,15 @@ class PhoneCapture(BaseVideoCapture):
         if propId == cv2.CAP_PROP_FRAME_HEIGHT and self._frame is not None:
             return float(self._frame.shape[0])
         return 0.0
+
+    def metrics(self):
+        metrics = feed.metrics()
+        metrics["decoded_resolution"] = (
+            [int(v) for v in self._frame.shape[:2][::-1]]
+            if self._frame is not None
+            else None
+        )
+        return metrics
 
 
 def self_test(directory: Path) -> str:
