@@ -1,0 +1,18 @@
+{
+  "transport": "real requests.Session via UNOAPI",
+  "put_calls": 8,
+  "http_calls": 33,
+  "retry_events": 3,
+  "get_status": 200,
+  "patch_status": 200,
+  "duration_change_status": 409,
+  "period_duration": 600,
+  "direct_clock_path": true,
+  "control_gets": 15,
+  "control_patches": 7,
+  "redundant_patch_avoided": true,
+  "persistent_readback_verified": true,
+  "repeated_correction_rounds": 7,
+  "stale_and_conflicting_samples_rejected": true,
+  "no_real_uno_api": true
+}

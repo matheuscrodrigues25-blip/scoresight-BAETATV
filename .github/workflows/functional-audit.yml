@@ -1,0 +1,35 @@
+name: ScoreSight functional audit
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * 1'
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v7
+        with:
+          version: '0.13.9'
+      - run: uv python install 3.13
+      - run: uv venv --python 3.13 .venv
+      - run: uv pip install --python .venv/bin/python -r requirements-dev.txt
+      - name: Fetch and verify official PP-OCR models
+        run: .venv/bin/python scripts/fetch_models.py
+      - name: Baseline unit and integration tests
+        run: QT_QPA_PLATFORM=offscreen .venv/bin/pytest -q
+      - name: Generate basketball fixture
+        run: .venv/bin/python audit_artifacts/basketball_simulator.py --out audit_artifacts/basketball_game
+      - name: Run OCR and UNO mock audit
+        run: .venv/bin/python audit_artifacts/run_functional_audit.py --fixture audit_artifacts/basketball_game --out audit_artifacts/functional
+      - name: Run official application E2E
+        run: QT_QPA_PLATFORM=offscreen .venv/bin/python scripts/ci/e2e_test.py --engine tesseract --json audit_artifacts/functional/e2e-tesseract.json --work-dir audit_artifacts/functional/e2e-work -- .venv/bin/python src/main.py
+      - name: Publish audit artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: scoresight-functional-audit
+          path: audit_artifacts/

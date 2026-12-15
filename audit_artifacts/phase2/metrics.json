@@ -1,0 +1,47 @@
+{
+  "base": {
+    "feature_branch_commit": "6b459158375927ef5d74ecd9c07435e8344c1c64",
+    "audit_commit_reapplied": "762159ea3c633046943a18cafd06be90b8d07a4d",
+    "audit_branch": "audit/functional-phase2-uno-smart-sync"
+  },
+  "tests": {
+    "targeted_passed": 114,
+    "full_passed": 2221,
+    "full_skipped": 50,
+    "full_failed": 1,
+    "flaky_test": "tests/test_outputs_api_options.py::test_tricaster_datalink_preset",
+    "flaky_repeat": "passed"
+  },
+  "ppocr": {
+    "status": "blocked",
+    "official_fetch": "Tunnel connection failed: 403 Forbidden",
+    "sha256_verification": "not reached"
+  },
+  "ocr_tesseract_fixture": {
+    "samples": 195,
+    "exact": 82,
+    "incorrect": 113,
+    "empty": 0,
+    "accuracy": 0.4205128205128205,
+    "incorrect_by_cause": {
+      "clock_separator_or_format": 65,
+      "length_dropout_or_other": 34,
+      "digit_substitution": 14,
+      "one_pipe_confusion_observed": 0
+    }
+  },
+  "uno_mock": {
+    "real_api_used": false,
+    "effective_calls_observed": "4-6",
+    "mean_interval_ms": 600.4319,
+    "max_interval_ms": 602.2744,
+    "http_500_observed": true
+  },
+  "runner_resources": {
+    "wall_seconds": 5.178,
+    "cpu_user_seconds": 2.525,
+    "cpu_system_seconds": 0.616,
+    "ram": "not measured",
+    "p50_p95_p99_latency": "not measured"
+  }
+}

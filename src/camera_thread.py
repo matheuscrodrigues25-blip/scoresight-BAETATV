@@ -558,6 +558,12 @@ class TimerThread(QThread):
         # monotonic clock (seconds); replaceable in tests
         self._clock = time.monotonic
         self.frame_interval = 30
+        # Opt-in for physical cameras whose driver already paces frame reads.
+        # Preserve legacy pacing for files, streams, failures and rollback.
+        self.native_camera_pacing = (
+            os.environ.get("SCORESIGHT_NATIVE_CAMERA_PACING") == "1"
+            and self.camera_info.type == CameraInfo.CameraType.OPENCV
+        )
         self.update_frame_interval = cadence_to_interval_ms(
             fetch_data(SETTINGS_FILE, "detection_cadence", DEFAULT_DETECTION_CADENCE)
         )
@@ -714,6 +720,21 @@ class TimerThread(QThread):
     def connect_video_capture(self) -> bool:
         try:
             self.video_capture = self._create_video_capture()
+            if (
+                os.environ.get("SCORESIGHT_DUAL_PHONE") == "1"
+                and self.camera_info.type != CameraInfo.CameraType.PHONE
+                and self.video_capture.isOpened()
+            ):
+                from dual_phone_capture import DualPhoneCapture
+                from phone_camera import feed, start_server
+
+                try:
+                    start_server()
+                except Exception:
+                    self.video_capture.release()
+                    raise
+                feed.interval_provider = lambda: self.update_frame_interval
+                self.video_capture = DualPhoneCapture(self.video_capture, feed)
         except Exception:
             logger.exception("Error: unable to open the video source")
             self.video_capture = None
@@ -862,7 +883,7 @@ class TimerThread(QThread):
             self.process_frame(frame_rgb)
         except Exception as e:
             self._report_processing_error(e)
-        self.sleep_fps_target()
+        self.sleep_fps_target(live_frame=True)
 
     def _report_processing_error(self, error):
         # Called from an except block. Keeps the thread (and the capture) alive;
@@ -1126,11 +1147,27 @@ class TimerThread(QThread):
         results = []
         for target, result in zip(targets, texts):
             text, state = self._published_reading(target, result)
-            results.append(
-                TextDetectionTargetWithResult(
-                    target, text, state, result.rect, result.extra
-                )
+            extras = result.extra
+            # Similar-image skips repeat the last accepted observation, not
+            # the lagging display smoother's output.
+            if state in (ResultState.Success, ResultState.SameNoChange) and text:
+                if extras and "unsmoothed_text" in extras:
+                    target.last_unsmoothed_text = extras["unsmoothed_text"]
+                elif (
+                    result.unchanged_image
+                    and getattr(target, "last_unsmoothed_text", None) is not None
+                ):
+                    extras = dict(extras or {})
+                    extras["unsmoothed_text"] = target.last_unsmoothed_text
+                elif not result.unchanged_image:
+                    target.last_unsmoothed_text = None
+            else:
+                target.last_unsmoothed_text = None
+            reading = TextDetectionTargetWithResult(
+                target, text, state, result.rect, extras
             )
+            reading.capture_at = frame_time
+            results.append(reading)
 
         # The GUI thread edits the results (template fields) once they are
         # emitted, so the training data is snapshotted first.
@@ -1199,13 +1236,20 @@ class TimerThread(QThread):
             )
         return frame_rgb
 
-    def sleep_fps_target(self):
-        # cap the loop at about 1000 / frame_interval iterations per second
+    def sleep_fps_target(self, *, live_frame=False):
         if self._iteration_start is None:
             return
+        # A hardware camera normally blocks until its next frame. Avoid
+        # adding a 30 ms polling interval on top of that driver pacing.
+        # Keep a 120 Hz ceiling for unexpectedly nonblocking drivers.
+        interval = (
+            min(self.frame_interval, 1000.0 / 120)
+            if live_frame and self.native_camera_pacing
+            else self.frame_interval
+        )
         time_diff_ms = (self._clock() - self._iteration_start) * 1000.0
-        if time_diff_ms < self.frame_interval:
-            time.sleep((self.frame_interval - time_diff_ms) / 1000.0)
+        if time_diff_ms < interval:
+            time.sleep((interval - time_diff_ms) / 1000.0)
 
     def toggleStabilization(self, state):
         self.stabilizationEnabled = state

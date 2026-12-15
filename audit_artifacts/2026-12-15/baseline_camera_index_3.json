@@ -1,0 +1,31 @@
+{
+  "opencv": "4.11.0",
+  "requested": {
+    "device": "3",
+    "seconds": 5.0,
+    "width": 640,
+    "height": 480,
+    "fps": 30,
+    "out": "audit_artifacts\\2026-12-15\\baseline_camera_index_3.json"
+  },
+  "runs": [
+    {
+      "device": "3",
+      "backend": "any",
+      "opened": false,
+      "error": "open failed"
+    },
+    {
+      "device": "3",
+      "backend": "dshow",
+      "opened": false,
+      "error": "open failed"
+    },
+    {
+      "device": "3",
+      "backend": "msmf",
+      "opened": false,
+      "error": "open failed"
+    }
+  ]
+}
