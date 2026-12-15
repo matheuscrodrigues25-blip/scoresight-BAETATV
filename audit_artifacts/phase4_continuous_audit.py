@@ -187,9 +187,7 @@ def run(out: Path) -> dict:
         )
         for command in produced:
             uno.apply(command)
-            commands.append(
-                {"virtual_time": now, "period": period, **asdict(command)}
-            )
+            commands.append({"virtual_time": now, "period": period, **asdict(command)})
         latencies.append((time.perf_counter() - sample_started) * 1000)
         game_error, shot_error = clock_errors(uno, main, shot)
         game_drift.append(game_error)

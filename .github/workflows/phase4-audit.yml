@@ -27,6 +27,8 @@ jobs:
         run: .venv/bin/python scripts/fetch_models.py
       - name: Continuous four-period UNO mock audit
         run: .venv/bin/python audit_artifacts/phase4_continuous_audit.py --out audit_artifacts/phase4
+      - name: Stateful UNO transport and direct PATCH smoke
+        run: .venv/bin/python audit_artifacts/phase4_transport_smoke.py > audit_artifacts/phase4/transport-smoke.json
       - name: Real ScoreSight PP-OCR E2E smoke
         continue-on-error: true
         run: >-
