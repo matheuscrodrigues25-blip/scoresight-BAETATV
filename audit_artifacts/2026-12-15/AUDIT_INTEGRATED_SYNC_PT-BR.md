@@ -87,6 +87,28 @@ medição PP-OCR RTX válida nesta rodada.
 
 Nenhuma alteração de produto foi aplicada nesta rodada.
 
+## Reexecução em `2e42b09`
+
+O pull foi aplicado por fast-forward até `2e42b09`. O cenário de 60 s por
+configuração (quatro períodos reduzidos de 15 s, total de 60 s), OCR a 9,1/s,
+foi repetido em tempo real coerente.
+
+Sem sincronização direta: média **1,44 s**, P95 **4,09 s**, máximo **4,36 s**.
+Com sincronização direta: média **0,95 s**, P95 **3,25 s**, máximo **3,77 s**.
+O modo direto reduziu a média em aproximadamente 34% e o P95 em 21%, sem
+alterar a duração-base de 600 s do relógio de jogo ou 24 s do shot clock.
+
+Foram introduzidas divergências de 1, 2 e 5 s nos períodos 1, 3 e 4. A perda
+de sinal gerou 36 amostras e a fase de recuperação 18 amostras. O modo direto
+registrou 8 GETs e 2 PATCHes aplicados; os valores persistidos antes/depois
+foram registrados em `patch_events` no JSON. Exemplos: período 3, 9,218 s →
+7,000 s decorridos; período 4, 8,625 s → 4,000 s decorridos. O shot clock não
+foi sobrescrito quando o PATCH alterou apenas o relógio de jogo.
+
+O critério de recuperação efetiva abaixo de 0,5 s ainda teve **zero ocorrências**
+em ambos os modos. Por isso o teste de cinco minutos não foi iniciado: a
+redução de divergência é satisfatória, mas a recuperação completa ainda não é.
+
 ## Revalidação solicitada — 60 s por configuração
 
 O mock foi corrigido novamente: `MatchTime.value` e `ShotTime.value` agora são

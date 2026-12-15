@@ -36,10 +36,12 @@ class MockState:
     patches: int = 0
     failures: int = 0
     latencies_ms: list[float] | None = None
+    patch_events: list[dict] | None = None
     updated_at: float = 0.0
 
     def __post_init__(self):
         self.latencies_ms = []
+        self.patch_events = []
         self.lock = threading.Lock()
         self.updated_at = time.monotonic()
 
@@ -104,6 +106,13 @@ def handler_for(state: MockState):
                 # Keep the other clock advancing even when only one is patched.
                 state.advance(time.monotonic())
                 state.patches += 1
+                before = {
+                    "period": state.period,
+                    "game_elapsed": state.game,
+                    "shot_elapsed": state.shot,
+                    "game_running": state.running,
+                    "shot_running": state.shot_running,
+                }
                 for item in patch if isinstance(patch, list) else []:
                     payload = item.get("payload", {})
                     if "MatchTime" in payload:
@@ -116,6 +125,19 @@ def handler_for(state: MockState):
                         state.shot_running = bool(motion.get("isRunning", False))
                     if "GameState" in payload:
                         state.period = int(str(payload["GameState"]).removeprefix("q"))
+                state.patch_events.append(
+                    {
+                        "before": before,
+                        "after": {
+                            "period": state.period,
+                            "game_elapsed": state.game,
+                            "shot_elapsed": state.shot,
+                            "game_running": state.running,
+                            "shot_running": state.shot_running,
+                        },
+                        "payload": patch,
+                    }
+                )
             self.reply({"result": "ok", "patch": patch})
 
         def do_PUT(self):
@@ -317,6 +339,7 @@ def run(rate, direct, period_seconds=600.0):
             ),
         },
         "http_handler_ms": stats(state.latencies_ms),
+        "patch_events": state.patch_events,
         "queue_idle": api._worker.wait_idle(5),
         "scope": "real UNOAPI queue + localhost HTTP mock; independent real-time clocks",
     }
