@@ -64,6 +64,16 @@
   <div class="controls">
     <button id="start">Start</button>
     <select id="camera" hidden aria-label="Camera"></select>
+    <select id="resolution" aria-label="Resolution">
+      <option value="480">480p</option><option value="720" selected>720p</option>
+      <option value="1080">1080p</option>
+    </select>
+    <select id="fps" aria-label="Frames per second">
+      <option>5</option><option>10</option><option selected>15</option><option>20</option><option>30</option>
+    </select>
+    <select id="quality" aria-label="JPEG quality">
+      <option value="50">JPEG 50</option><option selected value="70">JPEG 70</option><option value="85">JPEG 85</option>
+    </select>
   </div>
   <p id="stats"></p>
 </div>
@@ -71,8 +81,8 @@
 "use strict";
 // Sends the camera to ScoreSight: a JPEG frame at a time (POST /camera/frame),
 // as often as ScoreSight asks (its detection cadence), one frame in flight.
-const MAX_SIDE = 1920;  // frames are scaled down to this many pixels at most
-const QUALITY = 0.85;   // JPEG quality
+const MAX_SIDE = 1920;
+const QUALITY = 0.70;
 
 const key = new URLSearchParams(location.search).get("k") || "";
 const session = (crypto.randomUUID && crypto.randomUUID()) ||
@@ -81,6 +91,9 @@ const session = (crypto.randomUUID && crypto.randomUUID()) ||
 const video = document.getElementById("video");
 const startButton = document.getElementById("start");
 const cameraSelect = document.getElementById("camera");
+const resolutionSelect = document.getElementById("resolution");
+const fpsSelect = document.getElementById("fps");
+const qualitySelect = document.getElementById("quality");
 const stateEl = document.getElementById("state");
 const messageEl = document.getElementById("message");
 const statsEl = document.getElementById("stats");
@@ -125,8 +138,11 @@ async function openCamera(deviceId) {
   const constraints = deviceId
     ? { deviceId: { exact: deviceId } }
     : { facingMode: { ideal: "environment" } };
-  constraints.width = { ideal: 1920 };
-  constraints.height = { ideal: 1080 };
+  const height = Number(resolutionSelect.value);
+  const width = Math.round(height * 16 / 9);
+  constraints.width = { ideal: width };
+  constraints.height = { ideal: height };
+  constraints.frameRate = { ideal: Number(fpsSelect.value), min: 5 };
   stream = await navigator.mediaDevices.getUserMedia({ video: constraints, audio: false });
   video.srcObject = stream;
   await video.play().catch(() => {});
@@ -165,6 +181,14 @@ async function listCameras() {
 cameraSelect.addEventListener("change", () => {
   openCamera(cameraSelect.value).catch((e) => setMessage(cameraError(e), true));
 });
+resolutionSelect.addEventListener("change", () => {
+  if (sending) openCamera(cameraSelect.hidden ? undefined : cameraSelect.value)
+    .catch((e) => setMessage(cameraError(e), true));
+});
+fpsSelect.addEventListener("change", () => {
+  if (sending) openCamera(cameraSelect.hidden ? undefined : cameraSelect.value)
+    .catch((e) => setMessage(cameraError(e), true));
+});
 
 async function requestWakeLock() {
   // keeps the screen on: the browser stops the camera when it turns off
@@ -197,7 +221,9 @@ function grabFrame() {
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(height * scale);
   context.drawImage(video, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", QUALITY));
+  return new Promise((resolve) => canvas.toBlob(
+    resolve, "image/jpeg", Number(qualitySelect.value || QUALITY * 100) / 100
+  ));
 }
 
 function showStats() {
@@ -251,9 +277,10 @@ async function sendLoop() {
       "phone on the same network?", true);
   }
   if (!sending) return;
+  const targetInterval = 1000 / Number(fpsSelect.value || 15);
   const wait = failures
     ? Math.min(5000, 500 * failures)
-    : Math.max(0, intervalMs - (performance.now() - started));
+    : Math.max(0, targetInterval - (performance.now() - started));
   timer = setTimeout(sendLoop, wait);
 }
 

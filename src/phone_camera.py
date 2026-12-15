@@ -27,6 +27,7 @@ import time
 from collections import deque
 from collections.abc import Callable
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import cv2
 import numpy as np
@@ -66,6 +67,10 @@ READ_WAIT_S = 0.5
 MIN_INTERVAL_MS = 100
 MAX_INTERVAL_MS = 1000
 DEFAULT_INTERVAL_MS = 200
+PHONE_DEFAULT_INTERVAL_MS = 1000 / 15
+PHONE_DEFAULT_WIDTH = 1280
+PHONE_DEFAULT_HEIGHT = 720
+PHONE_DEFAULT_JPEG_QUALITY = 70
 
 # the waiting picture's size
 PLACEHOLDER_SIZE = (1280, 720)
@@ -207,6 +212,7 @@ class PhoneFeed:
         self._jpeg: bytes | None = None
         self._received_at: float | None = None
         self._session: str | None = None
+        self._received_times: deque[float] = deque(maxlen=120)
         # the sessions another page took over from (they are told to stop)
         self._replaced: deque[str] = deque(maxlen=32)
         # the time between frames the phone is asked for, in ms
@@ -230,6 +236,7 @@ class PhoneFeed:
             self._seq += 1
             self._jpeg = jpeg
             self._received_at = self._clock()
+            self._received_times.append(self._received_at)
             self._cond.notify_all()
             return True
 
@@ -249,6 +256,11 @@ class PhoneFeed:
         with self._cond:
             return self._received_at is not None
 
+    def snapshot(self):
+        """Latest JPEG and actual receive timestamp; no waiting."""
+        with self._cond:
+            return self._seq, self._jpeg, self._received_at
+
     def wait_for_frame(self, after: int, timeout: float) -> tuple[int, bytes] | None:
         """(sequence number, JPEG) of the latest frame, once there is one newer
         than sequence number after; None after timeout seconds without one."""
@@ -264,6 +276,18 @@ class PhoneFeed:
         except Exception:
             interval = DEFAULT_INTERVAL_MS
         return int(min(MAX_INTERVAL_MS, max(MIN_INTERVAL_MS, interval)))
+
+    def metrics(self):
+        with self._cond:
+            now = self._clock()
+            recent = [t for t in self._received_times if now - t <= 10]
+            fps = (len(recent) / 10) if recent else 0.0
+            age_ms = (
+                max(0.0, (now - self._received_at) * 1000)
+                if self._received_at is not None
+                else None
+            )
+            return {"received_fps": fps, "last_frame_age_ms": age_ms}
 
 
 feed = PhoneFeed()
@@ -424,9 +448,42 @@ def stop_server(timeout: float = 2.0) -> None:
         thread.join(timeout / 2)
 
 
+def tailscale_camera_origin() -> str | None:
+    """Optional private HTTPS origin supplied by the operator.
+
+    Serve terminates trusted TLS and proxies to the existing local HTTPS
+    camera server. Never start a tunnel or expose a public service here.
+    """
+    value = os.environ.get("SCORESIGHT_PHONE_TAILSCALE_URL", "").strip()
+    if not value:
+        return None
+    try:
+        url = urlsplit(value)
+        if (
+            url.scheme != "https"
+            or not url.hostname
+            or not url.hostname.endswith(".ts.net")
+            or url.username is not None
+            or url.password is not None
+            or url.path not in ("", "/")
+            or url.query
+            or url.fragment
+        ):
+            return None
+        # Accessing port validates the parsed value.
+        if url.port is not None and url.port == 0:
+            return None
+        return f"https://{url.netloc}"
+    except ValueError:
+        return None
+
+
 def page_url(port: int, address: str | None = None) -> str:
     """The phone's page, with the access key."""
     if address is None:
+        origin = tailscale_camera_origin()
+        if origin:
+            return f"{origin}{PAGE_PATH}?k={_access_key or ''}"
         addresses = _local_addresses()
         address = addresses[0] if addresses else socket.gethostname()
     return f"https://{address}:{port}{PAGE_PATH}?k={_access_key or ''}"
@@ -555,13 +612,13 @@ class PhoneCapture(BaseVideoCapture):
     ):
         super().__init__("phone")
         self.port = start_server(port, directory)
-        feed.interval_provider = interval_ms
+        feed.interval_provider = interval_ms or (lambda: PHONE_DEFAULT_INTERVAL_MS)
         self.showing_placeholder = False
         self._seq = 0
         self._frame: np.ndarray | None = None
         self._placeholder: tuple[tuple, np.ndarray] | None = None
         self._open = True
-        logger.info("Phone camera: open %s on the phone", self.url())
+        logger.info("Phone camera: scan the QR code for %s", self.url().split("?")[0])
 
     def url(self) -> str:
         return page_url(self.port)
@@ -610,6 +667,15 @@ class PhoneCapture(BaseVideoCapture):
         if propId == cv2.CAP_PROP_FRAME_HEIGHT and self._frame is not None:
             return float(self._frame.shape[0])
         return 0.0
+
+    def metrics(self):
+        metrics = feed.metrics()
+        metrics["decoded_resolution"] = (
+            [int(v) for v in self._frame.shape[:2][::-1]]
+            if self._frame is not None
+            else None
+        )
+        return metrics
 
 
 def self_test(directory: Path) -> str:

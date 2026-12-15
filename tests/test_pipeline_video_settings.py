@@ -147,3 +147,19 @@ def test_every_offered_backend_is_in_this_opencv_build(dialog):
     combo = dialog.ui.comboBox_captureBackend
     for i in range(1, combo.count()):
         assert cv2.videoio_registry.hasBackend(combo.itemData(i))
+
+
+def test_dual_phone_settings_use_primary_device(dialog, stored):
+    from dual_phone_capture import DualPhoneCapture
+
+    primary = FakeDeviceCapture()
+    capture = DualPhoneCapture(primary, None)
+    dialog.init_ui(capture)
+    assert dialog.cap is primary
+    assert dialog.ui.comboBox_resolution.currentText() == "1920x1080"
+    assert dialog.ui.spinBox_fps.value() == 30
+    assert primary.lock_count > 0
+    dialog.ui.spinBox_fps.setValue(60)
+    dialog.save_settings()
+    assert stored == ["fps"]
+    assert fetch_data("scoresight.json", "fps") == 60

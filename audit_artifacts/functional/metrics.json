@@ -1,0 +1,18 @@
+{
+  "ocr": {
+    "samples": 65,
+    "exact": 82,
+    "wrong": 113,
+    "empty": 0,
+    "confusion_1_pipe": 0,
+    "accuracy": 0.4205128205128205
+  },
+  "uno": {
+    "idle": true,
+    "calls": 6,
+    "elapsed_s": 3.0030469760000074,
+    "mean_interval_ms": 599.7967388000006,
+    "max_interval_ms": 600.1235759999872,
+    "failure_path_exercised": false
+  }
+}

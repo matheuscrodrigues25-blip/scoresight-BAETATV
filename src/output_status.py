@@ -1284,6 +1284,8 @@ def uno_status(
     mapping: Mapping[str, str] | None,
     worker: WorkerStatus | None,
     quota=None,
+    *,
+    dry_run=False,
 ) -> DestinationStatus:
     """UNO: on while started (Start sending). The URL is a secret: only its
     host is shown. quota (uno_output.UnoQuota) holds the limits overlays.uno
@@ -1299,6 +1301,14 @@ def uno_status(
                 "OutputStatus",
                 "Click Start sending to drive your overlays.uno overlay.",
             ),
+        )
+    if dry_run:
+        return DestinationStatus(
+            UNO,
+            OK,
+            "Dry run / Teste (0 API calls)",
+            enabled=True,
+            hint="Commands are logged only; UNO is not updated.",
         )
     if not endpoint or UNO_PLACEHOLDER_MARK in endpoint or host is None:
         return DestinationStatus(

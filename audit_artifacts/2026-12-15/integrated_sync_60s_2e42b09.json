@@ -1,0 +1,234 @@
+[
+  {
+    "ocr_rate": 9.1,
+    "direct_clock": false,
+    "divergence_all": {
+      "count": 541,
+      "mean": 1.440598890942271,
+      "median": 1.2030000000086147,
+      "p95": 4.0939999999827705,
+      "p99": 4.35999999998603,
+      "max": 4.35999999998603
+    },
+    "shot_divergence_all": {
+      "count": 541,
+      "mean": 1.149319778189843,
+      "median": 1.2030000000086147,
+      "p95": 2.985000000015134,
+      "p99": 3.076999999990221,
+      "max": 7.265999999974156
+    },
+    "injected_offsets": [
+      {
+        "period": 1,
+        "offset_s": 1.0
+      },
+      {
+        "period": 3,
+        "offset_s": 2.0
+      },
+      {
+        "period": 4,
+        "offset_s": 5.0
+      }
+    ],
+    "wall_seconds": 59.765999999974156,
+    "divergence_by_phase": {
+      "transition": {
+        "count": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "normal": {
+        "count": 486,
+        "mean": 1.3968456790124022,
+        "median": 1.110000000015134,
+        "p95": 4.0939999999827705,
+        "p99": 4.35999999998603,
+        "max": 4.35999999998603
+      },
+      "loss": {
+        "count": 36,
+        "mean": 1.338499999996404,
+        "median": 1.2339999999967404,
+        "p95": 1.9839999999967404,
+        "p99": 2.076999999990221,
+        "max": 2.076999999990221
+      },
+      "recovery": {
+        "count": 18,
+        "mean": 2.906166666659475,
+        "median": 3.076999999990221,
+        "p95": 3.076999999990221,
+        "p99": 3.076999999990221,
+        "max": 3.076999999990221
+      }
+    },
+    "recovery_seconds": {
+      "count": 0
+    },
+    "api": {
+      "puts": 27,
+      "gets": 0,
+      "patches": 0,
+      "total": 27,
+      "per_wall_minute": 27.105712277895467
+    },
+    "http_handler_ms": {
+      "count": 0
+    },
+    "patch_events": [],
+    "queue_idle": true,
+    "scope": "real UNOAPI queue + localhost HTTP mock; independent real-time clocks"
+  },
+  {
+    "ocr_rate": 9.1,
+    "direct_clock": true,
+    "divergence_all": {
+      "count": 541,
+      "mean": 0.9470203327130812,
+      "median": 0.8589999999967404,
+      "p95": 3.2489999999816064,
+      "p99": 3.7660000000032596,
+      "max": 3.7660000000032596
+    },
+    "shot_divergence_all": {
+      "count": 541,
+      "mean": 1.1239279112700062,
+      "median": 1.1089999999967404,
+      "p95": 2.9839999999967404,
+      "p99": 3.00099999998929,
+      "max": 7.26600000000326
+    },
+    "injected_offsets": [
+      {
+        "period": 1,
+        "offset_s": 1.0
+      },
+      {
+        "period": 3,
+        "offset_s": 2.0
+      },
+      {
+        "period": 4,
+        "offset_s": 5.0
+      }
+    ],
+    "wall_seconds": 59.76500000001397,
+    "divergence_by_phase": {
+      "transition": {
+        "count": 1,
+        "mean": 0.0,
+        "median": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0
+      },
+      "normal": {
+        "count": 486,
+        "mean": 0.8586460905303602,
+        "median": 0.7650000000139698,
+        "p95": 3.2489999999816064,
+        "p99": 3.7660000000032596,
+        "max": 3.7660000000032596
+      },
+      "loss": {
+        "count": 36,
+        "mean": 1.232972222223503,
+        "median": 1.125,
+        "p95": 1.8900000000139698,
+        "p99": 2.0,
+        "max": 2.0
+      },
+      "recovery": {
+        "count": 18,
+        "mean": 2.813833333331988,
+        "median": 2.9839999999967404,
+        "p95": 2.9839999999967404,
+        "p99": 2.9839999999967404,
+        "max": 2.9839999999967404
+      }
+    },
+    "recovery_seconds": {
+      "count": 0
+    },
+    "api": {
+      "puts": 27,
+      "gets": 8,
+      "patches": 2,
+      "total": 37,
+      "per_wall_minute": 37.14548648873891
+    },
+    "http_handler_ms": {
+      "count": 8,
+      "mean": 0.7889000044087879,
+      "median": 0.4829500103369355,
+      "p95": 2.5258999958168715,
+      "p99": 2.5258999958168715,
+      "max": 2.5258999958168715
+    },
+    "patch_events": [
+      {
+        "before": {
+          "period": 3,
+          "game_elapsed": 9.21799999999348,
+          "shot_elapsed": 7.217999999993481,
+          "game_running": false,
+          "shot_running": false
+        },
+        "after": {
+          "period": 3,
+          "game_elapsed": 7.0,
+          "shot_elapsed": 7.217999999993481,
+          "game_running": false,
+          "shot_running": false
+        },
+        "payload": [
+          {
+            "subCompositionName": "Content",
+            "payload": {
+              "MatchTime": {
+                "UTC": 1797315189864,
+                "isRunning": false,
+                "value": 7000
+              }
+            }
+          }
+        ]
+      },
+      {
+        "before": {
+          "period": 4,
+          "game_elapsed": 8.625,
+          "shot_elapsed": 3.625,
+          "game_running": true,
+          "shot_running": true
+        },
+        "after": {
+          "period": 4,
+          "game_elapsed": 4.0,
+          "shot_elapsed": 3.625,
+          "game_running": true,
+          "shot_running": true
+        },
+        "payload": [
+          {
+            "subCompositionName": "Content",
+            "payload": {
+              "MatchTime": {
+                "UTC": 1797315199963,
+                "isRunning": true,
+                "value": 4000
+              }
+            }
+          }
+        ]
+      }
+    ],
+    "queue_idle": true,
+    "scope": "real UNOAPI queue + localhost HTTP mock; independent real-time clocks"
+  }
+]
