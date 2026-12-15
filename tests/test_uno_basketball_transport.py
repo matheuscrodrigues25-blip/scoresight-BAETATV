@@ -483,17 +483,28 @@ def test_direct_readback_and_patch_both_clocks(api):
     api._session.put.assert_not_called()
 
 
-def test_direct_clock_aborts_on_new_transition_during_get(api):
+@pytest.mark.parametrize("key", ["game-clock", "shot-clock", "shot-reset", "SetPeriod"])
+@pytest.mark.parametrize("offset", [0.0, 0.001])
+def test_direct_clock_aborts_on_new_transition_during_get(api, key, offset):
     item = direct_setup(api)
 
     def get(*args, **kwargs):
-        api._clock_revision["game-clock"] = time.monotonic()
+        # Model both distinct events sharing one clock tick and a later tick.
+        api._clock_revision[key] = item["_revision"] + offset
         return api._session.get.return_value
 
     api._session.get.side_effect = get
     with pytest.raises(SendSkipped):
         api._send_payload("direct-clock-sync", item)
+    api._session.get.assert_called_once()
     api._session.patch.assert_not_called()
+
+
+def test_direct_clock_allows_an_older_acknowledged_transition(api):
+    item = direct_setup(api)
+    api._clock_revision["game-clock"] = item["_revision"] - 0.001
+    api._send_payload("direct-clock-sync", item)
+    api._session.patch.assert_called_once()
 
 
 def test_direct_clock_dry_run_and_reserved_budget(api):

@@ -465,7 +465,9 @@ class UNOAPI:
             and self._clock_revision.get("direct-clock-sync") == stamp
             and time.monotonic() - stamp <= 2
             and all(
-                self._clock_revision.get(key, 0) <= stamp
+                # Equal timestamps can represent distinct events on Windows.
+                # Optional corrections must yield to ambiguous transitions.
+                self._clock_revision.get(key, float("-inf")) < stamp
                 for key in ("game-clock", "shot-clock", "shot-reset", "SetPeriod")
             )
             and not any(
