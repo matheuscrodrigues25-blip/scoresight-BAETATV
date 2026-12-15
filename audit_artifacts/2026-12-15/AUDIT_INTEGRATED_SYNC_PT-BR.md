@@ -86,3 +86,26 @@ tamanho/tempo e não deixou runtime instalado. A sessão anterior do
 medição PP-OCR RTX válida nesta rodada.
 
 Nenhuma alteração de produto foi aplicada nesta rodada.
+
+## Revalidação solicitada — 60 s por configuração
+
+O mock foi corrigido novamente: `MatchTime.value` e `ShotTime.value` agora são
+mantidos como tempo decorrido, a duração-base continua 600/24 s, e a leitura
+da divergência converte o estado persistente para tempo restante. O fluxo usa
+`UNOAPI.update_basketball` e o worker real.
+
+Com OCR de 9,1 leituras/s e 15 s por período (60 s totais em quatro períodos),
+o modo direto desligado produziu 10 PUTs e 0 PATCH; o modo ligado produziu
+10 PUTs, 9 GETs e **8 PATCHes efetivamente recebidos pelo mock**. Isso comprova
+o caminho GET/PATCH, mas não comprova recuperação efetiva: o critério de
+reancoragem abaixo de 0,5 s teve zero ocorrências em ambos os modos.
+
+Resultados do modo desligado: média 1,09 s, mediana 1,14 s, P95 1,21 s,
+P99 1,96 s, máximo 1,96 s. Modo direto: média 2,89 s, mediana 1,17 s,
+P95 7,84 s, P99 7,86 s, máximo 7,86 s. A divergência direta maior após PATCH
+é uma falha ainda reproduzível do cenário de recuperação, não uma aprovação.
+
+A perda de sinal foi atingida (36 amostras) e a fase de recuperação foi
+observada (18 amostras), mas a recuperação efetiva não foi atingida. Portanto
+o requisito de evidência completa ainda está pendente e não foi mascarado por
+uma conclusão positiva.
