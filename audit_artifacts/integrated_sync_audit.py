@@ -44,6 +44,7 @@ class MockState:
         self.patch_events = []
         self.lock = threading.Lock()
         self.updated_at = time.monotonic()
+        self.source_snapshot = None
 
     def advance(self, now):
         elapsed = max(0.0, now - self.updated_at)
@@ -104,7 +105,16 @@ def handler_for(state: MockState):
             patch = json.loads(self.rfile.read(n) or b"{}")
             with state.lock:
                 # Keep the other clock advancing even when only one is patched.
-                state.advance(time.monotonic())
+                now = time.monotonic()
+                state.advance(now)
+                source = state.source_snapshot
+                reference = None
+                if source is not None and source["period"] == state.period:
+                    age = now - source["captured"] if source["running"] else 0.0
+                    reference = {
+                        "main_remaining": max(0.0, source["main"] - age),
+                        "shot_remaining": max(0.0, source["shot"] - age),
+                    }
                 state.patches += 1
                 before = {
                     "period": state.period,
@@ -136,6 +146,31 @@ def handler_for(state: MockState):
                             "shot_running": state.shot_running,
                         },
                         "payload": patch,
+                        "source_reference": reference,
+                        "main_error_before_s": (
+                            abs(
+                                600.0 - before["game_elapsed"] - reference["main_remaining"]
+                            )
+                            if reference is not None
+                            else None
+                        ),
+                        "main_error_after_s": (
+                            abs(600.0 - state.game - reference["main_remaining"])
+                            if reference is not None
+                            else None
+                        ),
+                        "shot_error_before_s": (
+                            abs(
+                                24.0 - before["shot_elapsed"] - reference["shot_remaining"]
+                            )
+                            if reference is not None
+                            else None
+                        ),
+                        "shot_error_after_s": (
+                            abs(24.0 - state.shot - reference["shot_remaining"])
+                            if reference is not None
+                            else None
+                        ),
                     }
                 )
             self.reply({"result": "ok", "patch": patch})
@@ -185,7 +220,7 @@ def stats(values):
     }
 
 
-def run(rate, direct, period_seconds=600.0):
+def run(rate, direct, period_seconds=600.0, shot_offset=0.0):
     state = MockState()
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler_for(state))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -216,6 +251,8 @@ def run(rate, direct, period_seconds=600.0):
     recovery_at = None
     was_lost = False
     recoveries = []
+    recovery_episodes = []
+    recovery_episode = None
     drift = []
     shot_drift = []
     injected = []
@@ -224,6 +261,7 @@ def run(rate, direct, period_seconds=600.0):
         source_main, source_shot = 600.0, 24.0
         period_started = previous_tick = time.monotonic()
         injected_this_period = False
+        recovery_episode = None
         for i in range(int(period_seconds * rate)):
             captured = time.monotonic()
             elapsed = captured - period_started
@@ -254,7 +292,15 @@ def run(rate, direct, period_seconds=600.0):
                 with state.lock:
                     state.advance(captured)
                     state.game = min(600.0, state.game + offset)
-                injected.append({"period": period, "offset_s": offset})
+                    if period == 4 and shot_offset:
+                        state.shot = min(24.0, state.shot + shot_offset)
+                injected.append(
+                    {
+                        "period": period,
+                        "offset_s": offset,
+                        "shot_offset_s": shot_offset if period == 4 else 0.0,
+                    }
+                )
                 injected_this_period = True
             now = elapsed
             if signal_lost:
@@ -263,6 +309,16 @@ def run(rate, direct, period_seconds=600.0):
             elif recovery_at is None and was_lost:
                 recovery_at = now
                 was_lost = False
+                recovery_episode = {
+                    "period": period,
+                    "signal_return_s": now,
+                    "observed_s": 0.0,
+                    "main_first_within_0_5_s": None,
+                    "main_first_within_1_s": None,
+                    "shot_first_within_0_5_s": None,
+                    "shot_first_within_1_s": None,
+                }
+                recovery_episodes.append(recovery_episode)
             api_state.period = period
             api_state.clock_running = source_running
             readings = (
@@ -289,6 +345,14 @@ def run(rate, direct, period_seconds=600.0):
                 if not signal_lost
                 else []
             )
+            with state.lock:
+                state.source_snapshot = {
+                    "period": period,
+                    "captured": captured,
+                    "main": source_main,
+                    "shot": source_shot,
+                    "running": source_running,
+                }
             api.update_basketball(api_state, readings, readings)
             api._worker.wait_idle(2)
             with state.lock:
@@ -302,7 +366,18 @@ def run(rate, direct, period_seconds=600.0):
                 time.sleep(max(0.0, period_started + (i + 1) / rate - time.monotonic()))
                 continue
             value = abs(server_remaining - max(0.0, source_main - age))
-            shot_drift.append(abs(server_shot - max(0.0, source_shot - age)))
+            shot_error = abs(server_shot - max(0.0, source_shot - age))
+            shot_drift.append(shot_error)
+            # The first two seconds remain a phase label, not a deadline.
+            # Track recovery through the rest of the period, including slow polls.
+            if recovery_episode is not None and not signal_lost:
+                since_return = elapsed - recovery_episode["signal_return_s"]
+                recovery_episode["observed_s"] = since_return
+                for clock, error in (("main", value), ("shot", shot_error)):
+                    for threshold, suffix in ((0.5, "0_5"), (1.0, "1")):
+                        key = f"{clock}_first_within_{suffix}_s"
+                        if error <= threshold and recovery_episode[key] is None:
+                            recovery_episode[key] = since_return
             drift.append(value)
             phase_values[phase].append(value)
             if (
@@ -327,6 +402,7 @@ def run(rate, direct, period_seconds=600.0):
             key: stats(value) for key, value in phase_values.items()
         },
         "recovery_seconds": stats(recoveries),
+        "recovery_episodes": recovery_episodes,
         "api": {
             "puts": state.puts,
             "gets": state.gets,
@@ -359,9 +435,12 @@ def main():
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--period-seconds", type=float, default=600.0)
     ap.add_argument("--rates", type=float, nargs="+", default=(5.4, 9.1, 15.0))
+    ap.add_argument("--shot-offset", type=float, default=0.0)
     args = ap.parse_args()
+    if not 0 <= args.shot_offset <= 10:
+        ap.error("--shot-offset must be between 0 and 10 seconds")
     results = [
-        run(rate, direct, args.period_seconds)
+        run(rate, direct, args.period_seconds, args.shot_offset)
         for rate in args.rates
         for direct in (False, True)
     ]
