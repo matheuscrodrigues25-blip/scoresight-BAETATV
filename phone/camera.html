@@ -107,6 +107,12 @@ let wakeLock = null;
 let failures = 0;
 let intervalMs = 200;
 let sentTimes = [];
+let responseTimes = [];
+let compressionTimes = [];
+let inFlight = 0;
+let frameSequence = 0;
+let canvasWidth = 0;
+let canvasHeight = 0;
 
 function setState(text, kind) {
   stateEl.textContent = text;
@@ -218,70 +224,92 @@ function grabFrame() {
   const width = video.videoWidth, height = video.videoHeight;
   if (!width || !height) return Promise.resolve(null);
   const scale = Math.min(1, MAX_SIDE / Math.max(width, height));
-  canvas.width = Math.round(width * scale);
-  canvas.height = Math.round(height * scale);
+  const nextWidth = Math.round(width * scale);
+  const nextHeight = Math.round(height * scale);
+  if (canvas.width !== nextWidth || canvas.height !== nextHeight) {
+    canvas.width = nextWidth;
+    canvas.height = nextHeight;
+    canvasWidth = nextWidth;
+    canvasHeight = nextHeight;
+  }
   context.drawImage(video, 0, 0, canvas.width, canvas.height);
-  return new Promise((resolve) => canvas.toBlob(
-    resolve, "image/jpeg", Number(qualitySelect.value || QUALITY * 100) / 100
-  ));
+  const started = performance.now();
+  return new Promise((resolve) => canvas.toBlob((blob) => {
+    compressionTimes.push(performance.now() - started);
+    resolve(blob);
+  }, "image/jpeg", Number(qualitySelect.value || QUALITY * 100) / 100));
 }
 
 function showStats() {
   const now = performance.now();
-  sentTimes = sentTimes.filter((t) => now - t < 3000);
-  const fps = sentTimes.length / 3;
-  statsEl.textContent = canvas.width
-    ? `${canvas.width}×${canvas.height} · ${fps.toFixed(1)} frames/s`
+  sentTimes = sentTimes.filter((t) => now - t < 5000);
+  responseTimes = responseTimes.filter((t) => now - t < 5000);
+  const fps = sentTimes.length / 5;
+  const ackFps = responseTimes.length / 5;
+  const comp = compressionTimes.slice(-1)[0];
+  const http = window.lastHttpResponseMs;
+  statsEl.textContent = canvasWidth
+    ? `${canvasWidth}×${canvasHeight} · ${fps.toFixed(1)} enviados · ` +
+      `${ackFps.toFixed(1)} recebidos · JPEG ${comp === undefined ? "-" : comp.toFixed(0)} ms · ` +
+      `HTTP ${http === undefined ? "-" : http.toFixed(0)} ms`
     : "";
 }
 
-async function sendLoop() {
-  timer = null;
-  if (!sending) return;
-  const started = performance.now();
+async function sendFrame() {
+  inFlight += 1;
+  const sequence = frameSequence++;
   try {
     const frame = await grabFrame();
-    if (frame) {
-      const response = await fetch("/camera/frame", {
-        method: "POST",
-        headers: {
-          "Content-Type": "image/jpeg",
-          "X-Access-Key": key,
-          "X-Session": session,
-        },
-        body: frame,
-        cache: "no-store",
-      });
-      if (response.status === 403) {
-        stop("ScoreSight didn't accept this page. Scan the code ScoreSight " +
-          "shows for the phone camera again.", "stopped");
-        return;
-      }
-      if (!response.ok) throw new Error("HTTP " + response.status);
-      const reply = await response.json();
-      if (!reply.active) {
-        stop("Another phone is sending to ScoreSight now.", "stopped");
-        return;
-      }
-      intervalMs = reply.interval_ms || intervalMs;
-      if (failures) setMessage("Sending to ScoreSight.");
-      failures = 0;
-      sentTimes.push(performance.now());
-      setState("Sending", "sending");
-      showStats();
+    if (!frame || !sending) return;
+    const sentAt = performance.now();
+    sentTimes.push(sentAt);
+    const response = await fetch("/camera/frame", {
+      method: "POST",
+      headers: {
+        "Content-Type": "image/jpeg",
+        "X-Access-Key": key,
+        "X-Session": session,
+        "X-Frame-Sequence": String(sequence),
+      },
+      body: frame,
+      cache: "no-store",
+    });
+    const httpMs = performance.now() - sentAt;
+    window.lastHttpResponseMs = httpMs;
+    responseTimes.push(performance.now());
+    if (response.status === 403) {
+      stop("ScoreSight didn't accept this page. Scan the code ScoreSight " +
+        "shows for the phone camera again.", "stopped");
+      return;
     }
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const reply = await response.json();
+    if (!reply.active) {
+      stop("Another phone is sending to ScoreSight now.", "stopped");
+      return;
+    }
+    intervalMs = reply.interval_ms || intervalMs;
+    if (failures) setMessage("Sending to ScoreSight.");
+    failures = 0;
+    setState("Sending", "sending");
+    showStats();
   } catch (e) {
     failures += 1;
     setState("Reconnecting…", "trouble");
     setMessage("Can't reach ScoreSight. Is it still running, and is this " +
       "phone on the same network?", true);
+  } finally {
+    inFlight = Math.max(0, inFlight - 1);
   }
+}
+
+function sendLoop() {
+  timer = null;
   if (!sending) return;
+  if (inFlight < 2) sendFrame();
   const targetInterval = 1000 / Number(fpsSelect.value || 15);
-  const wait = failures
-    ? Math.min(5000, 500 * failures)
-    : Math.max(0, targetInterval - (performance.now() - started));
-  timer = setTimeout(sendLoop, wait);
+  timer = setTimeout(sendLoop, failures
+    ? Math.min(5000, 500 * failures) : targetInterval);
 }
 
 async function start() {
@@ -296,6 +324,11 @@ async function start() {
   startButton.disabled = false;
   sending = true;
   failures = 0;
+  inFlight = 0;
+  frameSequence = 0;
+  sentTimes = [];
+  responseTimes = [];
+  compressionTimes = [];
   startButton.textContent = "Stop";
   startButton.classList.add("stop");
   setMessage("Sending to ScoreSight. Keep this page open, with the screen on.");

@@ -212,13 +212,16 @@ class PhoneFeed:
         self._jpeg: bytes | None = None
         self._received_at: float | None = None
         self._session: str | None = None
+        self._client_sequence = -1
         self._received_times: deque[float] = deque(maxlen=120)
         # the sessions another page took over from (they are told to stop)
         self._replaced: deque[str] = deque(maxlen=32)
         # the time between frames the phone is asked for, in ms
         self.interval_provider: Callable[[], float] | None = None
 
-    def push(self, session: str, jpeg: bytes, client: str = "?") -> bool:
+    def push(
+        self, session: str, jpeg: bytes, client: str = "?", sequence: int | None = None
+    ) -> bool:
         """Take a frame from a phone's page; False if that page was replaced
         by another one (it should stop)."""
         with self._cond:
@@ -231,6 +234,11 @@ class PhoneFeed:
                 else:
                     logger.info("Phone camera: %s is sending", client)
                 self._session = session
+                self._client_sequence = -1
+            if sequence is not None and sequence <= self._client_sequence:
+                return True
+            if sequence is not None:
+                self._client_sequence = sequence
             elif not self._is_sending():
                 logger.info("Phone camera: %s is sending again", client)
             self._seq += 1
@@ -335,6 +343,10 @@ async def post_frame(request: Request):
         return JSONResponse({"error": "forbidden"}, status_code=403)
     session = request.headers.get(SESSION_HEADER, "")[:64]
     try:
+        sequence = int(request.headers.get("X-Frame-Sequence", "-1"))
+    except ValueError:
+        sequence = -1
+    try:
         length = int(request.headers.get("content-length", "0"))
     except ValueError:
         length = 0
@@ -344,7 +356,7 @@ async def post_frame(request: Request):
     if not jpeg or len(jpeg) > MAX_FRAME_BYTES:
         return JSONResponse({"error": "bad request"}, status_code=400)
     client = request.client.host if request.client else "?"
-    active = feed.push(session, jpeg, client)
+    active = feed.push(session, jpeg, client, sequence if sequence >= 0 else None)
     return JSONResponse(
         {"active": active, "interval_ms": feed.interval_ms()},
         headers=http_server.NO_CACHE_HEADERS,

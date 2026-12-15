@@ -80,6 +80,20 @@ def test_the_latest_frame_is_waited_for():
     assert feed.wait_for_frame(2, timeout=0) is None
 
 
+def test_stale_phone_sequence_cannot_replace_newer_frame():
+    feed = PhoneFeed(FakeClock())
+    assert feed.push("a", b"new", sequence=2)
+    assert feed.push("a", b"old", sequence=1)
+    assert feed.wait_for_frame(0, timeout=0) == (1, b"new")
+
+
+def test_sequence_counter_restarts_for_a_new_phone_session():
+    feed = PhoneFeed(FakeClock())
+    assert feed.push("a", b"one", sequence=8)
+    assert feed.push("b", b"two", sequence=0)
+    assert feed.wait_for_frame(0, timeout=0) == (2, b"two")
+
+
 def test_a_page_opened_later_takes_over():
     feed = PhoneFeed(FakeClock())
     assert feed.push("first", b"1")
