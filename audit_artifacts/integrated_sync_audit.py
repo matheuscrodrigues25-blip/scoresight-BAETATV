@@ -38,10 +38,20 @@ class MockState:
     patches: int = 0
     failures: int = 0
     latencies_ms: list[float] | None = None
+    updated_at: float = 0.0
 
     def __post_init__(self):
         self.latencies_ms = []
         self.lock = threading.Lock()
+        self.updated_at = time.monotonic()
+
+    def advance(self, now):
+        elapsed = max(0.0, now - self.updated_at)
+        if self.running:
+            self.game = max(0.0, self.game - elapsed)
+        if self.shot_running:
+            self.shot = max(0.0, self.shot - elapsed)
+        self.updated_at = now
 
 
 def handler_for(state: MockState):
@@ -60,13 +70,19 @@ def handler_for(state: MockState):
         def do_GET(self):
             started = time.perf_counter()
             with state.lock:
+                state.advance(time.monotonic())
                 state.gets += 1
+                game_display = max(0, math.ceil(state.game))
+                shot_display = max(0, math.ceil(state.shot))
                 body = [
                     {
                         "subCompositionName": "Content",
                         "payload": {
                             "GameState": f"q{state.period}",
                             "ClockSource": "clock",
+                            "MatchTimeMinutes": game_display // 60,
+                            "MatchTimeSeconds": game_display % 60,
+                            "ShotTimeSeconds": shot_display,
                             "MatchTime": {
                                 "UTC": int(time.time() * 1000),
                                 "isRunning": state.running,
@@ -88,12 +104,26 @@ def handler_for(state: MockState):
             patch = json.loads(self.rfile.read(n) or b"{}")
             with state.lock:
                 state.patches += 1
+                for item in patch if isinstance(patch, list) else []:
+                    payload = item.get("payload", {})
+                    if "MatchTime" in payload:
+                        motion = payload["MatchTime"]
+                        state.game = float(motion.get("value", 0)) / 1000
+                        state.running = bool(motion.get("isRunning", False))
+                    if "ShotTime" in payload:
+                        motion = payload["ShotTime"]
+                        state.shot = float(motion.get("value", 0)) / 1000
+                        state.shot_running = bool(motion.get("isRunning", False))
+                    if "GameState" in payload:
+                        state.period = int(str(payload["GameState"]).removeprefix("q"))
+                state.updated_at = time.monotonic()
             self.reply({"result": "ok", "patch": patch})
 
         def do_PUT(self):
             n = int(self.headers.get("Content-Length", 0))
             payload = json.loads(self.rfile.read(n) or b"{}")
             with state.lock:
+                state.advance(time.monotonic())
                 state.puts += 1
                 command = payload.get("command")
                 value = payload.get("value")
@@ -134,7 +164,7 @@ def stats(values):
     }
 
 
-def run(rate, direct):
+def run(rate, direct, period_seconds=600.0):
     state = MockState()
     server = ThreadingHTTPServer(("127.0.0.1", 0), handler_for(state))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -153,15 +183,24 @@ def run(rate, direct):
     source_shot = 24.0
     phase = "normal"
     recovery_at = None
+    was_lost = False
     recoveries = []
     drift = []
     for period in range(1, 5):
         source_main, source_shot = 600.0, 24.0
-        for i in range(int(600 * rate)):
+        for i in range(int(period_seconds * rate)):
             signal_lost = 200 <= (i / rate) % 100 < 204
             transition = i == 0
             if transition:
                 phase = "transition"
+                with state.lock:
+                    # The independent UNO clock starts the new period; the
+                    # production SetPeriod command must then converge to it.
+                    state.period = period
+                    state.game = 600.0
+                    state.shot = 24.0
+                    state.running = state.shot_running = False
+                    state.updated_at = time.monotonic()
             elif signal_lost:
                 phase = "loss"
             elif recovery_at is not None and i / rate - recovery_at < 2:
@@ -176,14 +215,11 @@ def run(rate, direct):
             fresh = set() if signal_lost else {"period", "clock", "shot_clock"}
             now = i / rate
             if signal_lost:
+                was_lost = True
                 recovery_at = None
-            elif (
-                recovery_at is None
-                and i
-                and int((i - 1) / rate) % 100 >= 204
-                and int(i / rate) % 100 < 205
-            ):
+            elif recovery_at is None and was_lost:
                 recovery_at = now
+                was_lost = False
             game_state = SimpleNamespace(
                 period=period,
                 clock_running=not signal_lost,
@@ -221,10 +257,6 @@ def run(rate, direct):
                     # skipped optional correction is counted by the API budget,
                     # not treated as a transport success.
                     pass
-            if state.running:
-                state.game = max(0.0, state.game - 1 / rate)
-            if state.shot_running:
-                state.shot = max(0.0, state.shot - 1 / rate)
             value = abs(state.game - source_main)
             drift.append(value)
             phase_values[phase].append(value)
@@ -235,6 +267,7 @@ def run(rate, direct):
                 and value < 0.5
             ):
                 recoveries.append(now - recovery_at)
+            time.sleep(1 / rate)
         # Ensure period boundary command is processed before next period.
         api._worker.wait_idle(5)
     api._worker.wait_idle(20)
@@ -271,9 +304,13 @@ def main():
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--period-seconds", type=float, default=600.0)
+    ap.add_argument("--rates", type=float, nargs="+", default=(5.4, 9.1, 15.0))
     args = ap.parse_args()
     results = [
-        run(rate, direct) for rate in (5.4, 9.1, 15.0) for direct in (False, True)
+        run(rate, direct, args.period_seconds)
+        for rate in args.rates
+        for direct in (False, True)
     ]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(results, indent=2), encoding="utf-8")

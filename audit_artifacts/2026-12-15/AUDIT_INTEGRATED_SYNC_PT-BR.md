@@ -55,4 +55,34 @@ simulação em tempo físico. Sem isso, misturar tempo virtual do sincronizador
 com `time.monotonic()` real do worker cria exatamente os falsos atrasos que esta
 auditoria identificou.
 
+## Correção do simulador e cenário curto
+
+Após a revisão, o harness foi corrigido para:
+
+- aplicar `PUT` e `PATCH` ao estado persistente do mock;
+- devolver no `GET /control` os campos de composição exigidos por `uno_content`;
+- manter relógios independentes, mas avançados em tempo real coerente com o worker;
+- tornar a perda e a recuperação de sinal atingíveis;
+- permitir `--period-seconds` e `--rates` para validar primeiro um cenário curto.
+
+O cenário curto de 1 s por período foi executado nas taxas 5,4, 9,1 e 15
+leituras/s, com sincronização direta ligada e desligada. Foram observados
+desvios médios entre **0,53 e 0,56 s**, P95 entre **0,93 e 1,00 s** e máximos
+entre **0,93 e 1,00 s**. No modo direto houve 4 GETs e latência do handler
+HTTP inferior a 1,4 ms; sem o modo direto não houve GET/PATCH opcional. Esse
+resultado é uma validação curta do fluxo, não uma partida completa.
+
+O arquivo `integrated_sync_short.json` contém os dados brutos. A execução
+completa permanece deliberadamente pendente: em tempo real levaria cerca de
+40 minutos por combinação e não deve ser acelerada com relógios incompatíveis.
+
+## CUDA/cuDNN isolados
+
+Foi tentada instalação somente em `audit_artifacts/2026-12-15/gpu_runtime`,
+sem alterar `.audit-venv` ou produção. O instalador iniciou o download do
+cuDNN 9 para CUDA 13, mas foi interrompido antes da instalação por causa do
+tamanho/tempo e não deixou runtime instalado. A sessão anterior do
+`onnxruntime-gpu` continua sem as DLLs CUDA necessárias; portanto não há
+medição PP-OCR RTX válida nesta rodada.
+
 Nenhuma alteração de produto foi aplicada nesta rodada.
