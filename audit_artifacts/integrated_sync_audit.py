@@ -149,7 +149,9 @@ def handler_for(state: MockState):
                         "source_reference": reference,
                         "main_error_before_s": (
                             abs(
-                                600.0 - before["game_elapsed"] - reference["main_remaining"]
+                                600.0
+                                - before["game_elapsed"]
+                                - reference["main_remaining"]
                             )
                             if reference is not None
                             else None
@@ -161,7 +163,9 @@ def handler_for(state: MockState):
                         ),
                         "shot_error_before_s": (
                             abs(
-                                24.0 - before["shot_elapsed"] - reference["shot_remaining"]
+                                24.0
+                                - before["shot_elapsed"]
+                                - reference["shot_remaining"]
                             )
                             if reference is not None
                             else None
