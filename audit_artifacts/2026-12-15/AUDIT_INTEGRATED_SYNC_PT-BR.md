@@ -87,6 +87,25 @@ medição PP-OCR RTX válida nesta rodada.
 
 Nenhuma alteração de produto foi aplicada nesta rodada.
 
+## Avaliação da otimização parametrizada
+
+A referência instrumentada de `6019d4c` continua válida, mas a matriz pedida
+não foi declarada executada. A integração de produção mantém o intervalo de
+polling de 5 s e os limiares de correção embutidos em `UNOAPI`; o harness não
+possui pontos de injeção para substituí-los. Alterar somente metadados do
+harness produziria resultados falsamente atribuídos a 3/2/1 s ou aos novos
+limiares.
+
+Também não foi feita a simulação completa de quatro períodos para perfis
+selecionados: sem medições efetivas da matriz, não há base válida para
+selecionar os perfis econômico, equilibrado e alta precisão. Não houve
+alteração em produção, UNO real, Tailscale, portátil ou placar-obs.
+
+O próximo passo seguro é adicionar pontos de configuração explicitamente
+testáveis (intervalo e limiares) ou um adaptador de auditoria que replique a
+lógica com equivalência verificada. Só então a matriz e a seleção dos três
+perfis devem ser executadas e publicadas.
+
 ## Instrumentação `03b4825`
 
 A referência de cinco minutos com `--shot-offset 3` foi repetida após o pull.
