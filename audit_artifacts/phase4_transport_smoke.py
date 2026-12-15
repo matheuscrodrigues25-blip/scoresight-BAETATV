@@ -158,11 +158,12 @@ def main():
         )
         api.set_basketball_direct_clock(True)
         api._basketball.period = api._period_ack = 1
-        def correct(main, shot):
+
+        def correct(main, shot, *, running=True, age=0):
             stamp = time.monotonic()
             api._direct_samples = (
-                DirectClockSample(main, True, stamp),
-                DirectClockSample(shot, True, stamp),
+                DirectClockSample(main, running, stamp - age),
+                DirectClockSample(shot, running, stamp - age),
             )
             api._clock_revision["direct-clock-sync"] = stamp
             api._send_payload("direct-clock-sync", {"_revision": stamp, "_period": 1})
@@ -192,10 +193,34 @@ def main():
         assert abs(remaining("ShotTime", 24000) - 10) < 1
         assert state.data["period_duration"] == 600
 
+        # Repeated corrections and already synchronized reads must not
+        # accumulate drift, modify reset targets, or emit redundant writes.
+        for index in range(5):
+            main = 440 - index * 10
+            shot = 18 if index % 2 == 0 else 8
+            before = len(state.control_writes)
+            correct(main, shot)
+            assert len(state.control_writes) == before + 1
+            assert abs(remaining("MatchTime", 600000) - main) < 1
+            assert abs(remaining("ShotTime", 24000) - shot) < 1
+            correct(remaining("MatchTime", 600000), remaining("ShotTime", 24000))
+            assert len(state.control_writes) == before + 1
+            assert state.data["period_duration"] == 600
+
+        # Reject stale input and a conflicting running/stopped state.
+        before = len(state.control_writes)
+        correct(100, 2, age=2)
+        correct(100, 2, running=False)
+        assert len(state.control_writes) == before
+        assert state.data["period_duration"] == 600
+
         result = {
             "transport": "real requests.Session via UNOAPI",
             "put_calls": len(state.calls),
-            "http_calls": len(state.calls) + state.control_reads + len(state.control_writes) + 3,
+            "http_calls": len(state.calls)
+            + state.control_reads
+            + len(state.control_writes)
+            + 3,
             "retry_events": retries,
             "get_status": get.status_code,
             "patch_status": patch.status_code,
@@ -206,6 +231,8 @@ def main():
             "control_patches": len(state.control_writes),
             "redundant_patch_avoided": True,
             "persistent_readback_verified": True,
+            "repeated_correction_rounds": 7,
+            "stale_and_conflicting_samples_rejected": True,
             "no_real_uno_api": True,
         }
         print(json.dumps(result, indent=2))
