@@ -83,6 +83,8 @@ on:
       - scripts/fetch_models.py
       - ocr_models/**
       - src/main.py
+      - src/camera_thread.py
+      - src/dual_phone_capture.py
       - src/app_update.py
       - src/resource_path.py
       - src/version.py
