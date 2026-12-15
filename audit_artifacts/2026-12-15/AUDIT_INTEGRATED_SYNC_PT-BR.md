@@ -87,6 +87,41 @@ medição PP-OCR RTX válida nesta rodada.
 
 Nenhuma alteração de produto foi aplicada nesta rodada.
 
+## Cenário de cinco minutos — `cc23f23`
+
+Foi executado o cenário completo em tempo real, com quatro períodos reduzidos
+de 75 s cada, totalizando 300 s por configuração, OCR a 9,1/s e `--shot-offset
+3`.
+
+Sem sincronização direta, os resultados foram:
+
+- relógio principal: média 2,05 s, mediana 1,23 s, P95 4,02 s, máximo 4,36 s;
+- shot clock: média 0,60 s, mediana 0,14 s, P95 2,88 s, máximo 11,86 s;
+- API: 47 PUTs, 9,41 chamadas/minuto, nenhum PATCH opcional.
+
+Com sincronização direta:
+
+- relógio principal: média 0,59 s, mediana 0,44 s, P95 1,22 s, máximo 3,86 s;
+- shot clock: média 0,48 s, mediana 0,14 s, P95 1,98 s, máximo 11,88 s;
+- API: 47 PUTs, 56 GETs, 5 PATCHes, 21,62 chamadas/minuto.
+
+Os PATCHes foram aplicados e os erros antes/depois foram registrados em
+`patch_events`. No melhor caso do relógio principal, o erro caiu de 3,36 s para
+0,44 s; no shot clock, de 2,95 s para 0,73 s. A duração-base permaneceu 600 s
+e 24 s.
+
+A perda de sinal ocorreu e a recuperação foi observada. O shot clock entrou
+abaixo de 0,5 s e 1 s em aproximadamente 3,08 s. O relógio principal entrou
+abaixo de 1 s em 6,48 s, mas não entrou abaixo de 0,5 s. Portanto a recuperação
+completa ainda não é satisfatória.
+
+O harness atual contabiliza chamadas por minuto de parede, mas ainda não
+registra contadores por janela deslizante de 60 s nem a ordem temporal dos
+comandos de início/parada. Esses dois requisitos ficam explicitamente
+pendentes; não foram inferidos a partir do total agregado. Nenhuma alteração de
+intervalo de consulta ou limiar foi aplicada, pois isso exigiria essa
+telemetria e validação adicional contra os limites da API.
+
 ## Reexecução em `2e42b09`
 
 O pull foi aplicado por fast-forward até `2e42b09`. O cenário de 60 s por
