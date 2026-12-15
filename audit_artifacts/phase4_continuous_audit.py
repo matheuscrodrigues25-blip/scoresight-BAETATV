@@ -11,13 +11,34 @@ from __future__ import annotations
 import argparse
 import json
 import math
-import resource
 import statistics
 import sys
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from types import SimpleNamespace
+
+try:
+    import resource
+except ImportError:  # Windows
+    import psutil
+
+    class _Usage:
+        def __init__(self, user, system, max_rss):
+            self.ru_utime = user
+            self.ru_stime = system
+            self.ru_maxrss = max_rss
+
+    class _Resource:
+        RUSAGE_SELF = None
+
+        @staticmethod
+        def getrusage(_):
+            process = psutil.Process()
+            times = process.cpu_times()
+            return _Usage(times.user, times.system, process.memory_info().rss // 1024)
+
+    resource = _Resource()
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 
