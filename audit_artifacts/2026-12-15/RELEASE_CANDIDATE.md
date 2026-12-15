@@ -73,3 +73,17 @@ O próximo passo para reduzir a latência sem falsa transição é uma confirma�
 adaptativa baseada em cadência já estabelecida, com testes de interrupções
 isoladas e consecutivas; nenhuma alteração não comprovada foi enviada nesta
 rodada.
+
+## Instrumentação adicional — branch `audit/start-stop-latency-84be490`
+
+`CameraThread` agora registra, por amostra, tempo de leitura, espera do mutex,
+processamento, idade na entrega ao OCR e sleep de pacing. A medição preserva o
+`OcrWorker` de thread independente e continua descartando frames enquanto o
+worker está ocupado. A tentativa de reordenar os alvos para priorizar relógios
+foi revertida porque alterava a ordem pública dos resultados e quebrou o teste
+de snapshot; não foi enviada como otimização.
+
+Na captura física OBS índice 2, OpenCV direto confirmou 30,2 FPS em Any e
+DirectShow. A discrepância de ~15,3 FPS do aplicativo ainda precisa de uma
+medição dentro de uma instância GUI real para atribuir o custo a preview,
+transformação ou pacing; não há correção funcional comprovada nesta rodada.

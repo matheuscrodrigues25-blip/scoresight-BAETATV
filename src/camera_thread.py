@@ -424,9 +424,15 @@ class OpenCVVideoCaptureWithSettings(BaseVideoCapture):
             return self.video_capture.isOpened()
 
     def read(self):
-        with self.video_capture_mutex:
+        wait_started = time.perf_counter()
+        self.video_capture_mutex.acquire()
+        lock_acquired = time.perf_counter()
+        self.last_read_lock_wait_ms = (lock_acquired - wait_started) * 1000
+        try:
             self._apply_pending_changes()
             return self.video_capture.read()
+        finally:
+            self.video_capture_mutex.release()
 
     def release(self):
         for document_name, callback in self._subscriptions:
@@ -557,6 +563,15 @@ class TimerThread(QThread):
         self.should_stop = False
         # monotonic clock (seconds); replaceable in tests
         self._clock = time.monotonic
+        self.capture_timing = {
+            "read_ms": [],
+            "read_lock_wait_ms": [],
+            "process_ms": [],
+            "ocr_age_ms": [],
+            "preview_ms": [],
+            "sleep_ms": [],
+        }
+        self.last_read_lock_wait_ms = 0.0
         self.frame_interval = 30
         # Opt-in for physical cameras whose driver already paces frame reads.
         # Preserve legacy pacing for files, streams, failures and rollback.
@@ -845,6 +860,7 @@ class TimerThread(QThread):
 
         # Read the frame from the camera
         ret, frame_rgb = None, None
+        read_started = time.perf_counter()
         try:
             ret, frame_rgb = self.video_capture.read()
         except Exception as e:
@@ -856,6 +872,11 @@ class TimerThread(QThread):
             )
             self.sleep_fps_target()
             return
+        finally:
+            self.capture_timing["read_ms"].append(
+                (time.perf_counter() - read_started) * 1000
+            )
+            self.capture_timing["read_lock_wait_ms"].append(self.last_read_lock_wait_ms)
 
         if self.camera_info.type == CameraInfo.CameraType.FILE:
             if self.speed != 1:
@@ -879,11 +900,20 @@ class TimerThread(QThread):
             return
 
         self.retry_count = 0  # good frame, reset the retry count
+        process_started = time.perf_counter()
         try:
             self.process_frame(frame_rgb)
         except Exception as e:
             self._report_processing_error(e)
+        finally:
+            self.capture_timing["process_ms"].append(
+                (time.perf_counter() - process_started) * 1000
+            )
+        sleep_started = time.perf_counter()
         self.sleep_fps_target(live_frame=True)
+        self.capture_timing["sleep_ms"].append(
+            (time.perf_counter() - sleep_started) * 1000
+        )
 
     def _report_processing_error(self, error):
         # Called from an except block. Keeps the thread (and the capture) alive;
@@ -1043,6 +1073,9 @@ class TimerThread(QThread):
         # One snapshot of the boxes per frame: the GUI thread may add or
         # remove boxes while the OCR runs.
         targets = self._snapshot_targets()
+        self.capture_timing["ocr_age_ms"].append(
+            max(0.0, (self._clock() - frame_time) * 1000)
+        )
         if not targets or self.readBeforeBoxesMoved(frame_time):
             return [], None, None
         gray = to_gray(frame_rgb)
