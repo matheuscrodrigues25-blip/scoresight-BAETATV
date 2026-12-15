@@ -46,6 +46,18 @@ class DualPhoneCapture(BaseVideoCapture):
         self._seq = None
         self._phone_frame = None
 
+    @property
+    def backend(self):
+        return getattr(self.primary, "backend", None)
+
+    @property
+    def last_read_lock_wait_ms(self):
+        return getattr(self.primary, "last_read_lock_wait_ms", 0.0)
+
+    @property
+    def fourcc(self):
+        return getattr(self.primary, "fourcc", None)
+
     def isOpened(self):
         return self.primary.isOpened()
 

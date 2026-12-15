@@ -577,6 +577,7 @@ class TimerThread(QThread):
                 "sleep_ms",
             )
         }
+        self._capture_metrics_lock = threading.Lock()
         self._capture_metrics_path = os.environ.get("SCORESIGHT_CAPTURE_METRICS")
         self._last_metrics_export = 0.0
         self.last_read_lock_wait_ms = 0.0
@@ -801,7 +802,9 @@ class TimerThread(QThread):
             self._preview_shown = False
         started = time.perf_counter()
         self.update_signal.emit(picture)
-        self.capture_timing["preview_ms"].append((time.perf_counter() - started) * 1000)
+        self._record_capture_metric(
+            "preview_ms", (time.perf_counter() - started) * 1000
+        )
 
     def export_capture_metrics(self, path=None):
         """Export bounded capture timings for field diagnosis."""
@@ -812,9 +815,14 @@ class TimerThread(QThread):
             "camera": self.camera_info.description,
             "source": self.camera_info.id,
             "backend": getattr(self.video_capture, "backend", None),
+            "backend_name": self._capture_backend_name(),
             "nominal_fps": self.nominal_fps,
+            "effective_fps": self.fps,
+            "ocr_per_second": self.ups,
+            "resolution": self.frame_size,
+            "format": getattr(self.video_capture, "fourcc", None),
             "native_camera_pacing": self.native_camera_pacing,
-            "samples": {key: list(value) for key, value in self.capture_timing.items()},
+            "samples": self._capture_timing_snapshot(),
             "exported_at": time.time(),
         }
         destination = Path(target)
@@ -823,6 +831,27 @@ class TimerThread(QThread):
         temporary.write_text(json.dumps(payload, indent=2), encoding="utf-8")
         temporary.replace(destination)
         return str(destination)
+
+    def _capture_timing_snapshot(self):
+        with self._capture_metrics_lock:
+            return {key: list(value) for key, value in self.capture_timing.items()}
+
+    def _record_capture_metric(self, name, value):
+        with self._capture_metrics_lock:
+            self.capture_timing[name].append(value)
+
+    def _capture_backend_name(self):
+        capture = getattr(self.video_capture, "video_capture", None)
+        if capture is None:
+            primary = getattr(self.video_capture, "primary", None)
+            capture = getattr(primary, "video_capture", None)
+        getter = getattr(capture, "getBackendName", None)
+        if getter is None:
+            return None
+        try:
+            return getter()
+        except Exception:
+            return None
 
     def _export_capture_metrics_if_due(self):
         now = self._clock()
@@ -917,11 +946,12 @@ class TimerThread(QThread):
             self.sleep_fps_target()
             return
         finally:
-            self.capture_timing["read_ms"].append(
-                (time.perf_counter() - read_started) * 1000
+            self._record_capture_metric(
+                "read_ms", (time.perf_counter() - read_started) * 1000
             )
-            self.capture_timing["read_lock_wait_ms"].append(
-                float(getattr(self.video_capture, "last_read_lock_wait_ms", 0.0))
+            self._record_capture_metric(
+                "read_lock_wait_ms",
+                float(getattr(self.video_capture, "last_read_lock_wait_ms", 0.0)),
             )
 
         if self.camera_info.type == CameraInfo.CameraType.FILE:
@@ -952,13 +982,13 @@ class TimerThread(QThread):
         except Exception as e:
             self._report_processing_error(e)
         finally:
-            self.capture_timing["process_ms"].append(
-                (time.perf_counter() - process_started) * 1000
+            self._record_capture_metric(
+                "process_ms", (time.perf_counter() - process_started) * 1000
             )
         sleep_started = time.perf_counter()
         self.sleep_fps_target(live_frame=True)
-        self.capture_timing["sleep_ms"].append(
-            (time.perf_counter() - sleep_started) * 1000
+        self._record_capture_metric(
+            "sleep_ms", (time.perf_counter() - sleep_started) * 1000
         )
         self._export_capture_metrics_if_due()
 
@@ -1120,8 +1150,8 @@ class TimerThread(QThread):
         # One snapshot of the boxes per frame: the GUI thread may add or
         # remove boxes while the OCR runs.
         targets = self._snapshot_targets()
-        self.capture_timing["ocr_age_ms"].append(
-            max(0.0, (self._clock() - frame_time) * 1000)
+        self._record_capture_metric(
+            "ocr_age_ms", max(0.0, (self._clock() - frame_time) * 1000)
         )
         if not targets or self.readBeforeBoxesMoved(frame_time):
             return [], None, None
