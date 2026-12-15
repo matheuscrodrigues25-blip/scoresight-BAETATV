@@ -54,4 +54,8 @@ mas não foi gerado um executável nesta rodada: a compilação baixa modelos
 PP-OCR e deve seguir o workflow oficial `.github/workflows/build.yml`. O
 procedimento reproduzível é executar esse workflow na branch, usando o artefato
 `scoresight-<versão>-windows-x64-portable.zip` como novo candidato separado do
-backup.
+ backup.
+
+Nesta sessão não há `gh` autenticado nem operação de dispatch Actions exposta.
+O workflow não foi falsamente marcado como executado e nenhum link de download
+foi inventado; o HEAD remoto foi confirmado após o push da branch.
