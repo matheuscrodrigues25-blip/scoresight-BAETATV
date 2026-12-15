@@ -59,3 +59,17 @@ procedimento reproduzível é executar esse workflow na branch, usando o artefat
 Nesta sessão não há `gh` autenticado nem operação de dispatch Actions exposta.
 O workflow não foi falsamente marcado como executado e nenhum link de download
 foi inventado; o HEAD remoto foi confirmado após o push da branch.
+
+## Latência de captura e transições
+
+Na captura física OBS Virtual Camera (índice 2), OpenCV entregou 30,2 FPS em
+640x480, com `read()` ~33,1 ms e `grab()` ~0,006 ms; DirectShow também entregou
+30,2 FPS e MSMF não abriu. Isso comprova que a limitação de 15,3 FPS não é do
+driver/OpenCV direto. A tentativa de reduzir a confirmação de início para um
+único decremento foi rejeitada pelos testes: ela permitia falsos reinícios após
+um único salto/manual edit. O comportamento seguro foi preservado.
+
+O próximo passo para reduzir a latência sem falsa transição é uma confirmação
+adaptativa baseada em cadência já estabelecida, com testes de interrupções
+isoladas e consecutivas; nenhuma alteração não comprovada foi enviada nesta
+rodada.
