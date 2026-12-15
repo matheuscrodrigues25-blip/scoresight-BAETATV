@@ -1,0 +1,847 @@
+[
+  {
+    "frame": 0,
+    "expected": {
+      "Home Score": "1",
+      "Away Score": "0",
+      "Time": "9:57"
+    },
+    "read": {
+      "Home Score": "4",
+      "Away Score": "4",
+      "Time": "4"
+    }
+  },
+  {
+    "frame": 10,
+    "expected": {
+      "Home Score": "3",
+      "Away Score": "0",
+      "Time": "9:32"
+    },
+    "read": {
+      "Home Score": "7",
+      "Away Score": "0",
+      "Time": "9 32"
+    }
+  },
+  {
+    "frame": 20,
+    "expected": {
+      "Home Score": "4",
+      "Away Score": "0",
+      "Time": "8:59"
+    },
+    "read": {
+      "Home Score": "4",
+      "Away Score": "0",
+      "Time": "8 59"
+    }
+  },
+  {
+    "frame": 30,
+    "expected": {
+      "Home Score": "4",
+      "Away Score": "3",
+      "Time": "8:27"
+    },
+    "read": {
+      "Home Score": "94",
+      "Away Score": "33",
+      "Time": "8 21"
+    }
+  },
+  {
+    "frame": 40,
+    "expected": {
+      "Home Score": "4",
+      "Away Score": "4",
+      "Time": "7:59"
+    },
+    "read": {
+      "Home Score": "94",
+      "Away Score": "4",
+      "Time": "7 559"
+    }
+  },
+  {
+    "frame": 50,
+    "expected": {
+      "Home Score": "4",
+      "Away Score": "7",
+      "Time": "7:26"
+    },
+    "read": {
+      "Home Score": "4",
+      "Away Score": "7",
+      "Time": "7 22"
+    }
+  },
+  {
+    "frame": 60,
+    "expected": {
+      "Home Score": "5",
+      "Away Score": "7",
+      "Time": "6:55"
+    },
+    "read": {
+      "Home Score": "5",
+      "Away Score": "7",
+      "Time": "6 55"
+    }
+  },
+  {
+    "frame": 70,
+    "expected": {
+      "Home Score": "5",
+      "Away Score": "8",
+      "Time": "6:18"
+    },
+    "read": {
+      "Home Score": "5",
+      "Away Score": "81",
+      "Time": "6 18"
+    }
+  },
+  {
+    "frame": 80,
+    "expected": {
+      "Home Score": "7",
+      "Away Score": "8",
+      "Time": "5:45"
+    },
+    "read": {
+      "Home Score": "7",
+      "Away Score": "81",
+      "Time": "5 455"
+    }
+  },
+  {
+    "frame": 90,
+    "expected": {
+      "Home Score": "8",
+      "Away Score": "8",
+      "Time": "5:16"
+    },
+    "read": {
+      "Home Score": "2",
+      "Away Score": "81",
+      "Time": "5 08"
+    }
+  },
+  {
+    "frame": 100,
+    "expected": {
+      "Home Score": "10",
+      "Away Score": "8",
+      "Time": "4:48"
+    },
+    "read": {
+      "Home Score": "1060",
+      "Away Score": "81",
+      "Time": "4 48"
+    }
+  },
+  {
+    "frame": 110,
+    "expected": {
+      "Home Score": "10",
+      "Away Score": "11",
+      "Time": "4:20"
+    },
+    "read": {
+      "Home Score": "16",
+      "Away Score": "11",
+      "Time": "4 20"
+    }
+  },
+  {
+    "frame": 120,
+    "expected": {
+      "Home Score": "11",
+      "Away Score": "11",
+      "Time": "3:46"
+    },
+    "read": {
+      "Home Score": "11",
+      "Away Score": "11",
+      "Time": "3 46"
+    }
+  },
+  {
+    "frame": 130,
+    "expected": {
+      "Home Score": "11",
+      "Away Score": "12",
+      "Time": "3:18"
+    },
+    "read": {
+      "Home Score": "11",
+      "Away Score": "12",
+      "Time": "3 18"
+    }
+  },
+  {
+    "frame": 140,
+    "expected": {
+      "Home Score": "13",
+      "Away Score": "12",
+      "Time": "2:54"
+    },
+    "read": {
+      "Home Score": "13",
+      "Away Score": "12",
+      "Time": "2 54"
+    }
+  },
+  {
+    "frame": 150,
+    "expected": {
+      "Home Score": "13",
+      "Away Score": "13",
+      "Time": "2:35"
+    },
+    "read": {
+      "Home Score": "783:",
+      "Away Score": "13",
+      "Time": "2 55."
+    }
+  },
+  {
+    "frame": 160,
+    "expected": {
+      "Home Score": "13",
+      "Away Score": "13",
+      "Time": "0:00"
+    },
+    "read": {
+      "Home Score": "13:",
+      "Away Score": "13",
+      "Time": "0 00"
+    }
+  },
+  {
+    "frame": 170,
+    "expected": {
+      "Home Score": "13",
+      "Away Score": "16",
+      "Time": "9:37"
+    },
+    "read": {
+      "Home Score": "783:",
+      "Away Score": "16",
+      "Time": "9 311"
+    }
+  },
+  {
+    "frame": 180,
+    "expected": {
+      "Home Score": "16",
+      "Away Score": "16",
+      "Time": "9:16"
+    },
+    "read": {
+      "Home Score": "16",
+      "Away Score": "16",
+      "Time": "9 16"
+    }
+  },
+  {
+    "frame": 190,
+    "expected": {
+      "Home Score": "18",
+      "Away Score": "16",
+      "Time": "8:41"
+    },
+    "read": {
+      "Home Score": "18",
+      "Away Score": "16",
+      "Time": "8 41"
+    }
+  },
+  {
+    "frame": 200,
+    "expected": {
+      "Home Score": "18",
+      "Away Score": "17",
+      "Time": "8:09"
+    },
+    "read": {
+      "Home Score": "0",
+      "Away Score": "171",
+      "Time": "8 059"
+    }
+  },
+  {
+    "frame": 210,
+    "expected": {
+      "Home Score": "21",
+      "Away Score": "17",
+      "Time": "7:40"
+    },
+    "read": {
+      "Home Score": "21",
+      "Away Score": "171",
+      "Time": "7 40"
+    }
+  },
+  {
+    "frame": 220,
+    "expected": {
+      "Home Score": "21",
+      "Away Score": "18",
+      "Time": "7:02"
+    },
+    "read": {
+      "Home Score": "27",
+      "Away Score": "18",
+      "Time": "7 02"
+    }
+  },
+  {
+    "frame": 230,
+    "expected": {
+      "Home Score": "23",
+      "Away Score": "18",
+      "Time": "6:39"
+    },
+    "read": {
+      "Home Score": "23",
+      "Away Score": "18",
+      "Time": "6 39"
+    }
+  },
+  {
+    "frame": 240,
+    "expected": {
+      "Home Score": "24",
+      "Away Score": "18",
+      "Time": "5:59"
+    },
+    "read": {
+      "Home Score": "24",
+      "Away Score": "18",
+      "Time": "5 559"
+    }
+  },
+  {
+    "frame": 250,
+    "expected": {
+      "Home Score": "24",
+      "Away Score": "21",
+      "Time": "5:38"
+    },
+    "read": {
+      "Home Score": "2.4",
+      "Away Score": "21",
+      "Time": "5 38"
+    }
+  },
+  {
+    "frame": 260,
+    "expected": {
+      "Home Score": "24",
+      "Away Score": "24",
+      "Time": "5:08"
+    },
+    "read": {
+      "Home Score": "24",
+      "Away Score": "24",
+      "Time": "5 08"
+    }
+  },
+  {
+    "frame": 270,
+    "expected": {
+      "Home Score": "24",
+      "Away Score": "27",
+      "Time": "4:45"
+    },
+    "read": {
+      "Home Score": "2.4",
+      "Away Score": "271",
+      "Time": "4 45"
+    }
+  },
+  {
+    "frame": 280,
+    "expected": {
+      "Home Score": "26",
+      "Away Score": "27",
+      "Time": "4:14"
+    },
+    "read": {
+      "Home Score": "26",
+      "Away Score": "21",
+      "Time": "4 14"
+    }
+  },
+  {
+    "frame": 290,
+    "expected": {
+      "Home Score": "29",
+      "Away Score": "27",
+      "Time": "3:39"
+    },
+    "read": {
+      "Home Score": "29",
+      "Away Score": "271",
+      "Time": "3 339"
+    }
+  },
+  {
+    "frame": 300,
+    "expected": {
+      "Home Score": "29",
+      "Away Score": "30",
+      "Time": "3:13"
+    },
+    "read": {
+      "Home Score": "29",
+      "Away Score": "308",
+      "Time": "3 13"
+    }
+  },
+  {
+    "frame": 310,
+    "expected": {
+      "Home Score": "32",
+      "Away Score": "30",
+      "Time": "2:42"
+    },
+    "read": {
+      "Home Score": "32",
+      "Away Score": "308",
+      "Time": "2 42"
+    }
+  },
+  {
+    "frame": 320,
+    "expected": {
+      "Home Score": "32",
+      "Away Score": "32",
+      "Time": "2:08"
+    },
+    "read": {
+      "Home Score": "32",
+      "Away Score": "32",
+      "Time": "2 08"
+    }
+  },
+  {
+    "frame": 330,
+    "expected": {
+      "Home Score": "35",
+      "Away Score": "32",
+      "Time": "9:32"
+    },
+    "read": {
+      "Home Score": "35.5",
+      "Away Score": "32",
+      "Time": "9 32"
+    }
+  },
+  {
+    "frame": 340,
+    "expected": {
+      "Home Score": "36",
+      "Away Score": "32",
+      "Time": "8:59"
+    },
+    "read": {
+      "Home Score": "36",
+      "Away Score": "32",
+      "Time": "8 59"
+    }
+  },
+  {
+    "frame": 350,
+    "expected": {
+      "Home Score": "39",
+      "Away Score": "32",
+      "Time": "8:23"
+    },
+    "read": {
+      "Home Score": "339",
+      "Away Score": "32",
+      "Time": "8 23"
+    }
+  },
+  {
+    "frame": 360,
+    "expected": {
+      "Home Score": "40",
+      "Away Score": "32",
+      "Time": "7:53"
+    },
+    "read": {
+      "Home Score": "48",
+      "Away Score": "32",
+      "Time": "7 53"
+    }
+  },
+  {
+    "frame": 370,
+    "expected": {
+      "Home Score": "40",
+      "Away Score": "35",
+      "Time": "7:27"
+    },
+    "read": {
+      "Home Score": "4.",
+      "Away Score": "35",
+      "Time": "7 21"
+    }
+  },
+  {
+    "frame": 380,
+    "expected": {
+      "Home Score": "41",
+      "Away Score": "35",
+      "Time": "6:45"
+    },
+    "read": {
+      "Home Score": "41",
+      "Away Score": "35",
+      "Time": "6 45"
+    }
+  },
+  {
+    "frame": 390,
+    "expected": {
+      "Home Score": "41",
+      "Away Score": "38",
+      "Time": "6:15"
+    },
+    "read": {
+      "Home Score": "41",
+      "Away Score": "38",
+      "Time": "6 15"
+    }
+  },
+  {
+    "frame": 400,
+    "expected": {
+      "Home Score": "43",
+      "Away Score": "38",
+      "Time": "5:47"
+    },
+    "read": {
+      "Home Score": "43",
+      "Away Score": "38",
+      "Time": "5 41"
+    }
+  },
+  {
+    "frame": 410,
+    "expected": {
+      "Home Score": "43",
+      "Away Score": "39",
+      "Time": "5:23"
+    },
+    "read": {
+      "Home Score": "43",
+      "Away Score": "399",
+      "Time": "5 23"
+    }
+  },
+  {
+    "frame": 420,
+    "expected": {
+      "Home Score": "43",
+      "Away Score": "42",
+      "Time": "4:51"
+    },
+    "read": {
+      "Home Score": "43",
+      "Away Score": "42",
+      "Time": "4 51"
+    }
+  },
+  {
+    "frame": 430,
+    "expected": {
+      "Home Score": "43",
+      "Away Score": "45",
+      "Time": "4:27"
+    },
+    "read": {
+      "Home Score": "43",
+      "Away Score": "45",
+      "Time": "4 2 1"
+    }
+  },
+  {
+    "frame": 440,
+    "expected": {
+      "Home Score": "46",
+      "Away Score": "45",
+      "Time": "3:47"
+    },
+    "read": {
+      "Home Score": "46",
+      "Away Score": "45",
+      "Time": "3 41"
+    }
+  },
+  {
+    "frame": 450,
+    "expected": {
+      "Home Score": "47",
+      "Away Score": "45",
+      "Time": "3:17"
+    },
+    "read": {
+      "Home Score": "47",
+      "Away Score": "45",
+      "Time": "3 171"
+    }
+  },
+  {
+    "frame": 460,
+    "expected": {
+      "Home Score": "47",
+      "Away Score": "48",
+      "Time": "2:50"
+    },
+    "read": {
+      "Home Score": "47",
+      "Away Score": "48",
+      "Time": "2 50"
+    }
+  },
+  {
+    "frame": 470,
+    "expected": {
+      "Home Score": "47",
+      "Away Score": "50",
+      "Time": "2:27"
+    },
+    "read": {
+      "Home Score": "47",
+      "Away Score": "580",
+      "Time": "2 211"
+    }
+  },
+  {
+    "frame": 480,
+    "expected": {
+      "Home Score": "47",
+      "Away Score": "53",
+      "Time": "1:55"
+    },
+    "read": {
+      "Home Score": "47",
+      "Away Score": "53",
+      "Time": "7 55."
+    }
+  },
+  {
+    "frame": 490,
+    "expected": {
+      "Home Score": "47",
+      "Away Score": "55",
+      "Time": "9:37"
+    },
+    "read": {
+      "Home Score": "47",
+      "Away Score": "55",
+      "Time": "9 311"
+    }
+  },
+  {
+    "frame": 500,
+    "expected": {
+      "Home Score": "47",
+      "Away Score": "56",
+      "Time": "9:10"
+    },
+    "read": {
+      "Home Score": "47",
+      "Away Score": "52",
+      "Time": "9 10"
+    }
+  },
+  {
+    "frame": 510,
+    "expected": {
+      "Home Score": "50",
+      "Away Score": "56",
+      "Time": "8:42"
+    },
+    "read": {
+      "Home Score": "50",
+      "Away Score": "52",
+      "Time": "8 42"
+    }
+  },
+  {
+    "frame": 520,
+    "expected": {
+      "Home Score": "50",
+      "Away Score": "58",
+      "Time": "8:00"
+    },
+    "read": {
+      "Home Score": "58",
+      "Away Score": "58",
+      "Time": "8 00"
+    }
+  },
+  {
+    "frame": 530,
+    "expected": {
+      "Home Score": "51",
+      "Away Score": "58",
+      "Time": "7:36"
+    },
+    "read": {
+      "Home Score": "51",
+      "Away Score": "58",
+      "Time": "7 36"
+    }
+  },
+  {
+    "frame": 540,
+    "expected": {
+      "Home Score": "54",
+      "Away Score": "58",
+      "Time": "7:11"
+    },
+    "read": {
+      "Home Score": "54",
+      "Away Score": "58",
+      "Time": "7 11"
+    }
+  },
+  {
+    "frame": 550,
+    "expected": {
+      "Home Score": "54",
+      "Away Score": "59",
+      "Time": "6:42"
+    },
+    "read": {
+      "Home Score": "544",
+      "Away Score": "5959",
+      "Time": "6 42"
+    }
+  },
+  {
+    "frame": 560,
+    "expected": {
+      "Home Score": "54",
+      "Away Score": "60",
+      "Time": "6:02"
+    },
+    "read": {
+      "Home Score": "54",
+      "Away Score": "688",
+      "Time": "6 02"
+    }
+  },
+  {
+    "frame": 570,
+    "expected": {
+      "Home Score": "56",
+      "Away Score": "60",
+      "Time": "5:20"
+    },
+    "read": {
+      "Home Score": "568",
+      "Away Score": "68",
+      "Time": "5 20"
+    }
+  },
+  {
+    "frame": 580,
+    "expected": {
+      "Home Score": "57",
+      "Away Score": "60",
+      "Time": "4:50"
+    },
+    "read": {
+      "Home Score": "57",
+      "Away Score": "60",
+      "Time": "4 50"
+    }
+  },
+  {
+    "frame": 590,
+    "expected": {
+      "Home Score": "59",
+      "Away Score": "60",
+      "Time": "4:24"
+    },
+    "read": {
+      "Home Score": "595",
+      "Away Score": "688",
+      "Time": "4 24"
+    }
+  },
+  {
+    "frame": 600,
+    "expected": {
+      "Home Score": "61",
+      "Away Score": "60",
+      "Time": "3:52"
+    },
+    "read": {
+      "Home Score": "6 1",
+      "Away Score": "688",
+      "Time": "3 52"
+    }
+  },
+  {
+    "frame": 610,
+    "expected": {
+      "Home Score": "64",
+      "Away Score": "60",
+      "Time": "3:21"
+    },
+    "read": {
+      "Home Score": "64",
+      "Away Score": "68",
+      "Time": "3 21"
+    }
+  },
+  {
+    "frame": 620,
+    "expected": {
+      "Home Score": "64",
+      "Away Score": "63",
+      "Time": "2:58"
+    },
+    "read": {
+      "Home Score": "64",
+      "Away Score": "63",
+      "Time": "2 58"
+    }
+  },
+  {
+    "frame": 630,
+    "expected": {
+      "Home Score": "64",
+      "Away Score": "66",
+      "Time": "2:31"
+    },
+    "read": {
+      "Home Score": "64",
+      "Away Score": "626",
+      "Time": "2 31"
+    }
+  },
+  {
+    "frame": 640,
+    "expected": {
+      "Home Score": "66",
+      "Away Score": "66",
+      "Time": "2:01"
+    },
+    "read": {
+      "Home Score": "65",
+      "Away Score": "66",
+      "Time": "2 01"
+    }
+  }
+]

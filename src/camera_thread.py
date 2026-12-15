@@ -2,6 +2,7 @@ from PySide6.QtCore import QThread, Signal, Slot
 
 import atexit
 import ctypes
+import json
 import math
 import os
 import re
@@ -10,6 +11,8 @@ import sys
 import time
 import cv2
 import threading
+from collections import deque
+from pathlib import Path
 
 from base_video_capture import BaseVideoCapture
 from camera_info import CameraInfo
@@ -424,9 +427,15 @@ class OpenCVVideoCaptureWithSettings(BaseVideoCapture):
             return self.video_capture.isOpened()
 
     def read(self):
-        with self.video_capture_mutex:
+        wait_started = time.perf_counter()
+        self.video_capture_mutex.acquire()
+        lock_acquired = time.perf_counter()
+        self.last_read_lock_wait_ms = (lock_acquired - wait_started) * 1000
+        try:
             self._apply_pending_changes()
             return self.video_capture.read()
+        finally:
+            self.video_capture_mutex.release()
 
     def release(self):
         for document_name, callback in self._subscriptions:
@@ -557,7 +566,28 @@ class TimerThread(QThread):
         self.should_stop = False
         # monotonic clock (seconds); replaceable in tests
         self._clock = time.monotonic
+        self.capture_timing = {
+            name: deque(maxlen=600)
+            for name in (
+                "read_ms",
+                "read_lock_wait_ms",
+                "process_ms",
+                "ocr_age_ms",
+                "preview_ms",
+                "sleep_ms",
+            )
+        }
+        self._capture_metrics_lock = threading.Lock()
+        self._capture_metrics_path = os.environ.get("SCORESIGHT_CAPTURE_METRICS")
+        self._last_metrics_export = 0.0
+        self.last_read_lock_wait_ms = 0.0
         self.frame_interval = 30
+        # Opt-in for physical cameras whose driver already paces frame reads.
+        # Preserve legacy pacing for files, streams, failures and rollback.
+        self.native_camera_pacing = (
+            os.environ.get("SCORESIGHT_NATIVE_CAMERA_PACING") == "1"
+            and self.camera_info.type == CameraInfo.CameraType.OPENCV
+        )
         self.update_frame_interval = cadence_to_interval_ms(
             fetch_data(SETTINGS_FILE, "detection_cadence", DEFAULT_DETECTION_CADENCE)
         )
@@ -696,7 +726,9 @@ class TimerThread(QThread):
             # imported when first used: it starts the phone's HTTPS server
             from phone_camera import PhoneCapture
 
-            return PhoneCapture(interval_ms=lambda: self.update_frame_interval)
+            # Phone capture has its own transport cadence; OCR cadence must not
+            # throttle the secondary camera.
+            return PhoneCapture()
         if camera_type == CameraInfo.CameraType.URL:
             url = str(self.camera_info.id).strip()
             ensure_ffmpeg_capture_options()
@@ -714,6 +746,21 @@ class TimerThread(QThread):
     def connect_video_capture(self) -> bool:
         try:
             self.video_capture = self._create_video_capture()
+            if (
+                os.environ.get("SCORESIGHT_DUAL_PHONE") == "1"
+                and self.camera_info.type != CameraInfo.CameraType.PHONE
+                and self.video_capture.isOpened()
+            ):
+                from dual_phone_capture import DualPhoneCapture
+                from phone_camera import feed, start_server
+
+                try:
+                    start_server()
+                except Exception:
+                    self.video_capture.release()
+                    raise
+                feed.interval_provider = lambda: self.update_frame_interval
+                self.video_capture = DualPhoneCapture(self.video_capture, feed)
         except Exception:
             logger.exception("Error: unable to open the video source")
             self.video_capture = None
@@ -755,7 +802,80 @@ class TimerThread(QThread):
     def _emit_preview(self, picture):
         if self._preview_shown is not None:
             self._preview_shown = False
+        started = time.perf_counter()
         self.update_signal.emit(picture)
+        self._record_capture_metric(
+            "preview_ms", (time.perf_counter() - started) * 1000
+        )
+
+    def export_capture_metrics(self, path=None):
+        """Export bounded capture timings for field diagnosis."""
+        target = path or self._capture_metrics_path
+        if not target:
+            return None
+        payload = {
+            "camera": self.camera_info.description,
+            "source": self.camera_info.id,
+            "backend": getattr(self.video_capture, "backend", None),
+            "backend_name": self._capture_backend_name(),
+            "nominal_fps": self.nominal_fps,
+            "effective_fps": self.fps,
+            "ocr_per_second": self.ups,
+            "resolution": self.frame_size,
+            "format": getattr(self.video_capture, "fourcc", None),
+            "native_camera_pacing": self.native_camera_pacing,
+            "phone": self._phone_capture_metrics(),
+            "samples": self._capture_timing_snapshot(),
+            "exported_at": time.time(),
+        }
+        destination = Path(target)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        temporary = destination.with_suffix(destination.suffix + ".tmp")
+        temporary.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        temporary.replace(destination)
+        return str(destination)
+
+    def _capture_timing_snapshot(self):
+        with self._capture_metrics_lock:
+            return {key: list(value) for key, value in self.capture_timing.items()}
+
+    def _record_capture_metric(self, name, value):
+        with self._capture_metrics_lock:
+            self.capture_timing[name].append(value)
+
+    def _capture_backend_name(self):
+        capture = getattr(self.video_capture, "video_capture", None)
+        if capture is None:
+            primary = getattr(self.video_capture, "primary", None)
+            capture = getattr(primary, "video_capture", None)
+        getter = getattr(capture, "getBackendName", None)
+        if getter is None:
+            return None
+        try:
+            return getter()
+        except Exception:
+            return None
+
+    def _phone_capture_metrics(self):
+        capture = self.video_capture
+        metrics = getattr(capture, "metrics", None)
+        if metrics is None:
+            metrics = getattr(getattr(capture, "primary", None), "metrics", None)
+        if metrics is None:
+            return None
+        try:
+            return metrics()
+        except Exception:
+            return None
+
+    def _export_capture_metrics_if_due(self):
+        now = self._clock()
+        if self._capture_metrics_path and now - self._last_metrics_export >= 5:
+            self._last_metrics_export = now
+            try:
+                self.export_capture_metrics()
+            except OSError:
+                logger.exception("Unable to export capture metrics")
 
     def requestPreview(self):
         """Emit the next frame as the preview, without waiting for the preview
@@ -794,6 +914,10 @@ class TimerThread(QThread):
             if worker is not None and not worker.stop(OCR_STOP_TIMEOUT_S):
                 logger.warning("The OCR cycle in progress did not finish in time")
             self._release_capture()
+            try:
+                self.export_capture_metrics()
+            except OSError:
+                logger.exception("Unable to export final capture metrics")
             self.cleanup()
             logger.info("Camera thread stopped")
 
@@ -824,6 +948,7 @@ class TimerThread(QThread):
 
         # Read the frame from the camera
         ret, frame_rgb = None, None
+        read_started = time.perf_counter()
         try:
             ret, frame_rgb = self.video_capture.read()
         except Exception as e:
@@ -835,6 +960,14 @@ class TimerThread(QThread):
             )
             self.sleep_fps_target()
             return
+        finally:
+            self._record_capture_metric(
+                "read_ms", (time.perf_counter() - read_started) * 1000
+            )
+            self._record_capture_metric(
+                "read_lock_wait_ms",
+                float(getattr(self.video_capture, "last_read_lock_wait_ms", 0.0)),
+            )
 
         if self.camera_info.type == CameraInfo.CameraType.FILE:
             if self.speed != 1:
@@ -858,11 +991,21 @@ class TimerThread(QThread):
             return
 
         self.retry_count = 0  # good frame, reset the retry count
+        process_started = time.perf_counter()
         try:
             self.process_frame(frame_rgb)
         except Exception as e:
             self._report_processing_error(e)
-        self.sleep_fps_target()
+        finally:
+            self._record_capture_metric(
+                "process_ms", (time.perf_counter() - process_started) * 1000
+            )
+        sleep_started = time.perf_counter()
+        self.sleep_fps_target(live_frame=True)
+        self._record_capture_metric(
+            "sleep_ms", (time.perf_counter() - sleep_started) * 1000
+        )
+        self._export_capture_metrics_if_due()
 
     def _report_processing_error(self, error):
         # Called from an except block. Keeps the thread (and the capture) alive;
@@ -1022,6 +1165,9 @@ class TimerThread(QThread):
         # One snapshot of the boxes per frame: the GUI thread may add or
         # remove boxes while the OCR runs.
         targets = self._snapshot_targets()
+        self._record_capture_metric(
+            "ocr_age_ms", max(0.0, (self._clock() - frame_time) * 1000)
+        )
         if not targets or self.readBeforeBoxesMoved(frame_time):
             return [], None, None
         gray = to_gray(frame_rgb)
@@ -1126,11 +1272,27 @@ class TimerThread(QThread):
         results = []
         for target, result in zip(targets, texts):
             text, state = self._published_reading(target, result)
-            results.append(
-                TextDetectionTargetWithResult(
-                    target, text, state, result.rect, result.extra
-                )
+            extras = result.extra
+            # Similar-image skips repeat the last accepted observation, not
+            # the lagging display smoother's output.
+            if state in (ResultState.Success, ResultState.SameNoChange) and text:
+                if extras and "unsmoothed_text" in extras:
+                    target.last_unsmoothed_text = extras["unsmoothed_text"]
+                elif (
+                    result.unchanged_image
+                    and getattr(target, "last_unsmoothed_text", None) is not None
+                ):
+                    extras = dict(extras or {})
+                    extras["unsmoothed_text"] = target.last_unsmoothed_text
+                elif not result.unchanged_image:
+                    target.last_unsmoothed_text = None
+            else:
+                target.last_unsmoothed_text = None
+            reading = TextDetectionTargetWithResult(
+                target, text, state, result.rect, extras
             )
+            reading.capture_at = frame_time
+            results.append(reading)
 
         # The GUI thread edits the results (template fields) once they are
         # emitted, so the training data is snapshotted first.
@@ -1199,13 +1361,20 @@ class TimerThread(QThread):
             )
         return frame_rgb
 
-    def sleep_fps_target(self):
-        # cap the loop at about 1000 / frame_interval iterations per second
+    def sleep_fps_target(self, *, live_frame=False):
         if self._iteration_start is None:
             return
+        # A hardware camera normally blocks until its next frame. Avoid
+        # adding a 30 ms polling interval on top of that driver pacing.
+        # Keep a 120 Hz ceiling for unexpectedly nonblocking drivers.
+        interval = (
+            min(self.frame_interval, 1000.0 / 120)
+            if live_frame and self.native_camera_pacing
+            else self.frame_interval
+        )
         time_diff_ms = (self._clock() - self._iteration_start) * 1000.0
-        if time_diff_ms < self.frame_interval:
-            time.sleep((self.frame_interval - time_diff_ms) / 1000.0)
+        if time_diff_ms < interval:
+            time.sleep((interval - time_diff_ms) / 1000.0)
 
     def toggleStabilization(self, state):
         self.stabilizationEnabled = state

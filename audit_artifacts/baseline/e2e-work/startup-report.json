@@ -1,0 +1,31 @@
+{
+  "version": "0.5.0",
+  "pid": 3246,
+  "frozen": false,
+  "platform": "linux",
+  "main_started_at": 1797273750.9149504,
+  "before_main": 0.028490581999960796,
+  "milestones": {
+    "args_parsed": 0.010463518000051408,
+    "modules_imported": 0.959806527000012,
+    "qapplication_created": 0.9657255180000561,
+    "http_server_ready": 1.3864950480000289,
+    "main_window_created": 1.494983469000033,
+    "window_shown": 1.5040514720000147,
+    "event_loop_idle": 2.544128532000002,
+    "sources_discovered": 2.5660095680000268
+  },
+  "phases": {
+    "arguments": 0.010463518000051408,
+    "imports": 0.9493430089999606,
+    "QApplication": 0.005918991000044116,
+    "main window": 0.5292579509999769,
+    "show": 0.009068002999981672,
+    "first event loop pass": 1.0400770599999873
+  },
+  "total": 2.572619113999963,
+  "ready_at": {
+    "HTTP server ready": 1.4149856299999897,
+    "video sources discovered": 2.5945001499999876
+  }
+}

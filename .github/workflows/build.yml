@@ -78,11 +78,17 @@ on:
       - requirements.txt
       - requirements-win.txt
       - requirements-mac.txt
+      - phone/camera.html
+      - src/phone_camera.py
       - requirements-build.txt
       - scripts/ci/**
       - scripts/fetch_models.py
       - ocr_models/**
       - src/main.py
+      - src/camera_thread.py
+      - src/dual_phone_capture.py
+      - src/phone_camera.py
+      - phone/camera.html
       - src/app_update.py
       - src/resource_path.py
       - src/version.py

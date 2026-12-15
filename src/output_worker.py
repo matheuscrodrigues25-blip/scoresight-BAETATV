@@ -240,6 +240,7 @@ class OutputWorker:
         max_backoff: float = 5.0,
         error_log: ThrottledErrorLog | None = None,
         clock: Callable[[], float] = time.monotonic,
+        priority: Callable[[Hashable], int] | None = None,
     ):
         if (send is None) == (send_many is None):
             raise TypeError("OutputWorker needs either send or send_many")
@@ -252,6 +253,7 @@ class OutputWorker:
 
             max_batch = 1
         self._send_many = send_many
+        self._priority = priority if max_batch == 1 else None
         # read by the worker thread before each call; may be changed any time
         self.max_batch = max_batch
         self.min_interval = min_interval
@@ -421,7 +423,13 @@ class OutputWorker:
                 self._cond.wait_for(lambda: self._stopped or self._pending)
                 if self._stopped:
                     return
-                batch, self._pending = self._pending, {}
+                if self._priority is None:
+                    batch, self._pending = self._pending, {}
+                else:
+                    # Pick one item at a time: a newly queued clock command
+                    # can overtake scores without interrupting an HTTP call.
+                    key = min(self._pending, key=self._priority)
+                    batch = {key: self._pending.pop(key)}
                 generation = self._generation
                 epoch = self._status_epoch
                 self._busy = True

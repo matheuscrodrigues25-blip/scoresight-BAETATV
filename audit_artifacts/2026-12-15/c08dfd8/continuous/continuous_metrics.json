@@ -1,0 +1,71 @@
+{
+  "simulated_game_seconds": 2400,
+  "virtual_wall_seconds": 2784.0,
+  "periods": 4,
+  "interruptions": 120,
+  "signal_loss_samples": 448,
+  "signal_recoveries": 28,
+  "source_resets": {
+    "14": 100,
+    "24": 100
+  },
+  "source_final_score": [
+    96,
+    96
+  ],
+  "uno": {
+    "game_seconds": 11.75,
+    "shot_seconds": 24.0,
+    "period": 4,
+    "running": false,
+    "shot_running": false,
+    "home": 96,
+    "away": 96,
+    "home_fouls": 12,
+    "away_fouls": 12,
+    "calls": 695
+  },
+  "commands": 695,
+  "score_mismatch_samples": 288,
+  "clock_drift_seconds": {
+    "mean": 4.747822377873563,
+    "p50": 4.0,
+    "p95": 10.5,
+    "p99": 12.25,
+    "max": 595.25
+  },
+  "shot_drift_seconds": {
+    "mean": 0.8677936422413793,
+    "p50": 0.25,
+    "p95": 2.0,
+    "p99": 21.25,
+    "max": 22.75
+  },
+  "game_samples_over_one_second": 10469,
+  "shot_samples_over_one_second": 910,
+  "sync_latency_ms": {
+    "mean": 0.004748922325317794,
+    "p50": 0.0043000036384910345,
+    "p95": 0.008200004231184721,
+    "p99": 0.012400007108226418,
+    "max": 0.38040001527406275
+  },
+  "wall_seconds": 0.08072420000098646,
+  "cpu_user_seconds": 0.0625,
+  "cpu_system_seconds": 0.015625,
+  "max_rss_kb": 30584,
+  "negative_controls_seconds": [
+    1,
+    2,
+    5,
+    10
+  ],
+  "evidence": {
+    "scope": "BasketballSync command model, virtual time only",
+    "real_app": "not exercised by this runner",
+    "http_transport": "not exercised; commands are not HTTP requests",
+    "direct_get_patch": "not exercised",
+    "baseline_naive_commands": "not measured",
+    "production_readiness": "not established"
+  }
+}
