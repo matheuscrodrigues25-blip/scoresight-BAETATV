@@ -26,6 +26,13 @@ class State:
         self.data = {"period": "q1", "period_duration": 600, "game": 600, "shot": 24}
         self.calls = []
         self.failures = {2: 429, 3: 500, 4: 503}
+        now = int(time.time() * 1000)
+        self.anchors = {
+            name: {"UTC": now, "isRunning": True, "value": 0}
+            for name in ("MatchTime", "ShotTime")
+        }
+        self.control_reads = 0
+        self.control_writes = []
 
 
 def make_handler(state):
@@ -44,7 +51,7 @@ def make_handler(state):
         def do_GET(self):
             with state.lock:
                 if self.path.endswith("/control"):
-                    now = int(time.time() * 1000)
+                    state.control_reads += 1
                     self._reply(
                         200,
                         [
@@ -57,16 +64,8 @@ def make_handler(state):
                                     "MatchTimeSeconds": 0,
                                     "QuarterDuration": state.data["period_duration"],
                                     "ShotTimeSeconds": 24,
-                                    "MatchTime": {
-                                        "UTC": now,
-                                        "isRunning": True,
-                                        "value": 0,
-                                    },
-                                    "ShotTime": {
-                                        "UTC": now,
-                                        "isRunning": True,
-                                        "value": 0,
-                                    },
+                                    "MatchTime": state.anchors["MatchTime"].copy(),
+                                    "ShotTime": state.anchors["ShotTime"].copy(),
                                 },
                             }
                         ],
@@ -80,6 +79,14 @@ def make_handler(state):
             if isinstance(patch, list):
                 patch = patch[0].get("payload", {})
             with state.lock:
+                if self.path.endswith("/control"):
+                    if not patch or not set(patch) <= set(state.anchors):
+                        self._reply(409, {"error": "only live clock anchors allowed"})
+                        return
+                    state.control_writes.append(patch)
+                    state.anchors.update(patch)
+                    self._reply(200, {"result": "ok"})
+                    return
                 if "period_duration" in patch and patch["period_duration"] != 600:
                     self._reply(409, {"error": "period duration is immutable"})
                     return
@@ -151,22 +158,54 @@ def main():
         )
         api.set_basketball_direct_clock(True)
         api._basketball.period = api._period_ack = 1
-        stamp = time.monotonic()
-        api._direct_samples = (
-            DirectClockSample(455, True, stamp),
-            DirectClockSample(14, True, stamp),
-        )
-        api._clock_revision["direct-clock-sync"] = stamp
-        api._send_payload("direct-clock-sync", {"_revision": stamp, "_period": 1})
+        def correct(main, shot):
+            stamp = time.monotonic()
+            api._direct_samples = (
+                DirectClockSample(main, True, stamp),
+                DirectClockSample(shot, True, stamp),
+            )
+            api._clock_revision["direct-clock-sync"] = stamp
+            api._send_payload("direct-clock-sync", {"_revision": stamp, "_period": 1})
+
+        def remaining(name, base):
+            with state.lock:
+                anchor = state.anchors[name].copy()
+            elapsed = anchor["value"]
+            if anchor["isRunning"]:
+                elapsed += max(0, int(time.time() * 1000) - anchor["UTC"])
+            return max(0, base - elapsed) / 1000
+
+        correct(455, 14)
+        assert len(state.control_writes) == 1
+        assert set(state.control_writes[0]) == {"MatchTime", "ShotTime"}
+        assert abs(remaining("MatchTime", 600000) - 455) < 1
+        assert abs(remaining("ShotTime", 24000) - 14) < 1
+
+        # A repeated fresh reading must not send a redundant correction.
+        correct(remaining("MatchTime", 600000), remaining("ShotTime", 24000))
+        assert len(state.control_writes) == 1
+
+        # A new discrepancy must actually be corrected against persisted state.
+        correct(450, 10)
+        assert len(state.control_writes) == 2
+        assert abs(remaining("MatchTime", 600000) - 450) < 1
+        assert abs(remaining("ShotTime", 24000) - 10) < 1
+        assert state.data["period_duration"] == 600
+
         result = {
             "transport": "real requests.Session via UNOAPI",
-            "http_calls": len(state.calls),
+            "put_calls": len(state.calls),
+            "http_calls": len(state.calls) + state.control_reads + len(state.control_writes) + 3,
             "retry_events": retries,
             "get_status": get.status_code,
             "patch_status": patch.status_code,
             "duration_change_status": rejected.status_code,
             "period_duration": patch.json()["period_duration"],
             "direct_clock_path": True,
+            "control_gets": state.control_reads,
+            "control_patches": len(state.control_writes),
+            "redundant_patch_avoided": True,
+            "persistent_readback_verified": True,
             "no_real_uno_api": True,
         }
         print(json.dumps(result, indent=2))
