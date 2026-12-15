@@ -16,6 +16,7 @@ each field is kept and sent once the limit resets, instead of being dropped.
 import datetime
 import json
 import math
+import os
 import threading
 import time
 from collections.abc import Container, Mapping
@@ -503,6 +504,14 @@ class UNOAPI:
             # another. Avoid holding up the existing start/stop commands.
             raise OutputError("UNO direct clock connection failed") from None
         self.check_rate_limits(response.headers, endpoint)
+        if response.status_code == 429 or response.status_code >= 500:
+            from output_worker import retry_after_seconds
+
+            raise RetryLater(
+                f"UNO direct clock HTTP {response.status_code}",
+                delay=retry_after_seconds(response.headers.get("Retry-After")),
+                status_code=response.status_code,
+            )
         if not 200 <= response.status_code < 300:
             raise OutputError(
                 f"UNO direct clock HTTP {response.status_code}",
@@ -521,10 +530,18 @@ class UNOAPI:
         from urllib.parse import urlsplit
 
         parsed = urlsplit(endpoint)
+        official_endpoint = (
+            parsed.scheme == "https"
+            and parsed.netloc == "app.overlays.uno"
+            and parsed.path.startswith("/apiv2/controlapps/")
+        )
+        local_mock = (
+            os.environ.get("SCORESIGHT_ALLOW_UNO_HTTP_MOCK") == "1"
+            and parsed.scheme == "http"
+            and parsed.hostname in {"127.0.0.1", "localhost"}
+        )
         if (
-            parsed.scheme != "https"
-            or parsed.netloc != "app.overlays.uno"
-            or not parsed.path.startswith("/apiv2/controlapps/")
+            not (official_endpoint or local_mock)
             or not parsed.path.rstrip("/").endswith("/api")
             or parsed.query
             or parsed.fragment

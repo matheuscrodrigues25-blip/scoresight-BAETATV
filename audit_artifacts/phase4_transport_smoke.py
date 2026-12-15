@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import json
+import os
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import sys
@@ -15,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "src"))
 
 import uno_output  # noqa: E402
 from output_worker import OutputError, RetryLater  # noqa: E402
+from uno_basketball_sync import DirectClockSample  # noqa: E402
 
 
 class State:
@@ -40,11 +43,42 @@ def make_handler(state):
 
         def do_GET(self):
             with state.lock:
-                self._reply(200, state.data.copy())
+                if self.path.endswith("/control"):
+                    now = int(time.time() * 1000)
+                    self._reply(
+                        200,
+                        [
+                            {
+                                "subCompositionName": "Content",
+                                "payload": {
+                                    "GameState": state.data["period"],
+                                    "ClockSource": "clock",
+                                    "MatchTimeMinutes": 10,
+                                    "MatchTimeSeconds": 0,
+                                    "QuarterDuration": state.data["period_duration"],
+                                    "ShotTimeSeconds": 24,
+                                    "MatchTime": {
+                                        "UTC": now,
+                                        "isRunning": True,
+                                        "value": 0,
+                                    },
+                                    "ShotTime": {
+                                        "UTC": now,
+                                        "isRunning": True,
+                                        "value": 0,
+                                    },
+                                },
+                            }
+                        ],
+                    )
+                else:
+                    self._reply(200, state.data.copy())
 
         def do_PATCH(self):
             length = int(self.headers.get("Content-Length", 0))
             patch = json.loads(self.rfile.read(length) or b"{}")
+            if isinstance(patch, list):
+                patch = patch[0].get("payload", {})
             with state.lock:
                 if "period_duration" in patch and patch["period_duration"] != 600:
                     self._reply(409, {"error": "period duration is immutable"})
@@ -84,6 +118,7 @@ def main():
     uno_output.subscribe_to_data = lambda *_args: None
     api = uno_output.UNOAPI(f"http://127.0.0.1:{server.server_port}/api", {})
     try:
+        os.environ["SCORESIGHT_ALLOW_UNO_HTTP_MOCK"] = "1"
         api.set_basketball(True)
         api.start()
         api._send_payload("SetPeriod", {"command": "SetPeriod", "value": "q1"})
@@ -114,6 +149,15 @@ def main():
             json={"period_duration": 500},
             timeout=2,
         )
+        api.set_basketball_direct_clock(True)
+        api._basketball.period = api._period_ack = 1
+        stamp = time.monotonic()
+        api._direct_samples = (
+            DirectClockSample(455, True, stamp),
+            DirectClockSample(14, True, stamp),
+        )
+        api._clock_revision["direct-clock-sync"] = stamp
+        api._send_payload("direct-clock-sync", {"_revision": stamp, "_period": 1})
         result = {
             "transport": "real requests.Session via UNOAPI",
             "http_calls": len(state.calls),
@@ -122,6 +166,7 @@ def main():
             "patch_status": patch.status_code,
             "duration_change_status": rejected.status_code,
             "period_duration": patch.json()["period_duration"],
+            "direct_clock_path": True,
             "no_real_uno_api": True,
         }
         print(json.dumps(result, indent=2))
@@ -133,6 +178,7 @@ def main():
         api.close()
         uno_output.fetch_data = original_fetch
         uno_output.subscribe_to_data = original_subscribe
+        os.environ.pop("SCORESIGHT_ALLOW_UNO_HTTP_MOCK", None)
         server.shutdown()
         server.server_close()
 
