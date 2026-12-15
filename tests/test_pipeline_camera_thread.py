@@ -1109,3 +1109,36 @@ def test_a_waiting_picture_is_previewed_but_never_read(make_thread, make_target)
         thread._clock.now = 1003.0 + i / 30
         thread.process_frame(color_frame())
     assert len(thread.results) == 5
+
+
+@pytest.mark.parametrize(
+    "camera_type, enabled, live_frame, expected_sleep",
+    [
+        (CameraInfo.CameraType.OPENCV, "1", True, 0),
+        (CameraInfo.CameraType.OPENCV, "1", False, 0.018),
+        (CameraInfo.CameraType.OPENCV, "0", True, 0.018),
+        (CameraInfo.CameraType.FILE, "1", True, 0.018),
+        (CameraInfo.CameraType.URL, "1", True, 0.018),
+    ],
+)
+def test_native_camera_pacing_preserves_other_sources_and_retries(
+    make_thread, monkeypatch, camera_type, enabled, live_frame, expected_sleep
+):
+    monkeypatch.setenv("SCORESIGHT_NATIVE_CAMERA_PACING", enabled)
+    thread = make_thread(camera_type=camera_type)
+    sleeps = []
+    monkeypatch.setattr(camera_thread.time, "sleep", sleeps.append)
+    thread._iteration_start = thread._clock()
+    thread._clock.now += 0.012
+    thread.sleep_fps_target(live_frame=live_frame)
+    assert sum(sleeps) == pytest.approx(expected_sleep, abs=1e-8)
+
+
+def test_native_camera_pacing_limits_nonblocking_driver(make_thread, monkeypatch):
+    monkeypatch.setenv("SCORESIGHT_NATIVE_CAMERA_PACING", "1")
+    thread = make_thread(camera_type=CameraInfo.CameraType.OPENCV)
+    sleeps = []
+    monkeypatch.setattr(camera_thread.time, "sleep", sleeps.append)
+    thread._iteration_start = thread._clock()
+    thread.sleep_fps_target(live_frame=True)
+    assert sleeps == pytest.approx([1 / 120])
